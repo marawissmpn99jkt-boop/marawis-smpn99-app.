@@ -10,11 +10,11 @@ void main() {
       expect(isHauntedNightActive(DateTime(2026, 11, 23)), isTrue);
     });
 
-    test('remains active through November 30, 2026', () {
-      expect(isHauntedNightActive(DateTime(2026, 11, 30, 23, 59)), isTrue);
+    test('is inactive after the event ends on November 30, 2026', () {
+      expect(isHauntedNightActive(DateTime(2026, 11, 30, 23, 59)), isFalse);
     });
 
-    test('returns to the normal theme on December 1, 2026', () {
+    test('remains inactive on December 1, 2026', () {
       expect(isHauntedNightActive(DateTime(2026, 12, 1)), isFalse);
     });
 
