@@ -143,7 +143,7 @@ function updateState(data){
  lane=Math.max(0,Math.min(2,Number(data.lane)||0));
  jumping=!!data.jumping;
  const z=-progress*180;
- if(player){player.position.set((lane-1)*2.25,jumping?.85:0,z);player.rotation.z=jumping?-.08:0;}
+ if(player){player.position.set((lane-1)*2.25,jumping ? .85 : 0,z);player.rotation.z=jumping?-.08:0;}
  const incoming=Array.isArray(data.players)?data.players:[];
  for(const p of incoming){
   if(!p.user_id||p.user_id===data.userId)continue;
