@@ -582,115 +582,133 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Masuk ke akun Marawis')),
+      backgroundColor: const Color(0xFFF5F8F6),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFF5F8F6),
+        surfaceTintColor: Colors.transparent,
+        title: const Text('Akses Marawis'),
+      ),
       body: SafeArea(
         child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(26),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0F2EC),
-                    borderRadius: BorderRadius.circular(28),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(22, 18, 22, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF145B49), Color(0xFF167D68), Color(0xFF279B7A)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(color: const Color(0xFF167D68).withValues(alpha: .16),
+                          blurRadius: 26, offset: const Offset(0, 12)),
+                      ],
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          right: -14, top: -18,
+                          child: Icon(Icons.graphic_eq_rounded, size: 130,
+                            color: Colors.white.withValues(alpha: .09)),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: .14),
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: const Text('MARAWIS SMPN 99 JAKARTA',
+                                style: TextStyle(color: Colors.white, fontSize: 9,
+                                  fontWeight: FontWeight.w900, letterSpacing: 1.15)),
+                            ),
+                            const SizedBox(height: 28),
+                            const Icon(Icons.music_note_rounded, color: Colors.white, size: 38),
+                            const SizedBox(height: 12),
+                            const Text('Satu irama.\nSatu tujuan.\nSatu keluarga.',
+                              style: TextStyle(color: Colors.white, fontSize: 29,
+                                height: 1.12, fontWeight: FontWeight.w900, letterSpacing: -.5)),
+                            const SizedBox(height: 12),
+                            Text('Masuk untuk terhubung dengan seluruh aktivitas Marawis.',
+                              style: TextStyle(color: Colors.white.withValues(alpha: .82),
+                                fontSize: 12, height: 1.5)),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.music_note_rounded,
-                    color: Color(0xFF167D68),
-                    size: 48,
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: const Color(0xFFE5ECE7)),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x080F513F), blurRadius: 22,
+                          offset: Offset(0, 8)),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text('Pilih jenis akses',
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900,
+                            color: Color(0xFF193B30), letterSpacing: -.3)),
+                        const SizedBox(height: 7),
+                        const Text(
+                          'Gunakan akun Google yang sudah terdaftar. Pengurus dan Pembina juga memerlukan verifikasi password kedua.',
+                          style: TextStyle(color: Color(0xFF78877F), fontSize: 12, height: 1.55),
+                        ),
+                        const SizedBox(height: 22),
+                        _loginChoice(
+                          role: 'anggota',
+                          title: 'Masuk sebagai Anggota',
+                          subtitle: 'Akses kegiatan dan informasi anggota',
+                          icon: Icons.groups_rounded,
+                          color: const Color(0xFF167D68),
+                        ),
+                        const SizedBox(height: 12),
+                        _loginChoice(
+                          role: 'pengurus',
+                          title: 'Masuk sebagai Pengurus',
+                          subtitle: 'Dashboard pengelolaan organisasi',
+                          icon: Icons.admin_panel_settings_rounded,
+                          color: const Color(0xFF4268C5),
+                        ),
+                        const SizedBox(height: 12),
+                        _loginChoice(
+                          role: 'pembina',
+                          title: 'Masuk sebagai Pembina',
+                          subtitle: 'Akses pembina dan pemantauan',
+                          icon: Icons.school_rounded,
+                          color: const Color(0xFFB8752C),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Marawis Smpn99',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 9),
-                const Text(
-                  'Satu irama, satu tujuan, satu keluarga.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFF78877F), fontSize: 13),
-                ),
-                const SizedBox(height: 42),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFE8EEEA)),
-                  ),
-                  child: Column(
+                  const SizedBox(height: 22),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
-                        'Selamat datang!',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Masuk untuk mengakses informasi dan kegiatan anggota Marawis.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFF78877F),
-                          fontSize: 12,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      const Text(
-                        'Pilih jenis akses. Semua akun masuk dengan Google. Pengurus dan Pembina wajib melewati verifikasi password kedua.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFF78877F),
-                          fontSize: 12,
-                          height: 1.45,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      _loginChoice(
-                        role: 'anggota',
-                        title: 'Login Anggota',
-                        subtitle: 'Akses anggota Marawis',
-                        icon: Icons.groups_rounded,
-                        color: const Color(0xFF167D68),
-                      ),
-                      const SizedBox(height: 10),
-                      _loginChoice(
-                        role: 'pengurus',
-                        title: 'Login Pengurus',
-                        subtitle: 'Google + password kedua',
-                        icon: Icons.admin_panel_settings_rounded,
-                        color: const Color(0xFF4268C5),
-                      ),
-                      const SizedBox(height: 10),
-                      _loginChoice(
-                        role: 'pembina',
-                        title: 'Login Pembina',
-                        subtitle: 'Google + password kedua',
-                        icon: Icons.school_rounded,
-                        color: const Color(0xFFC47A25),
-                      ),
+                      Icon(Icons.verified_user_outlined, size: 14, color: Color(0xFF8A9990)),
+                      SizedBox(width: 7),
+                      Text('Akses aman untuk anggota terdaftar',
+                        style: TextStyle(color: Color(0xFF8A9990), fontSize: 10,
+                          fontWeight: FontWeight.w600)),
                     ],
                   ),
-                ),
-                const SizedBox(height: 26),
-                const Text(
-                  'MARAWIS SMPN 99 JAKARTA • 2026/2027',
-                  style: TextStyle(
-                    color: Color(0xFF9AA69F),
-                    fontSize: 10,
-                    letterSpacing: 1,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
