@@ -992,53 +992,74 @@ class HomeScreen extends StatelessWidget {
               ),
             const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: haunted ? panel : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE8EEEA)),
-                boxShadow: haunted ? [BoxShadow(color: const Color(0xFF1B7186).withValues(alpha: .18), blurRadius: 24)] : null,
+                gradient: haunted
+                    ? const LinearGradient(colors: [Color(0xFF102B3C), Color(0xFF16475A)])
+                    : const LinearGradient(
+                        colors: [Color(0xFF145B49), Color(0xFF167D68), Color(0xFF279B7A)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [
+                  BoxShadow(
+                    color: (haunted ? const Color(0xFF1B7186) : const Color(0xFF167D68)).withValues(alpha: .16),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
               ),
-              child: Row(
+              child: Stack(
                 children: [
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: haunted ? const Color(0xFF16475A) : const Color(0xFFE0F2EC),
-                    backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                        ? NetworkImage(avatarUrl)
-                        : null,
-                    child: avatarUrl == null || avatarUrl.isEmpty
-                        ? const Icon(Icons.person, color: Color(0xFF167D68))
-                        : null,
+                  Positioned(
+                    right: -12,
+                    top: -18,
+                    child: Icon(Icons.graphic_eq_rounded, size: 112,
+                      color: Colors.white.withValues(alpha: .08)),
                   ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Halo, $displayName',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white.withValues(alpha: .55), width: 2),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '$roleLabel • ${user.email ?? 'Akun Google'}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: haunted ? const Color(0xFFA9C8D3) : const Color(0xFF78877F),
-                            fontSize: 11,
-                          ),
+                        child: CircleAvatar(
+                          radius: 27,
+                          backgroundColor: Colors.white.withValues(alpha: .18),
+                          backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
+                              ? NetworkImage(avatarUrl)
+                              : null,
+                          child: avatarUrl == null || avatarUrl.isEmpty
+                              ? const Icon(Icons.person_rounded, color: Colors.white, size: 28)
+                              : null,
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('SELAMAT DATANG KEMBALI',
+                              style: TextStyle(color: Colors.white.withValues(alpha: .76),
+                                fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.15)),
+                            const SizedBox(height: 5),
+                            Text('Halo, $displayName',
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 18,
+                                fontWeight: FontWeight.w900, letterSpacing: -.3)),
+                            const SizedBox(height: 5),
+                            Text('$roleLabel • ${user.email ?? 'Akun Google'}',
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 10)),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.verified_rounded, color: Colors.white, size: 22),
+                    ],
                   ),
-                  Icon(Icons.verified_rounded, color: haunted ? gold : const Color(0xFF167D68)),
                 ],
               ),
             ),
@@ -1065,9 +1086,29 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 26),
-            _SectionHeading(
-              title: haunted ? 'RAINY SEASON HUB' : 'Menu utama',
-              subtitle: haunted ? 'Temukan tantangan spesial dan nikmati irama musim hujan bersama Marawis' : 'Akses kebutuhan kegiatan Marawis',
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: _SectionHeading(
+                    title: haunted ? 'RAINY SEASON HUB' : 'Jelajahi Marawis',
+                    subtitle: haunted
+                        ? 'Temukan tantangan spesial dan nikmati irama musim hujan bersama Marawis'
+                        : 'Semua aktivitas organisasi, tersusun dalam satu ruang digital.',
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: haunted ? const Color(0xFF16475A) : const Color(0xFFE7F4EE),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Text('MENU',
+                    style: TextStyle(fontSize: 9, letterSpacing: 1,
+                      fontWeight: FontWeight.w900,
+                      color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF167D68))),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
             GridView.count(
@@ -1749,53 +1790,51 @@ class _MenuCard extends StatelessWidget {
     final haunted = isHauntedNightActive(DateTime.now());
     return Material(
       color: haunted ? const Color(0xFF102B3C) : Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: haunted ? const Color(0xFF28586C) : const Color(0xFFE5EDE8),
+              color: haunted ? const Color(0xFF28586C) : const Color(0xFFE7EEE9),
             ),
             boxShadow: haunted
                 ? const [BoxShadow(color: Color(0x22120A18), blurRadius: 14, offset: Offset(0, 5))]
-                : const [BoxShadow(color: Color(0x080F513F), blurRadius: 18, offset: Offset(0, 7))],
+                : const [BoxShadow(color: Color(0x090F513F), blurRadius: 20, offset: Offset(0, 8))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Icon(icon, color: iconColor, size: 23),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(icon, color: iconColor, size: 23),
+                  ),
+                  Icon(Icons.arrow_outward_rounded,
+                    size: 17, color: haunted ? const Color(0xFF75DCE5) : const Color(0xFFA5B5AB)),
+                ],
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: haunted ? const Color(0xFFDDF7FA) : null,
-                    ),
-                  ),
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900,
+                      letterSpacing: -.15,
+                      color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF193B30))),
                   const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: Color(0xFF849188),
-                      fontSize: 10,
-                    ),
-                  ),
+                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFF849188), fontSize: 10)),
                 ],
               ),
             ],
