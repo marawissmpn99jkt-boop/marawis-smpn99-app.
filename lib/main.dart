@@ -383,10 +383,6 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
                               const Icon(Icons.play_circle_outline_rounded, color: Color(0xFF167D68)),
                               const SizedBox(width: 8),
                               const Expanded(child: Text('Media video tersedia pada pengumuman ini.')),
-                              TextButton(
-                                onPressed: () => launchUrl(Uri.parse(item['media_url'].toString()), mode: LaunchMode.externalApplication),
-                                child: const Text('Lihat'),
-                              ),
                             ]),
                           )
                         : Image.network(
