@@ -114,7 +114,7 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel>{
       cleared.add(i);
       if((i+1)%2==0)checkpoint=math.min(.94,at+.035).toDouble();
     }
-    setState(()=>{progress=next;if(progress>=1)finished=true;});
+    setState((){progress=next;if(progress>=1)finished=true;});
     if(now.difference(lastScene).inMilliseconds>=100){lastScene=now;postState();}
     if(finished){motion?.cancel();syncPosition(finish:true);}
     else if(now.difference(lastSync).inMilliseconds>=700){lastSync=now;syncPosition();}
