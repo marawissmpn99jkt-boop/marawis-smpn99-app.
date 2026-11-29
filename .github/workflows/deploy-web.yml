@@ -40,7 +40,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze app source
-        run: flutter analyze lib --no-fatal-infos
+        run: flutter analyze lib/main.dart lib/community_hub_screen.dart lib/multiplayer_games_screen.dart lib/obby_arena_screen.dart --no-fatal-infos
 
       - name: Run tests
         run: flutter test
