@@ -135,11 +135,40 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
     try{final x=await db.from('multiplayer_rooms').select('id,room_code,game_type,host_id,status,max_players').eq('status','waiting').order('created_at',ascending:false);if(mounted)setState(()=>rooms=List<Map<String,dynamic>>.from(x));}
     catch(e){msg('Room gagal dimuat: '+e.toString());}
   }
+  Future<String?> chooseObbyMap()async{
+    const choices=<Map<String,String>>[
+      {'id':'neon_city','name':'NEON CITY','detail':'Kota futuristik penuh cahaya neon','emoji':'🌃'},
+      {'id':'jungle_ruins','name':'JUNGLE RUINS','detail':'Kuil kuno di tengah hutan','emoji':'🌴'},
+      {'id':'candy_canyon','name':'CANDY CANYON','detail':'Lintasan warna-warni di lembah permen','emoji':'🍬'},
+      {'id':'sky_islands','name':'SKY ISLANDS','detail':'Pulau terapung di atas awan','emoji':'☁️'},
+      {'id':'lava_core','name':'LAVA CORE','detail':'Arena vulkanik bercahaya','emoji':'🌋'},
+      {'id':'ice_kingdom','name':'ICE KINGDOM','detail':'Kerajaan es dan kristal','emoji':'❄️'},
+    ];
+    return showDialog<String>(context:context,builder:(ctx)=>AlertDialog(
+      title:const Text('Pilih map Obby Arena 3D'),
+      content:SizedBox(width:double.maxFinite,child:ListView(shrinkWrap:true,children:[
+        for(final m in choices)ListTile(
+          leading:Text(m['emoji']!,style:const TextStyle(fontSize:25)),
+          title:Text(m['name']!,style:const TextStyle(fontWeight:FontWeight.w900)),
+          subtitle:Text(m['detail']!),
+          onTap:()=>Navigator.pop(ctx,m['id']),
+        ),
+      ])),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('BATAL'))],
+    ));
+  }
   Future<void> createRoom(String game)async{
     if(!staff)return;
     try{
+      final mapId=game=='obby_arena'?await chooseObbyMap():null;
+      if(game=='obby_arena'&&mapId==null)return;
+      if(!mounted)return;
       final code=List.generate(6,(_)=>Random.secure().nextInt(10)).join();
-      final x=await db.from('multiplayer_rooms').insert({'room_code':code,'game_type':game,'host_id':db.auth.currentUser!.id,'max_players':game=='marawis_chess'?2:game=='obby_arena'?12:50,'game_state':{}}).select().single();
+      final x=await db.from('multiplayer_rooms').insert({
+        'room_code':code,'game_type':game,'host_id':db.auth.currentUser!.id,
+        'max_players':game=='marawis_chess'?2:game=='obby_arena'?30:50,
+        'game_state':game=='obby_arena'?{'map_id':mapId}:{},
+      }).select().single();
       _enterImmersiveMode();
       await enter(Map<String,dynamic>.from(x));
     }catch(e){msg('Gagal membuat room: '+e.toString());}
@@ -157,7 +186,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
       final old=await db.from('multiplayer_players').select('id').eq('room_id',r['id']).eq('user_id',uid).maybeSingle();
       if(old==null){
         final current=await db.from('multiplayer_players').select('id').eq('room_id',r['id']);
-        final cap=r['game_type']=='marawis_chess'?2:((r['max_players'] as num?)?.toInt()??50).clamp(1,50);
+        final cap=r['game_type']=='marawis_chess'?2:r['game_type']=='obby_arena'?30:((r['max_players'] as num?)?.toInt()??50).clamp(1,50);
         if(current.length>=cap){msg('Room sudah penuh (maksimal '+cap.toString()+' pemain).');return;}
         await db.from('multiplayer_players').insert({'room_id':r['id'],'user_id':uid,'display_name':await displayName()});
       }
@@ -288,7 +317,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
       _timeoutHandled=false;
     }
     if(type=='reaction_rush'){s['tap_open']=false;s['round']=0;}
-    if(type=='obby_arena'){s.addAll({'phase':'race','started_at':DateTime.now().toUtc().toIso8601String(),'duration_seconds':120,'course_version':1});_timeoutHandled=false;}
+    if(type=='obby_arena'){s.addAll({'phase':'race','started_at':DateTime.now().toUtc().toIso8601String(),'duration_seconds':120,'course_version':2,'map_id':state['map_id']??'neon_city'});_timeoutHandled=false;}
     if(type=='this_or_that'){s['round']=0;}
     await updateState(s,status:'playing');
   }
@@ -347,7 +376,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
       cardGame('word_scramble','Susun Huruf','Acak huruf jadi kata yang benar.',Icons.sort_by_alpha_rounded),
       cardGame('emoji_guess','Tebak Emoji','Tebak kata dari kombinasi emoji.',Icons.emoji_emotions_rounded),
       cardGame('marawis_chess','Marawis Chess Arena','Catur klasik dengan bidak alat musik Marawis.',Icons.grid_4x4_rounded),
-      cardGame('obby_arena','MARAWIS OBBY ARENA','Balapan rintangan arcade hingga 12 pemain.',Icons.sports_esports_rounded),
+      cardGame('obby_arena','MARAWIS OBBY ARENA','Balapan rintangan 3D penuh di 6 map, hingga 30 pemain.',Icons.sports_esports_rounded),
       const SizedBox(height:18),Row(children:[const Expanded(child:Text('Room tersedia',style:TextStyle(fontWeight:FontWeight.w900,fontSize:17))),IconButton(onPressed:loadRooms,icon:const Icon(Icons.refresh))]),
       if(rooms.isEmpty)const Padding(padding:EdgeInsets.all(20),child:Text('Belum ada room yang menunggu pemain.',textAlign:TextAlign.center)) else for(final r in rooms)Card(color:Colors.white,child:ListTile(title:Text(title(r['game_type'].toString())),subtitle:Text('Kode '+r['room_code'].toString()+' • Maks. '+r['max_players'].toString()+' pemain'),trailing:FilledButton(onPressed:()=>enter(r),child:const Text('Gabung')))),
       const SizedBox(height:12),OutlinedButton.icon(onPressed:()=>showModalBottomSheet(context:context,isScrollControlled:true,builder:(_)=>SizedBox(height:500,child:widget.soloGame)),icon:const Icon(Icons.person),label:const Text('Mainkan tantangan solo')),
@@ -458,7 +487,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
   }));
   Widget gamePanel(){
     if(room!['game_type']=='marawis_chess')return chessPanel();
-    if(room!['game_type']=='obby_arena')return ObbyArenaPanel(roomId:roomId!,userId:db.auth.currentUser!.id,players:players,startedAt:state['started_at']?.toString(),isHost:host,onFinish:finish);
+    if(room!['game_type']=='obby_arena')return ObbyArenaPanel(roomId:roomId!,userId:db.auth.currentUser!.id,players:players,startedAt:state['started_at']?.toString(),mapId:state['map_id']?.toString()??'neon_city',isHost:host,onFinish:finish);
     final key=room!['game_type'].toString();
     if(key=='quiz_arena')return quizPanel();
     if(key=='who_leader')return leaderPanel();
