@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081226;font-family:system-ui,sans-serif}
+#scene{width:100%;height:100%;display:block;touch-action:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#e9f5ff;background:linear-gradient(145deg,#101d3c,#173d50);font-weight:900;letter-spacing:2px;font-size:12px}
+#hint{position:absolute;left:12px;top:10px;color:#fff;background:#06101c99;padding:7px 10px;border-radius:20px;font-size:9px;letter-spacing:1px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="loading">LOADING 3D WORLD...</div><div id="hint">THIRD-PERSON 3D • WEBGL</div><canvas id="scene"></canvas>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
+
+const canvas=document.getElementById('scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(66,1,.1,450);
+camera.position.set(0,5.4,9);
+scene.add(new THREE.HemisphereLight(0xd8efff,0x263047,2.0));
+const sun=new THREE.DirectionalLight(0xfff0d4,3.0);
+sun.position.set(-12,22,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;
+scene.add(sun);
+
+const themes={
+ neon_city:{sky:0x10152e,fog:0x17213e,floor:0x1a2740,road:0x28324e,edge:0x33e4e7,accent:0xff5dca,decor:0x334b76,kind:'city'},
+ jungle_ruins:{sky:0x123b38,fog:0x1d5142,floor:0x274d3b,road:0x4a5c43,edge:0x9fe27b,accent:0xffc36b,decor:0x2b7752,kind:'jungle'},
+ candy_canyon:{sky:0x542d63,fog:0x80516e,floor:0x9d6374,road:0xb87a82,edge:0xffe19a,accent:0x8df5e6,decor:0xf0a4b7,kind:'candy'},
+ sky_islands:{sky:0x4a91c4,fog:0x83c5e8,floor:0x6b9cb5,road:0x91b9c7,edge:0xffffff,accent:0xffdf7b,decor:0xadd9e8,kind:'sky'},
+ lava_core:{sky:0x351a22,fog:0x5d2524,floor:0x332c35,road:0x50424a,edge:0xff783d,accent:0xffd05e,decor:0x8e3430,kind:'lava'},
+ ice_kingdom:{sky:0x234766,fog:0x729eb8,floor:0x7b9eae,road:0x8fb5c7,edge:0xe5fbff,accent:0x80eaff,decor:0xaccbd9,kind:'ice'}
+};
+const maps={
+ neon_city:{obstacles:[[.12,1,'BLOCK'],[.24,0,'GATE'],[.36,2,'BAR'],[.49,1,'BLOCK'],[.62,0,'GATE'],[.75,2,'BAR'],[.88,1,'BLOCK']]},
+ jungle_ruins:{obstacles:[[.11,0,'BLOCK'],[.22,2,'GATE'],[.34,1,'BAR'],[.47,0,'BLOCK'],[.59,2,'GATE'],[.72,1,'BAR'],[.85,0,'BLOCK']]},
+ candy_canyon:{obstacles:[[.10,2,'GATE'],[.23,1,'BLOCK'],[.37,0,'BAR'],[.50,2,'BLOCK'],[.63,1,'GATE'],[.77,0,'BAR'],[.90,2,'BLOCK']]},
+ sky_islands:{obstacles:[[.12,1,'BAR'],[.25,2,'BLOCK'],[.38,0,'GATE'],[.51,1,'BAR'],[.64,2,'BLOCK'],[.77,0,'GATE'],[.89,1,'BAR']]},
+ lava_core:{obstacles:[[.10,0,'BLOCK'],[.22,1,'GATE'],[.35,2,'BAR'],[.48,0,'BLOCK'],[.61,1,'GATE'],[.74,2,'BAR'],[.88,0,'BLOCK']]},
+ ice_kingdom:{obstacles:[[.11,2,'BLOCK'],[.24,0,'BAR'],[.37,1,'GATE'],[.50,2,'BLOCK'],[.63,0,'BAR'],[.76,1,'GATE'],[.89,2,'BLOCK']]}
+};
+let mapId='neon_city',theme=themes.neon_city,obstacles=[],progress=0,lane=1,jumping=false,otherPlayers=[];
+let world=[],player=null,others=new Map(),road=null;
+const mat=(color,roughness=.72,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const box=(w,h,d,color)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+function clearWorld(){
+ for(const o of world){scene.remove(o);o.traverse?.(n=>{n.geometry?.dispose?.();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose();}});}
+ world=[];others.forEach(o=>scene.remove(o));others.clear();
+}
+function add(o){scene.add(o);world.push(o);return o;}
+function makeAvatar(color=0xffd166){
+ const g=new THREE.Group(),body=mat(color,.48,.08),dark=mat(0x27304c),skin=mat(0xffd3ad),white=mat(0xffffff);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.55,4,8),body);torso.position.y=1.02;torso.castShadow=true;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),skin);head.position.y=1.68;head.castShadow=true;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,14,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.76;g.add(hair);
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,3,7),body);arm.position.set(side*.39,1.05,0);arm.rotation.z=side*-.2;g.add(arm);
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.42,3,7),dark);leg.position.set(side*.15,.39,0);g.add(leg);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),white);eye.position.set(side*.09,1.7,.22);g.add(eye);
+ }
+ return g;
+}
+function addObstacle(item){
+ const [p,laneIndex,kind]=item,z=-p*180,x=(laneIndex-1)*2.25;
+ const group=new THREE.Group();group.position.set(x,0,z);
+ if(kind==='GATE'){
+  const post1=box(.24,2.6,.3,theme.accent),post2=box(.24,2.6,.3,theme.accent),bar=box(1.95,.26,.42,theme.edge);
+  post1.position.set(-.88,1.3,0);post2.position.set(.88,1.3,0);bar.position.set(0,2.45,0);group.add(post1,post2,bar);
+ }else if(kind==='BAR'){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,2.5,12),mat(theme.accent,.4,.2));pole.rotation.z=Math.PI/2;pole.position.y=1.05;group.add(pole);
+  const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.55,12),mat(theme.edge));pivot.position.y=1.1;group.add(pivot);
+ }else{
+  const b=box(1.65,1.45,.9,theme.accent);b.position.y=.73;b.castShadow=true;group.add(b);
+  const cap=box(1.75,.12,1,theme.edge);cap.position.y=1.48;group.add(cap);
+ }
+ group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ add(group);
+}
+function buildDecor(){
+ const floor=box(500,.5,500,theme.floor);floor.position.set(0,-.7,-90);add(floor);
+ const path=box(8,.22,205,theme.road);path.position.set(0,-.25,-91);path.receiveShadow=true;add(path);
+ for(let laneLine=-1;laneLine<=1;laneLine++){
+  if(laneLine===0||laneLine===-1){
+   const line=box(.055,.025,202,theme.edge);line.position.set(laneLine*2.25,-.12,-91);add(line);
+  }
+ }
+ for(const side of [-1,1]){
+  const rail=box(.22,.45,205,theme.edge);rail.position.set(side*4.15,.03,-91);add(rail);
+ }
+ for(let i=0;i<24;i++){
+  const z=5-i*8.5;
+  for(const side of [-1,1]){
+   const x=side*(6.2+(i%3)*1.7);
+   if(theme.kind==='city'){
+    const h=3+(i*7%9),b=box(2.2,h,2.2,theme.decor);b.position.set(x,h/2-0.4,z);add(b);
+    const strip=box(2.25,.09,2.25,theme.accent);strip.position.set(x,h*.55,z);add(strip);
+   }else if(theme.kind==='jungle'){
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,2.8,8),mat(0x65452f));trunk.position.set(x,.7,z);add(trunk);
+    const crown=new THREE.Mesh(new THREE.ConeGeometry(1.25,2.8,7),mat(theme.decor));crown.position.set(x,2.8,z);add(crown);
+   }else if(theme.kind==='candy'){
+    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.25+(i%2)*.4),mat(theme.decor));rock.position.set(x,.2,z);rock.scale.y=1.2;add(rock);
+    const candy=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,2.5,12),mat(theme.accent));candy.position.set(x,1.2,z);add(candy);
+   }else if(theme.kind==='sky'){
+    const island=new THREE.Mesh(new THREE.DodecahedronGeometry(1.5),mat(theme.decor));island.position.set(x,2.7+(i%3),z);island.scale.set(1.4,.6,1.1);add(island);
+    const cloud=new THREE.Mesh(new THREE.SphereGeometry(.8,10,8),mat(0xf4fbff));cloud.position.set(x+side,4+(i%2),z-2);add(cloud);
+   }else if(theme.kind==='lava'){
+    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.3),mat(theme.decor));rock.position.set(x,.3,z);rock.scale.y=1.3;add(rock);
+    const glow=new THREE.PointLight(theme.accent,1.3,5);glow.position.set(x,1,z);add(glow);
+   }else{
+    const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(1.2),mat(theme.decor,.22,.35));crystal.position.set(x,1.1,z);crystal.scale.y=1.8;add(crystal);
+    const spike=new THREE.Mesh(new THREE.ConeGeometry(.65,2.5,6),mat(0xe1f8ff));spike.position.set(x,.5,z-1);add(spike);
+   }
+  }
+ }
+ obstacles.forEach(addObstacle);
+ const start=new THREE.Mesh(new THREE.TorusGeometry(4.2,.12,8,36),mat(theme.edge,.3,.4));start.rotation.x=Math.PI/2;start.position.set(0,.1,1.5);add(start);
+ const finish=new THREE.Mesh(new THREE.TorusGeometry(4.2,.16,8,36),mat(theme.accent,.25,.45));finish.rotation.x=Math.PI/2;finish.position.set(0,.1,-181);add(finish);
+}
+function setMap(id){
+ mapId=themes[id]?id:'neon_city';theme=themes[mapId];obstacles=maps[mapId].obstacles;
+ clearWorld();scene.background=new THREE.Color(theme.sky);scene.fog=new THREE.Fog(theme.fog,35,220);
+ buildDecor();
+ player=makeAvatar(0xffd166);add(player);
+ document.getElementById('loading').style.display='none';
+}
+function resize(){
+ const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+function updateState(data){
+ if(data.mapId&&data.mapId!==mapId)setMap(data.mapId);
+ progress=Math.max(0,Math.min(1,Number(data.progress)||0));
+ lane=Math.max(0,Math.min(2,Number(data.lane)||0));
+ jumping=!!data.jumping;
+ const z=-progress*180;
+ if(player){player.position.set((lane-1)*2.25,jumping?.85:0,z);player.rotation.z=jumping?-.08:0;}
+ const incoming=Array.isArray(data.players)?data.players:[];
+ for(const p of incoming){
+  if(!p.user_id||p.user_id===data.userId)continue;
+  let avatar=others.get(p.user_id);
+  if(!avatar){avatar=makeAvatar(0x8e9bff);others.set(p.user_id,avatar);scene.add(avatar);}
+  const op=Math.max(0,Math.min(1,Number(p.obby_progress)||0)),ol=Math.max(0,Math.min(2,Number(p.obby_lane)||0));
+  avatar.position.set((ol-1)*2.25,0,-op*180);
+ }
+ for(const [id,avatar] of others){if(!incoming.some(p=>p.user_id===id)){scene.remove(avatar);others.delete(id);}}
+}
+window.addEventListener('message',event=>{
+ const d=event.data;if(!d||typeof d!=='object')return;
+ if(d.type==='init'){setMap(d.mapId||'neon_city');updateState(d);}
+ if(d.type==='state')updateState(d);
+});
+setMap(new URLSearchParams(location.search).get('map')||'neon_city');
+resize();window.addEventListener('resize',resize);
+window.parent.postMessage({type:'ready'},'*');
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ if(player){
+  const target=new THREE.Vector3(player.position.x*.35,4.7,player.position.z+8.8);
+  camera.position.lerp(target,1-Math.pow(.001,dt));
+  camera.lookAt(player.position.x*.35,1.05,player.position.z-5.5);
+ }
+ renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
