@@ -31,6 +31,92 @@ const supabasePublishableKey = 'sb_publishable_Uz6EYSbI3Nhj28uP3lEFsw_nCbEYMHS';
 const authRedirectUrl = 'marawissmpn99://login-callback/';
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
+ThemeData buildMarawisTheme(bool haunted) {
+  const primary = Color(0xFF167D68);
+  const ink = Color(0xFF193B30);
+  const canvas = Color(0xFFF6F9F7);
+  final scheme = ColorScheme.fromSeed(
+    seedColor: primary,
+    brightness: Brightness.light,
+    surface: Colors.white,
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme.copyWith(
+      primary: primary,
+      onPrimary: Colors.white,
+      secondary: const Color(0xFF68B99C),
+      surface: Colors.white,
+    ),
+    scaffoldBackgroundColor: canvas,
+    visualDensity: VisualDensity.adaptivePlatformDensity,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: canvas,
+      foregroundColor: ink,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        color: ink,
+        fontSize: 19,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.35,
+      ),
+    ),
+    textTheme: const TextTheme(
+      headlineLarge: TextStyle(color: ink, fontWeight: FontWeight.w900, letterSpacing: -1.1),
+      headlineMedium: TextStyle(color: ink, fontWeight: FontWeight.w900, letterSpacing: -0.7),
+      titleLarge: TextStyle(color: ink, fontWeight: FontWeight.w800),
+      titleMedium: TextStyle(color: ink, fontWeight: FontWeight.w700),
+      bodyLarge: TextStyle(color: Color(0xFF344A40), height: 1.45),
+      bodyMedium: TextStyle(color: Color(0xFF52665B), height: 1.45),
+      bodySmall: TextStyle(color: Color(0xFF7B8981), height: 1.4),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: .1),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: primary,
+        side: const BorderSide(color: Color(0xFFD5E6DE)),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: const Color(0xFFF8FBF9),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Color(0xFFE1EBE5)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Color(0xFFE1EBE5)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: primary, width: 1.6),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    dividerTheme: const DividerThemeData(color: Color(0xFFEAF0EC), thickness: 1),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: primary),
+  );
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
@@ -1670,22 +1756,26 @@ class _MenuCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE8EEEA)),
-            boxShadow: haunted ? const [BoxShadow(color: Color(0x22120A18), blurRadius: 14, offset: Offset(0, 5))] : null,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: haunted ? const Color(0xFF28586C) : const Color(0xFFE5EDE8),
+            ),
+            boxShadow: haunted
+                ? const [BoxShadow(color: Color(0x22120A18), blurRadius: 14, offset: Offset(0, 5))]
+                : const [BoxShadow(color: Color(0x080F513F), blurRadius: 18, offset: Offset(0, 7))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(15),
                 ),
-                child: Icon(icon, color: iconColor, size: 22),
+                child: Icon(icon, color: iconColor, size: 23),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
