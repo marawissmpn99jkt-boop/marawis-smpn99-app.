@@ -1022,10 +1022,6 @@ class HomeScreen extends StatelessWidget {
                 displayName: displayName,
                 roleLabel: roleLabel,
                 onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HauntedEventHub(playerName: displayName))),
-              )
-            else
-              HauntedNightDashboardCard(
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HauntedEventHub(playerName: displayName))),
               ),
             const SizedBox(height: 14),
             Container(
