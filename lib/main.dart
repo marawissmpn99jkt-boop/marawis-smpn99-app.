@@ -1091,107 +1091,97 @@ class HomeScreen extends StatelessWidget {
     const panel = Color(0xFF102B3C);
     const gold = Color(0xFF75DCE5);
     return Scaffold(
-      backgroundColor: haunted ? const Color(0xFF071522) : null,
+      backgroundColor: haunted ? const Color(0xFF071522) : const Color(0xFFF6F9F7),
       appBar: AppBar(
-        backgroundColor: haunted ? const Color(0xFF071522) : null,
-        foregroundColor: haunted ? const Color(0xFFDDF7FA) : null,
-        elevation: haunted ? 0 : null,
+        backgroundColor: haunted ? const Color(0xFF071522) : const Color(0xFFF6F9F7),
+        foregroundColor: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF193B30),
+        elevation: 0,
         titleSpacing: 20,
         title: Row(
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: haunted ? const Color(0xFF16475A) : const Color(0xFFE0F2EC),
-              child: Icon(Icons.music_note_rounded, color: haunted ? gold : const Color(0xFF167D68)),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: haunted ? const Color(0xFF16475A) : const Color(0xFFE3F2EC),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(Icons.graphic_eq_rounded, color: haunted ? gold : const Color(0xFF167D68), size: 22),
             ),
-            SizedBox(width: 10),
-            Text(
-              'Marawis Smpn99',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: haunted ? const Color(0xFFDDF7FA) : null),
+            const SizedBox(width: 11),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('MARAWIS', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                Text('SMPN 99 JAKARTA', style: TextStyle(fontSize: 9, letterSpacing: 1.35, fontWeight: FontWeight.w700, color: Color(0xFF84938A))),
+              ],
             ),
           ],
         ),
         actions: [
           IconButton(
             tooltip: 'Notifikasi',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => NotificationsScreen(role: role),
-              ),
-            ),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => NotificationsScreen(role: role))),
             icon: const Icon(Icons.notifications_none_rounded),
           ),
-          IconButton(
-            tooltip: 'Edit profil',
-            onPressed: () => _openProfileEditor(context),
-            icon: const Icon(Icons.edit_outlined),
-          ),
-          IconButton(
-            tooltip: 'Keluar',
-            onPressed: () => _signOut(context),
-            icon: const Icon(Icons.logout_rounded),
+          PopupMenuButton<String>(
+            tooltip: 'Akun',
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (value) {
+              if (value == 'profile') _openProfileEditor(context);
+              if (value == 'logout') _signOut(context);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'profile', child: ListTile(leading: Icon(Icons.manage_accounts_outlined), title: Text('Edit profil'), contentPadding: EdgeInsets.zero)),
+              PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout_rounded), title: Text('Keluar akun'), contentPadding: EdgeInsets.zero)),
+            ],
           ),
           const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          children: [
-            _LatestEmergencyBanner(role: role),
-            _LatestAnnouncementBanner(role: role),
-            if (haunted)
-              _HauntedDashboardHero(
-                displayName: displayName,
-                roleLabel: roleLabel,
-                onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HauntedEventHub(playerName: displayName))),
-              ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: haunted
-                    ? const LinearGradient(colors: [Color(0xFF102B3C), Color(0xFF16475A)])
-                    : const LinearGradient(
-                        colors: [Color(0xFF145B49), Color(0xFF167D68), Color(0xFF279B7A)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                borderRadius: BorderRadius.circular(26),
-                boxShadow: [
-                  BoxShadow(
-                    color: (haunted ? const Color(0xFF1B7186) : const Color(0xFF167D68)).withValues(alpha: .16),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1120),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 36),
+              children: [
+                _LatestEmergencyBanner(role: role),
+                _LatestAnnouncementBanner(role: role),
+                if (haunted) ...[
+                  const SizedBox(height: 12),
+                  _HauntedDashboardHero(
+                    displayName: displayName,
+                    roleLabel: roleLabel,
+                    onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HauntedEventHub(playerName: displayName))),
                   ),
                 ],
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    right: -12,
-                    top: -18,
-                    child: Icon(Icons.graphic_eq_rounded, size: 112,
-                      color: Colors.white.withValues(alpha: .08)),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(19, 18, 18, 18),
+                  decoration: BoxDecoration(
+                    color: haunted ? panel : Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE5EDE8)),
+                    boxShadow: haunted ? const [] : const [
+                      BoxShadow(color: Color(0x080F513F), blurRadius: 22, offset: Offset(0, 8)),
+                    ],
                   ),
-                  Row(
+                  child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white.withValues(alpha: .55), width: 2),
+                          border: Border.all(color: haunted ? gold : const Color(0xFFB8DCCB), width: 1.5),
                         ),
                         child: CircleAvatar(
                           radius: 27,
-                          backgroundColor: Colors.white.withValues(alpha: .18),
-                          backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                              ? NetworkImage(avatarUrl)
-                              : null,
+                          backgroundColor: haunted ? const Color(0xFF16475A) : const Color(0xFFE7F3ED),
+                          backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
                           child: avatarUrl == null || avatarUrl.isEmpty
-                              ? const Icon(Icons.person_rounded, color: Colors.white, size: 28)
+                              ? Icon(Icons.person_rounded, color: haunted ? gold : const Color(0xFF167D68), size: 27)
                               : null,
                         ),
                       ),
@@ -1200,293 +1190,150 @@ class HomeScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('SELAMAT DATANG KEMBALI',
-                              style: TextStyle(color: Colors.white.withValues(alpha: .76),
-                                fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.15)),
+                            Text('RUANG ANGGOTA • $roleLabel'.toUpperCase(),
+                              style: TextStyle(color: haunted ? gold : const Color(0xFF167D68), fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
                             const SizedBox(height: 5),
                             Text('Halo, $displayName',
                               maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 18,
-                                fontWeight: FontWeight.w900, letterSpacing: -.3)),
-                            const SizedBox(height: 5),
-                            Text('$roleLabel • ${user.email ?? 'Akun Google'}',
+                              style: TextStyle(color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF193B30), fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -.55)),
+                            const SizedBox(height: 4),
+                            Text(user.email ?? 'Selamat datang kembali',
                               maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 10)),
+                              style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : const Color(0xFF7B8981), fontSize: 11)),
                           ],
                         ),
                       ),
-                      const Icon(Icons.verified_rounded, color: Colors.white, size: 22),
+                      Icon(Icons.verified_rounded, color: haunted ? gold : const Color(0xFF299777), size: 23),
+                    ],
+                  ),
+                ),
+                if (isAdmin) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: haunted ? const Color(0xFF173B4B) : const Color(0xFFEDF2FF),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(children: [
+                      const Icon(Icons.admin_panel_settings_rounded, color: Color(0xFF4268C5), size: 19),
+                      const SizedBox(width: 9),
+                      Expanded(child: Text('Mode Admin aktif · Pengurus dan Pembina memiliki akses setara.',
+                        style: TextStyle(color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF35549A), fontSize: 11, fontWeight: FontWeight.w700))),
+                    ]),
+                  ),
+                ],
+                const SizedBox(height: 30),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(child: _SectionHeading(
+                      title: haunted ? 'RAINY SEASON HUB' : 'Ruang aktivitas',
+                      subtitle: haunted ? 'Tantangan spesial Marawis musim hujan.' : 'Akses cepat ke aktivitas dan kebutuhan organisasi.',
+                    )),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: haunted ? const Color(0xFF16475A) : const Color(0xFFE7F4EE),
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Text('MENU UTAMA', style: TextStyle(fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w900, color: haunted ? gold : const Color(0xFF167D68))),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 760 ? 4 : 2;
+                    final cards = <Widget>[
+                      _MenuCard(icon: Icons.account_balance_wallet_rounded, title: 'Uang kas', subtitle: 'Pembayaran & riwayat', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CashScreen(role: role)))),
+                      _MenuCard(icon: Icons.fact_check_rounded, title: 'Absensi', subtitle: 'Kehadiran latihan', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4B6FCB), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AttendanceScreen(role: role)))),
+                      _MenuCard(icon: Icons.event_note_rounded, title: 'Jadwal', subtitle: 'Latihan & kegiatan', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ActivitiesScreen(role: role)))),
+                      _MenuCard(icon: Icons.groups_rounded, title: 'Anggota', subtitle: 'Data & profil anggota', color: const Color(0xFFFFF2E3), iconColor: const Color(0xFFC47A25), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MembersScreen(role: role)))),
+                    ];
+                    return GridView.count(
+                      crossAxisCount: columns,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: columns == 2 ? 1.18 : 1.08,
+                      children: cards,
+                    );
+                  },
+                ),
+                const SizedBox(height: 28),
+                _SectionHeading(title: 'Komunitas & pengembangan', subtitle: 'Program, kolaborasi, dan pengembangan anggota.'),
+                const SizedBox(height: 14),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.18,
+                  children: [
+                    _MenuCard(icon: Icons.leaderboard_rounded, title: 'Peringkat', subtitle: 'Keaktifan & kedisiplinan', color: const Color(0xFFF2EAFE), iconColor: const Color(0xFF8458BD), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(role: role)))),
+                    _MenuCard(icon: Icons.assignment_turned_in_rounded, title: 'Program kerja', subtitle: 'Rencana & pelaksanaan', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WorkProgramsScreen(role: role)))),
+                    _MenuCard(icon: Icons.forum_rounded, title: 'Komunitas', subtitle: 'Kotak saran, Quiz & Game', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CommunityHubScreen(role: role)))),
+                    _MenuCard(icon: Icons.how_to_vote_rounded, title: 'Voting Digital', subtitle: 'Berikan suara & lihat hasil', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VotingScreen(role: role)))),
+                    _MenuCard(icon: Icons.auto_awesome_rounded, title: 'Marawis Smart', subtitle: 'AI, Challenge, Reminder & Badge', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MarawisSmartScreen(role: role)))),
+                    _MenuCard(icon: Icons.badge_rounded, title: 'Kartu Identitas', subtitle: 'Kartu anggota dengan QR', color: const Color(0xFFFFF2E3), iconColor: const Color(0xFFC47A25), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MemberCardsScreen(role: role)))),
+                  ],
+                ),
+                if (isAdmin) ...[
+                  const SizedBox(height: 28),
+                  _SectionHeading(title: 'Pusat pengelolaan', subtitle: 'Perangkat kerja khusus Pengurus dan Pembina.'),
+                  const SizedBox(height: 14),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.18,
+                    children: [
+                      _MenuCard(icon: Icons.qr_code_scanner_rounded, title: 'Check-in kegiatan', subtitle: 'Scan QR untuk presensi', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QrCheckinScreen(role: role)))),
+                      _MenuCard(icon: Icons.analytics_rounded, title: 'Statistik & laporan', subtitle: 'Kehadiran, kas & PDF', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrganizationInsightsScreen()))),
+                      _MenuCard(icon: Icons.admin_panel_settings_rounded, title: 'Pusat Pengurus', subtitle: 'Kelola kegiatan & anggota', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManagementHubScreen(role: role)))),
                     ],
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            if (isAdmin)
-              Container(
-                margin: const EdgeInsets.only(bottom: 14),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0FF),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.admin_panel_settings_rounded, color: Color(0xFF4268C5)),
-                    SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        'Mode Admin aktif — akses Pengurus dan Pembina setara.',
-                        style: TextStyle(color: Color(0xFF35549A), fontSize: 11, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 26),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: _SectionHeading(
-                    title: haunted ? 'RAINY SEASON HUB' : 'Jelajahi Marawis',
-                    subtitle: haunted
-                        ? 'Temukan tantangan spesial dan nikmati irama musim hujan bersama Marawis'
-                        : 'Semua aktivitas organisasi, tersusun dalam satu ruang digital.',
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: haunted ? const Color(0xFF16475A) : const Color(0xFFE7F4EE),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: Text('MENU',
-                    style: TextStyle(fontSize: 9, letterSpacing: 1,
-                      fontWeight: FontWeight.w900,
-                      color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF167D68))),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.22,
-              children: [
-                _MenuCard(
-                  icon: Icons.account_balance_wallet_rounded,
-                  title: 'Uang kas',
-                  subtitle: 'Pembayaran & riwayat',
-                  color: const Color(0xFFE7F4EE),
-                  iconColor: const Color(0xFF167D68),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CashScreen(role: role))),
-                ),
-                _MenuCard(
-                  icon: Icons.fact_check_rounded,
-                  title: 'Absensi',
-                  subtitle: 'Kehadiran latihan',
-                  color: const Color(0xFFEAF0FF),
-                  iconColor: const Color(0xFF4B6FCB),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => AttendanceScreen(role: role),
-                    ),
-                  ),
-                ),
-                _MenuCard(
-                  icon: Icons.event_note_rounded,
-                  title: 'Jadwal',
-                  subtitle: 'Latihan & kegiatan',
-                  color: const Color(0xFFE7F4EE),
-                  iconColor: const Color(0xFF167D68),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => ActivitiesScreen(role: role),
-                    ),
-                  ),
-                ),
-                _MenuCard(
-                  icon: Icons.groups_rounded,
-                  title: 'Anggota',
-                  subtitle: 'Data & profil anggota',
-                  color: const Color(0xFFFFF2E3),
-                  iconColor: const Color(0xFFC47A25),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MembersScreen(role: role))),
-                ),
-                _MenuCard(
-                  icon: Icons.leaderboard_rounded,
-                  title: 'Peringkat',
-                  subtitle: 'Keaktifan & kedisiplinan',
-                  color: const Color(0xFFF2EAFE),
-                  iconColor: const Color(0xFF8458BD),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(role: role))),
-                ),
-
-              ],
-            ),
-            const SizedBox(height: 14),
-            _MenuCard(
-              icon: Icons.assignment_turned_in_rounded,
-              title: 'Program kerja',
-              subtitle: 'Rencana & pelaksanaan',
-              color: const Color(0xFFE7F4EE),
-              iconColor: const Color(0xFF167D68),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WorkProgramsScreen(role: role))),
-            ),
-            const SizedBox(height: 14),
-            _MenuCard(
-              icon: Icons.forum_rounded,
-              title: 'Komunitas',
-              subtitle: 'Kotak saran, Quiz & Game',
-              color: const Color(0xFFEAF4EF),
-              iconColor: const Color(0xFF167D68),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CommunityHubScreen(role: role))),
-            ),
-            const SizedBox(height: 14),
-            _MenuCard(
-              icon: Icons.how_to_vote_rounded,
-              title: 'Voting Digital',
-              subtitle: 'Berikan suara & lihat hasil voting',
-              color: const Color(0xFFEAF0FF),
-              iconColor: const Color(0xFF4268C5),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VotingScreen(role: role))),
-            ),
-            const SizedBox(height: 14),
-            _MenuCard(
-              icon: Icons.auto_awesome_rounded,
-              title: 'Marawis Smart',
-              subtitle: 'AI, Challenge, Reminder & Badge',
-              color: const Color(0xFFEAF0FF),
-              iconColor: const Color(0xFF4268C5),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MarawisSmartScreen(role: role))),
-            ),
-            const SizedBox(height: 14),
-            if (isAdmin) ...[
-              _MenuCard(
-                icon: Icons.qr_code_scanner_rounded,
-                title: 'Check-in Kegiatan',
-                subtitle: 'Scan QR anggota untuk presensi',
-                color: const Color(0xFFE7F4EE),
-                iconColor: const Color(0xFF167D68),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QrCheckinScreen(role: role))),
-              ),
-              const SizedBox(height: 14),
-            ],
-            _MenuCard(
-              icon: Icons.badge_rounded,
-              title: 'Kartu Identitas Digital',
-              subtitle: 'Kartu anggota dengan QR',
-              color: const Color(0xFFFFF2E3),
-              iconColor: const Color(0xFFC47A25),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MemberCardsScreen(role: role))),
-            ),
-            if (isAdmin) ...[
-              const SizedBox(height: 14),
-              _MenuCard(
-                icon: Icons.analytics_rounded,
-                title: 'Statistik & Laporan',
-                subtitle: 'Kehadiran, keuangan & ekspor PDF',
-                color: const Color(0xFFEAF0FF),
-                iconColor: const Color(0xFF4268C5),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrganizationInsightsScreen())),
-              ),
-            ],
-            if (isAdmin) ...[
-              const SizedBox(height: 12),
-              _MenuCard(
-                icon: Icons.admin_panel_settings_rounded,
-                title: 'Pusat Pengurus',
-                subtitle: 'Kelola kegiatan, tugas & anggota',
-                color: const Color(0xFFEAF0FF),
-                iconColor: const Color(0xFF4268C5),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManagementHubScreen(role: role))),
-              ),
-            ],
-            const SizedBox(height: 26),
-            const _SectionHeading(
-              title: 'Informasi',
-              subtitle: 'Pengumuman terbaru organisasi',
-            ),
-            const SizedBox(height: 14),
-            InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => AnnouncementsScreen(role: role),
-                ),
-              ),
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
+                const SizedBox(height: 28),
+                _SectionHeading(title: 'Informasi organisasi', subtitle: 'Pengumuman dan kabar terbaru Marawis.'),
+                const SizedBox(height: 14),
+                Material(
                   color: haunted ? panel : Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE8EEEA)),
-                ),
-                child: const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: Color(0xFFE7F4EE),
-                      child: Icon(
-                        Icons.campaign_rounded,
-                        color: Color(0xFF167D68),
+                  child: InkWell(
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AnnouncementsScreen(role: role))),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.all(17),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE5EDE8)),
                       ),
+                      child: Row(children: [
+                        Container(width: 44, height: 44, decoration: BoxDecoration(color: const Color(0xFFE7F4EE), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.campaign_rounded, color: Color(0xFF167D68))),
+                        const SizedBox(width: 13),
+                        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Pusat pengumuman', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                          SizedBox(height: 4),
+                          Text('Baca informasi resmi dan pembaruan organisasi.', style: TextStyle(color: Color(0xFF849188), fontSize: 11, height: 1.4)),
+                        ])),
+                        const Icon(Icons.arrow_forward_rounded, color: Color(0xFF167D68)),
+                      ]),
                     ),
-                    SizedBox(width: 13),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Buka pengumuman',
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          SizedBox(height: 5),
-                          Text(
-                            'Lihat informasi terbaru. Admin dapat membuat, mengedit, dan menghapus pengumuman.',
-                            style: TextStyle(
-                              color: Color(0xFF718078),
-                              fontSize: 12,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Color(0xFF167D68)),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 22),
-            const Center(
-              child: Text(
-                'MARAWIS SMPN 99 JAKARTA • 2026/2027',
-                style: TextStyle(
-                  color: Color(0xFF9AA69F),
-                  fontSize: 10,
-                  letterSpacing: 1,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-          Positioned.fill(
-            child: _DraggableMarwi(
-              displayName: displayName,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => MarawisSmartScreen(role: role)),
-              ),
+                const SizedBox(height: 30),
+                const Center(child: Text('MARAWIS SMPN 99 JAKARTA  •  2026/2027', style: TextStyle(color: Color(0xFF9AA69F), fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w800))),
+              ],
             ),
           ),
-        ],
+        ),
       ),
-    ),
     );
   }
 }
