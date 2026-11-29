@@ -3,6 +3,7 @@ import 'dart:html' as html;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'dart:ui' show FontFeature;
 
 /// A browser-only screen recorder for creating product demos of the Marawis app.
 /// Recording starts only after the user presses the button and grants browser permission.
@@ -53,16 +54,11 @@ class _RecordingModeOverlayState extends State<RecordingModeOverlay> {
         'audio': true,
       });
       _chunks.clear();
-      _recorder = html.MediaRecorder(_stream!, <String, dynamic>{
-        'mimeType': 'video/webm;codecs=vp9,opus',
-      });
+      _recorder = html.MediaRecorder(_stream!);
       _recorder!.onDataAvailable.listen((event) {
         if (event.data.size > 0) _chunks.add(event.data);
       });
       _recorder!.onStop.listen((_) => _saveRecording());
-      _stream!.onEnded.listen((_) {
-        if (_recording && mounted) _stopRecording();
-      });
       _recorder!.start(1000);
       _startedAt = DateTime.now();
       _elapsed = Duration.zero;
@@ -200,7 +196,7 @@ class _RecordingModeOverlayState extends State<RecordingModeOverlay> {
       color: const Color(0xFF101D2C),
       borderRadius: BorderRadius.circular(22),
       child: Container(
-        width:  min(320, MediaQuery.sizeOf(context).width - 32),
+        width: MediaQuery.sizeOf(context).width < 352 ? MediaQuery.sizeOf(context).width - 32 : 320,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
