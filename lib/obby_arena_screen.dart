@@ -131,7 +131,7 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
               _pill(_finished ? 'FINISHED' : 'LIVE'),
             ]),
             const SizedBox(height: 13),
-            Text(_finished ? 'FINISH LINE!' : 'RUN. JUMP.\\nREACH THE TOP!', style: const TextStyle(color: Colors.white, fontSize: 27, height: 1.03, fontWeight: FontWeight.w900, letterSpacing: -.4)),
+            Text(_finished ? 'FINISH LINE!' : 'RUN. JUMP.\nREACH THE TOP!', style: const TextStyle(color: Colors.white, fontSize: 27, height: 1.03, fontWeight: FontWeight.w900, letterSpacing: -.4)),
             const SizedBox(height: 8),
             Text(_finished ? 'Keren! Catatan waktumu ${_elapsed}s.' : 'Hindari rintangan, cari jalur aman, dan jadilah yang pertama sampai finis.', style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.45)),
             const SizedBox(height: 16),
