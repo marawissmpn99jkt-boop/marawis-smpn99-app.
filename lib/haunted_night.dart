@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'haunted_event_hub.dart';
 
 final rainySeasonStart = DateTime(2026, 11, 23);
-final rainySeasonEndExclusive = DateTime(2026, 12, 1);
+final rainySeasonEndExclusive = DateTime(2026, 11, 30);
 
 bool isHauntedNightActive(DateTime now) =>
     !now.isBefore(rainySeasonStart) && now.isBefore(rainySeasonEndExclusive);
