@@ -29,7 +29,7 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
     _ObbyObstacle(.89, 1, 'BLOCK'),
   ];
   DateTime get _startTime => DateTime.tryParse(widget.startedAt ?? '')?.toLocal() ?? DateTime.now();
-  int get _elapsed => DateTime.now().difference(_startTime).inSeconds.clamp(0, 120);
+  int get _elapsed => DateTime.now().difference(_startTime).inSeconds.clamp(0, 120).toInt();
   Map<String, dynamic>? get _myPlayer {
     for (final p in widget.players) { if (p['user_id']?.toString() == widget.userId) return p; }
     return null;
@@ -39,7 +39,7 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
     super.initState();
     final mine = _myPlayer;
     _progress = (mine?['obby_progress'] as num?)?.toDouble() ?? 0;
-    _lane = ((mine?['obby_lane'] as num?)?.toInt() ?? 1).clamp(0, 2);
+    _lane = ((mine?['obby_lane'] as num?)?.toInt() ?? 1).clamp(0, 2).toInt();
     _checkpoint = (mine?['obby_checkpoint'] as num?)?.toDouble() ?? 0;
     _finished = mine?['obby_finished_at'] != null;
     _lastSync = DateTime.now();
@@ -52,19 +52,19 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
     if (!mounted || _finished) return;
     final now = DateTime.now();
     final jumping = _jumpUntil != null && now.isBefore(_jumpUntil!);
-    var next = (_progress + .00105).clamp(0.0, 1.0);
+    var next = (_progress + .00105).clamp(0.0, 1.0).toDouble();
     for (var i = 0; i < _obstacles.length; i++) {
       final obstacle = _obstacles[i];
       if (_cleared.contains(i) || next < obstacle.at) continue;
       if (_lane == obstacle.lane && !jumping) {
-        next = math.max(_checkpoint, obstacle.at - .055);
+        next = math.max(_checkpoint, obstacle.at - .055).toDouble();
         _lane = 1;
         _jumpUntil = null;
         _showMessage('Oops! Coba lompat atau pindah jalur. Kamu kembali ke checkpoint.');
         break;
       }
       _cleared.add(i);
-      if ((i + 1) % 2 == 0) _checkpoint = math.min(.94, obstacle.at + .035);
+      if ((i + 1) % 2 == 0) _checkpoint = math.min(.94, obstacle.at + .035).toDouble();
     }
     setState(() {
       _progress = next;
@@ -83,7 +83,7 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value), duration: const Duration(milliseconds: 1400), behavior: SnackBarBehavior.floating));
   }
-  void _moveLane(int delta) { if (!_finished) setState(() => _lane = (_lane + delta).clamp(0, 2)); }
+  void _moveLane(int delta) { if (!_finished) setState(() => _lane = (_lane + delta).clamp(0, 2).toInt()); }
   void _jump() { if (!_finished) setState(() => _jumpUntil = DateTime.now().add(const Duration(milliseconds: 950))); }
 
   Future<void> _syncPosition({bool finished = false}) async {
@@ -133,12 +133,12 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
             const SizedBox(height: 13),
             Text(_finished ? 'FINISH LINE!' : 'RUN. JUMP.\\nREACH THE TOP!', style: const TextStyle(color: Colors.white, fontSize: 27, height: 1.03, fontWeight: FontWeight.w900, letterSpacing: -.4)),
             const SizedBox(height: 8),
-            Text(_finished ? 'Keren! Catatan waktumu \${_elapsed}s.' : 'Hindari rintangan, cari jalur aman, dan jadilah yang pertama sampai finis.', style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.45)),
+            Text(_finished ? 'Keren! Catatan waktumu ${_elapsed}s.' : 'Hindari rintangan, cari jalur aman, dan jadilah yang pertama sampai finis.', style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.45)),
             const SizedBox(height: 16),
             Row(children: [
-              Expanded(child: _stat('PROGRESS', '\${(_progress * 100).round()}%')), const SizedBox(width: 9),
-              Expanded(child: _stat('WAKTU', '\${_elapsed}s')), const SizedBox(width: 9),
-              Expanded(child: _stat('CHECKPOINT', '\${(_checkpoint * 100).round()}%')),
+              Expanded(child: _stat('PROGRESS', '${(_progress * 100).round()}%')), const SizedBox(width: 9),
+              Expanded(child: _stat('WAKTU', '${_elapsed}s')), const SizedBox(width: 9),
+              Expanded(child: _stat('CHECKPOINT', '${(_checkpoint * 100).round()}%')),
             ]),
             const SizedBox(height: 13),
             ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: _progress, minHeight: 8, backgroundColor: Colors.white24, color: const Color(0xFFFFD166))),
@@ -151,7 +151,7 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
           child: Column(children: [
             Row(children: [
               const Expanded(child: Text('OBSTACLE COURSE • STAGE 01', style: TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))),
-              Text('LANE \${_lane + 1}', style: const TextStyle(color: Color(0xFFFFD166), fontSize: 10, fontWeight: FontWeight.w900)),
+              Text('LANE ${_lane + 1}', style: const TextStyle(color: Color(0xFFFFD166), fontSize: 10, fontWeight: FontWeight.w900)),
             ]),
             const SizedBox(height: 8),
             SizedBox(height: 300, width: double.infinity, child: CustomPaint(
@@ -186,7 +186,7 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
         const SizedBox(height: 17),
         Row(children: [
           const Expanded(child: Text('LIVE RACE LEADERBOARD', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .7))),
-          Text('\${ranking.where((p) => p['obby_finished_at'] != null).length}/\${ranking.length} FINISHED', style: const TextStyle(color: Color(0xFF70E2B2), fontSize: 9, fontWeight: FontWeight.w900)),
+          Text('${ranking.where((p) => p['obby_finished_at'] != null).length}/${ranking.length} FINISHED', style: const TextStyle(color: Color(0xFF70E2B2), fontSize: 9, fontWeight: FontWeight.w900)),
         ]),
         const SizedBox(height: 9),
         for (var i = 0; i < ranking.length; i++) _rankRow(ranking[i], i),
@@ -239,15 +239,15 @@ class _ObbyArenaPanelState extends State<ObbyArenaPanel> {
       margin: const EdgeInsets.only(bottom: 7), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
       decoration: BoxDecoration(color: mine ? const Color(0xFF234A59) : Colors.white.withOpacity(.055), borderRadius: BorderRadius.circular(13), border: Border.all(color: mine ? const Color(0xFF58C9B0) : Colors.white.withOpacity(.07))),
       child: Row(children: [
-        SizedBox(width: 23, child: Text('\${index + 1}', style: TextStyle(color: index == 0 ? const Color(0xFFFFD166) : Colors.white54, fontWeight: FontWeight.w900))),
+        SizedBox(width: 23, child: Text('${index + 1}', style: TextStyle(color: index == 0 ? const Color(0xFFFFD166) : Colors.white54, fontWeight: FontWeight.w900))),
         CircleAvatar(radius: 14, backgroundColor: done ? const Color(0xFFFFD166) : const Color(0xFF6377B4), child: Icon(done ? Icons.flag_rounded : Icons.person_rounded, color: const Color(0xFF1C2944), size: 15)),
         const SizedBox(width: 9),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('\$name\${mine ? ' • KAMU' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+          Text('$name${mine ? ' • KAMU' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: progress, minHeight: 4, backgroundColor: Colors.white12, color: done ? const Color(0xFFFFD166) : const Color(0xFF70E2B2))),
         ])),
-        const SizedBox(width: 9), Text(done ? '\$points PTS' : '\${(progress * 100).round()}%', style: const TextStyle(color: Color(0xFFFFD166), fontSize: 9, fontWeight: FontWeight.w900)),
+        const SizedBox(width: 9), Text(done ? '$points PTS' : '${(progress * 100).round()}%', style: const TextStyle(color: Color(0xFFFFD166), fontSize: 9, fontWeight: FontWeight.w900)),
       ]),
     );
   }
@@ -292,7 +292,7 @@ class _ObbyTrackPainter extends CustomPainter {
     for (final p in players) {
       if (p['user_id']?.toString() == userId) continue;
       final op = (p['obby_progress'] as num?)?.toDouble() ?? 0;
-      final ol = ((p['obby_lane'] as num?)?.toInt() ?? 1).clamp(0, 2);
+      final ol = ((p['obby_lane'] as num?)?.toInt() ?? 1).clamp(0, 2).toInt();
       final point = Offset(_laneX(ol, op, w), _roadY(op, h));
       canvas.drawCircle(point, 7, Paint()..color = const Color(0xFF8E9BFF));
       canvas.drawCircle(point, 7, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 1.4);
