@@ -279,8 +279,131 @@ class _ProfileGateState extends State<_ProfileGate> {
   }
 }
 
-class GuestHomeScreen extends StatelessWidget {
+class GuestHomeScreen extends StatefulWidget {
   const GuestHomeScreen({super.key});
+
+  @override
+  State<GuestHomeScreen> createState() => _GuestHomeScreenState();
+}
+
+class _GuestHomeScreenState extends State<GuestHomeScreen> {
+  late Future<List<Map<String, dynamic>>> _publicAnnouncements;
+
+  @override
+  void initState() {
+    super.initState();
+    _publicAnnouncements = _loadPublicAnnouncements();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadPublicAnnouncements() async {
+    final rows = await Supabase.instance.client
+        .from('announcements')
+        .select('id,title,body,created_at,media_url,media_type')
+        .eq('is_published', true)
+        .eq('audience', 'all')
+        .order('created_at', ascending: false)
+        .limit(5);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  String _publicDateLabel(dynamic raw) {
+    final date = DateTime.tryParse(raw?.toString() ?? '')?.toLocal();
+    if (date == null) return '';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
+  Widget _publicAnnouncementsSection() {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _publicAnnouncements,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasError) {
+          return Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE4ECE7)),
+            ),
+            child: const Text('Informasi publik belum dapat dimuat. Silakan coba lagi nanti.'),
+          );
+        }
+        final items = snapshot.data ?? [];
+        if (items.isEmpty) {
+          return Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE4ECE7)),
+            ),
+            child: const Text('Belum ada pengumuman publik terbaru.'),
+          );
+        }
+        return Column(
+          children: items.map((item) => Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFE3ECE6)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Icon(Icons.campaign_rounded, color: Color(0xFF167D68), size: 19),
+                  const SizedBox(width: 8),
+                  const Text('INFORMASI PUBLIK', style: TextStyle(color: Color(0xFF167D68), fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w900)),
+                  const Spacer(),
+                  Text(_publicDateLabel(item['created_at']), style: const TextStyle(color: Color(0xFF87948D), fontSize: 10)),
+                ]),
+                const SizedBox(height: 12),
+                Text(item['title']?.toString() ?? '', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF193B30))),
+                const SizedBox(height: 7),
+                Text(item['body']?.toString() ?? '', style: const TextStyle(color: Color(0xFF586B61), height: 1.5, fontSize: 13)),
+                if ((item['media_url'] ?? '').toString().isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: (item['media_type']?.toString() == 'video')
+                        ? Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            color: const Color(0xFFF0F6F2),
+                            child: Row(children: [
+                              const Icon(Icons.play_circle_outline_rounded, color: Color(0xFF167D68)),
+                              const SizedBox(width: 8),
+                              const Expanded(child: Text('Media video tersedia pada pengumuman ini.')),
+                              TextButton(
+                                onPressed: () => launchUrl(Uri.parse(item['media_url'].toString()), mode: LaunchMode.externalApplication),
+                                child: const Text('Lihat'),
+                              ),
+                            ]),
+                          )
+                        : Image.network(
+                            item['media_url'].toString(),
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          ),
+                  ),
+                ],
+              ],
+            ),
+          )).toList(),
+        );
+      },
+    );
+  }
 
   void _openLogin(BuildContext context) {
     Navigator.of(context).push(
@@ -390,7 +513,13 @@ class GuestHomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 26),
+                const Text('Informasi Marawis untuk semua', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF1B3029))),
+                const SizedBox(height: 7),
+                const Text('Pengumuman yang ditujukan untuk publik bisa dibaca tanpa login.', style: TextStyle(color: Color(0xFF74837B), height: 1.5, fontSize: 13)),
+                const SizedBox(height: 15),
+                _publicAnnouncementsSection(),
+                const SizedBox(height: 16),
                 const Text('Semua kebutuhan Marawis, dalam satu tempat',
                   style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF1B3029))),
                 const SizedBox(height: 7),
