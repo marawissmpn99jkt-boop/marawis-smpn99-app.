@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:html' as html;
 import 'multiplayer_guess_rules.dart';
+import 'obby_arena_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:chess/chess.dart' as chess_lib;
 import 'package:material_ui/material_ui.dart';
@@ -138,7 +139,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
     if(!staff)return;
     try{
       final code=List.generate(6,(_)=>Random.secure().nextInt(10)).join();
-      final x=await db.from('multiplayer_rooms').insert({'room_code':code,'game_type':game,'host_id':db.auth.currentUser!.id,'max_players':game=='marawis_chess'?2:50,'game_state':{}}).select().single();
+      final x=await db.from('multiplayer_rooms').insert({'room_code':code,'game_type':game,'host_id':db.auth.currentUser!.id,'max_players':game=='marawis_chess'?2:game=='obby_arena'?12:50,'game_state':{}}).select().single();
       _enterImmersiveMode();
       await enter(Map<String,dynamic>.from(x));
     }catch(e){msg('Gagal membuat room: '+e.toString());}
@@ -193,7 +194,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
         events=List<Map<String,dynamic>>.from(x[2] as List);
         if(justStarted)showGameIntro=true;
       });
-      if(nextRoom['status']=='playing'&&['draw_guess','word_guess','word_scramble','emoji_guess','marawis_chess'].contains(nextRoom['game_type']))_startGameClock();else {_gameClock?.cancel();_gameClock=null;}
+      if(nextRoom['status']=='playing'&&['draw_guess','word_guess','word_scramble','emoji_guess','marawis_chess','obby_arena'].contains(nextRoom['game_type']))_startGameClock();else {_gameClock?.cancel();_gameClock=null;}
       if(nextRoom['status']=='playing'&&nextRoom['game_type']=='draw_guess'&&nextDrawer==uid&&secretWord!=null){
         final allEvents=x[2] as List;
         final currentRound=((nextGameState is Map ? nextGameState['round'] : null) as num?)?.toInt()??0;
@@ -254,6 +255,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
       setState((){});
       if(room?['game_type']=='draw_guess'&&_drawSecondsLeft<=0&&host&&!_timeoutHandled){_timeoutHandled=true;finish();}
       if(room?['game_type']=='marawis_chess'&&_chessSecondsLeft<=0&&host&&!_timeoutHandled){_timeoutHandled=true;finish();}
+      if(room?['game_type']=='obby_arena'&&host){final started=DateTime.tryParse(state['started_at']?.toString()??'');if(started!=null&&DateTime.now().toUtc().difference(started.toUtc()).inSeconds>=120&&!_timeoutHandled){_timeoutHandled=true;finish();}}
       if(['word_guess','word_scramble','emoji_guess'].contains(room?['game_type'])&&_wordSecondsLeft<=0&&host&&!_timeoutHandled){_timeoutHandled=true;final round=(state['round'] as num?)?.toInt()??0;Future.microtask(()async{if(round>=9){await finish();}else{await updateState(_newWordRound(room!['game_type'].toString(),round+1));}_timeoutHandled=false;});}
     });
   }
@@ -286,6 +288,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
       _timeoutHandled=false;
     }
     if(type=='reaction_rush'){s['tap_open']=false;s['round']=0;}
+    if(type=='obby_arena'){s.addAll({'phase':'race','started_at':DateTime.now().toUtc().toIso8601String(),'duration_seconds':120,'course_version':1});_timeoutHandled=false;}
     if(type=='this_or_that'){s['round']=0;}
     await updateState(s,status:'playing');
   }
@@ -303,12 +306,12 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
     await channel?.unsubscribe();_gameClock?.cancel();_gameClock=null;_syncClock?.cancel();_syncClock=null;_exitImmersiveMode();if(mounted)setState(() { roomId=null; room=null; players=[]; events=[]; secretWord=null; activeStroke=[]; });widget.onGameActive?.call(false);loadRooms();
   }
   Future<void> finish()async=>updateState({...state,'phase':'finished'},status:'finished');
-  String title(String key)=>key=='quiz_arena'?'Marawis Quiz Arena':key=='who_leader'?'Who Is The Leader?':key=='reaction_rush'?'Reaction Rush':key=='this_or_that'?'This or That':key=='word_guess'?'Tebak Kata':key=='word_scramble'?'Susun Huruf':key=='emoji_guess'?'Tebak Emoji':key=='marawis_chess'?'Marawis Chess Arena':'Draw & Guess';
+  String title(String key)=>key=='quiz_arena'?'Marawis Quiz Arena':key=='who_leader'?'Who Is The Leader?':key=='reaction_rush'?'Reaction Rush':key=='this_or_that'?'This or That':key=='word_guess'?'Tebak Kata':key=='word_scramble'?'Susun Huruf':key=='emoji_guess'?'Tebak Emoji':key=='marawis_chess'?'Marawis Chess Arena':key=='obby_arena'?'Marawis Obby Arena':'Draw & Guess';
   Map<String,dynamic> player(String id)=>players.firstWhere((p)=>p['user_id']==id,orElse:()=>{});
   String playerName(String id)=>(player(id)['display_name']??'Pemain').toString();
-  int score(String id)=>events.where((e){if(e['event_type']=='word_answer'&&e['actor_id']==id&&e['payload']['correct']==true)return true;if(e['event_type']=='reaction_tap'&&e['actor_id']==id)return true;if(e['event_type']=='answer'&&e['actor_id']==id){final round=(e['payload']['round'] as num?)?.toInt()??-1;final choice=(e['payload']['choice'] as num?)?.toInt()??-1;final order=state['question_order'] is List?List<int>.from(state['question_order'] as List):List<int>.generate(questions.length,(i)=>i);final qIndex=round>=0&&round<order.length?order[round]:-1;final answerOrders=state['answer_orders'] is List?state['answer_orders'] as List:[];final answerOrder=round>=0&&round<answerOrders.length?List<int>.from(answerOrders[round] as List):[0,1,2,3];return qIndex>=0&&qIndex<questions.length&&choice>=0&&choice<answerOrder.length&&answerOrder[choice]==questions[qIndex]['c'];}return e['event_type']=='guess'&&e['payload']['accepted']==true&&e['payload']['target']==id;}).length*10;
+  int score(String id){if(room?['game_type']=='obby_arena'){final p=player(id);final saved=(p['score'] as num?)?.toInt()??0;if(p['obby_finished_at']!=null)return saved;return (((p['obby_progress'] as num?)?.toDouble()??0)*500).round();}return events.where((e){if(e['event_type']=='word_answer'&&e['actor_id']==id&&e['payload']['correct']==true)return true;if(e['event_type']=='reaction_tap'&&e['actor_id']==id)return true;if(e['event_type']=='answer'&&e['actor_id']==id){final round=(e['payload']['round'] as num?)?.toInt()??-1;final choice=(e['payload']['choice'] as num?)?.toInt()??-1;final order=state['question_order'] is List?List<int>.from(state['question_order'] as List):List<int>.generate(questions.length,(i)=>i);final qIndex=round>=0&&round<order.length?order[round]:-1;final answerOrders=state['answer_orders'] is List?state['answer_orders'] as List:[];final answerOrder=round>=0&&round<answerOrders.length?List<int>.from(answerOrders[round] as List):[0,1,2,3];return qIndex>=0&&qIndex<questions.length&&choice>=0&&choice<answerOrder.length&&answerOrder[choice]==questions[qIndex]['c'];}return e['event_type']=='guess'&&e['payload']['accepted']==true&&e['payload']['target']==id;}).length*10;}
   Widget cardGame(String key,String name,String detail,IconData icon){
-    final colors=key=='quiz_arena'?const [Color(0xFF6B4EFF),Color(0xFFAA55E8)]:key=='who_leader'?const [Color(0xFF087E8B),Color(0xFF35B6A4)]:const [Color(0xFFE46C32),Color(0xFFF2B544)];
+    final colors=key=='quiz_arena'?const [Color(0xFF6B4EFF),Color(0xFFAA55E8)]:key=='who_leader'?const [Color(0xFF087E8B),Color(0xFF35B6A4)]:key=='obby_arena'?const [Color(0xFF087E8B),Color(0xFF39B86A)]:const [Color(0xFFE46C32),Color(0xFFF2B544)];
     return Container(
       margin:const EdgeInsets.only(bottom:12),
       decoration:BoxDecoration(gradient:LinearGradient(colors:colors),borderRadius:BorderRadius.circular(22),boxShadow:[BoxShadow(color:colors.first.withOpacity(.22),blurRadius:16,offset:const Offset(0,7))]),
@@ -344,6 +347,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
       cardGame('word_scramble','Susun Huruf','Acak huruf jadi kata yang benar.',Icons.sort_by_alpha_rounded),
       cardGame('emoji_guess','Tebak Emoji','Tebak kata dari kombinasi emoji.',Icons.emoji_emotions_rounded),
       cardGame('marawis_chess','Marawis Chess Arena','Catur klasik dengan bidak alat musik Marawis.',Icons.grid_4x4_rounded),
+      cardGame('obby_arena','MARAWIS OBBY ARENA','Balapan rintangan arcade hingga 12 pemain.',Icons.sports_esports_rounded),
       const SizedBox(height:18),Row(children:[const Expanded(child:Text('Room tersedia',style:TextStyle(fontWeight:FontWeight.w900,fontSize:17))),IconButton(onPressed:loadRooms,icon:const Icon(Icons.refresh))]),
       if(rooms.isEmpty)const Padding(padding:EdgeInsets.all(20),child:Text('Belum ada room yang menunggu pemain.',textAlign:TextAlign.center)) else for(final r in rooms)Card(color:Colors.white,child:ListTile(title:Text(title(r['game_type'].toString())),subtitle:Text('Kode '+r['room_code'].toString()+' • Maks. '+r['max_players'].toString()+' pemain'),trailing:FilledButton(onPressed:()=>enter(r),child:const Text('Gabung')))),
       const SizedBox(height:12),OutlinedButton.icon(onPressed:()=>showModalBottomSheet(context:context,isScrollControlled:true,builder:(_)=>SizedBox(height:500,child:widget.soloGame)),icon:const Icon(Icons.person),label:const Text('Mainkan tantangan solo')),
@@ -454,6 +458,7 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
   }));
   Widget gamePanel(){
     if(room!['game_type']=='marawis_chess')return chessPanel();
+    if(room!['game_type']=='obby_arena')return ObbyArenaPanel(roomId:roomId!,userId:db.auth.currentUser!.id,players:players,startedAt:state['started_at']?.toString(),isHost:host,onFinish:finish);
     final key=room!['game_type'].toString();
     if(key=='quiz_arena')return quizPanel();
     if(key=='who_leader')return leaderPanel();
