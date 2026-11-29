@@ -161,19 +161,49 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         (hasNewImage || (_avatarUrl != null && _avatarUrl!.isNotEmpty));
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF6F9F7),
       appBar: AppBar(
+        backgroundColor: const Color(0xFFF6F9F7),
+        surfaceTintColor: Colors.transparent,
         title: const Text(
           'Edit Profil',
-          style: TextStyle(fontWeight: FontWeight.w800),
+          style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF193B30)),
         ),
       ),
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 32),
             children: [
-              Center(
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFE5F4ED), Color(0xFFF8FCF9)],
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFDCECE3)),
+                ),
+                child: Column(
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'PERSONALISASI AKUN',
+                        style: TextStyle(
+                          color: Color(0xFF167D68),
+                          fontSize: 10,
+                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Center(
                 child: Column(
                   children: [
                     Stack(
@@ -232,7 +262,38 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Padding(
+                padding: EdgeInsets.only(left: 3, bottom: 12),
+                child: Text(
+                  'Informasi profil',
+                  style: TextStyle(
+                    color: Color(0xFF193B30),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: const Color(0xFFE8EFEB)),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x080D3B2E),
+                      blurRadius: 18,
+                      offset: Offset(0, 7),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
               _fieldLabel('Nama tampilan'),
               TextFormField(
                 controller: _nameController,
@@ -290,9 +351,12 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
               SizedBox(
-                height: 52,
+                height: 54,
                 child: FilledButton(
                   onPressed: _saving ? null : _saveProfile,
                   style: FilledButton.styleFrom(
