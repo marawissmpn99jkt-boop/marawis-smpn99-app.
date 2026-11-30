@@ -20,7 +20,7 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> with SingleTick
   late final TabController tabs;
   bool gameActive=false;
   bool get admin => widget.role == 'pengurus' || widget.role == 'pembina';
-  @override void initState(){super.initState();tabs=TabController(length:4,vsync:this);}
+  @override void initState(){super.initState();tabs=TabController(length:3,vsync:this);}
   @override void dispose(){tabs.dispose();super.dispose();}
   void msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
 
