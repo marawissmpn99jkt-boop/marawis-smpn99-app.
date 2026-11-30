@@ -25,6 +25,7 @@ import 'qr_checkin_screen.dart';
 import 'member_cards_screen.dart';
 import 'haunted_night.dart';
 import 'haunted_event_hub.dart';
+import 'dental_event.dart';
 
 const supabaseUrl = 'https://yatbnzczricrwrqhzsqr.supabase.co';
 const supabasePublishableKey = 'sb_publishable_Uz6EYSbI3Nhj28uP3lEFsw_nCbEYMHS';
@@ -1113,12 +1114,13 @@ class HomeScreen extends StatelessWidget {
     final isAdmin = role == 'pengurus' || role == 'pembina';
 
     final haunted = isHauntedNightActive(DateTime.now());
+    final dental = isDentalEventActive(DateTime.now());
     const panel = Color(0xFF102B3C);
     const gold = Color(0xFF75DCE5);
     return Scaffold(
-      backgroundColor: haunted ? const Color(0xFF071522) : const Color(0xFFF6F9F7),
+      backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : const Color(0xFFF6F9F7),
       appBar: AppBar(
-        backgroundColor: haunted ? const Color(0xFF071522) : const Color(0xFFF6F9F7),
+        backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : const Color(0xFFF6F9F7),
         foregroundColor: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF193B30),
         elevation: 0,
         titleSpacing: 20,
@@ -1131,7 +1133,7 @@ class HomeScreen extends StatelessWidget {
                 color: haunted ? const Color(0xFF16475A) : const Color(0xFFE3F2EC),
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: Icon(Icons.graphic_eq_rounded, color: haunted ? gold : const Color(0xFF167D68), size: 22),
+              child: Icon(Icons.graphic_eq_rounded, color: haunted ? gold : dental ? const Color(0xFF16758A) : const Color(0xFF167D68), size: 22),
             ),
             const SizedBox(width: 11),
             const Column(
@@ -1174,13 +1176,20 @@ class HomeScreen extends StatelessWidget {
               children: [
                 _LatestEmergencyBanner(role: role),
                 _LatestAnnouncementBanner(role: role),
-                if (haunted) ...[
+                if (haunted || dental) ...[
                   const SizedBox(height: 12),
-                  _HauntedDashboardHero(
-                    displayName: displayName,
-                    roleLabel: roleLabel,
-                    onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HauntedEventHub(playerName: displayName))),
-                  ),
+                  if (dental)
+                    DentalDashboardHero(
+                      displayName: displayName,
+                      roleLabel: roleLabel,
+                      onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DentalEventOverview())),
+                    )
+                  else
+                    _HauntedDashboardHero(
+                      displayName: displayName,
+                      roleLabel: roleLabel,
+                      onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HauntedEventHub(playerName: displayName))),
+                    ),
                 ],
                 const SizedBox(height: 18),
                 Container(
@@ -1188,6 +1197,7 @@ class HomeScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: haunted
                         ? const LinearGradient(colors: [Color(0xFF102B3C), Color(0xFF16475A)])
+                        : dental ? const LinearGradient(colors: [Color(0xFF126B83), Color(0xFF27A6B4), Color(0xFF70CFCB)])
                         : const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
@@ -1243,14 +1253,14 @@ class HomeScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                     decoration: BoxDecoration(
-                      color: haunted ? const Color(0xFF173B4B) : const Color(0xFFEDF2FF),
+                      color: haunted ? const Color(0xFF173B4B) : dental ? const Color(0xFFE1F3F5) : const Color(0xFFEDF2FF),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(children: [
                       const Icon(Icons.admin_panel_settings_rounded, color: Color(0xFF4268C5), size: 19),
                       const SizedBox(width: 9),
                       Expanded(child: Text('Mode Admin aktif · Pengurus dan Pembina memiliki akses setara.',
-                        style: TextStyle(color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF35549A), fontSize: 11, fontWeight: FontWeight.w700))),
+                        style: TextStyle(color: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF17677A) : const Color(0xFF35549A), fontSize: 11, fontWeight: FontWeight.w700))),
                     ]),
                   ),
                 ],
@@ -1259,13 +1269,13 @@ class HomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Expanded(child: _SectionHeading(
-                      title: haunted ? 'RAINY SEASON HUB' : 'Ruang aktivitas',
-                      subtitle: haunted ? 'Tantangan spesial Marawis musim hujan.' : 'Akses cepat ke aktivitas dan kebutuhan organisasi.',
+                      title: haunted ? 'RAINY SEASON HUB' : dental ? 'ABBAS DENTAL EVENT' : 'Ruang aktivitas',
+                      subtitle: haunted ? 'Tantangan spesial Marawis musim hujan.' : dental ? 'Jelajahi dunia dental spesial Marawis.' : 'Akses cepat ke aktivitas dan kebutuhan organisasi.',
                     )),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                       decoration: BoxDecoration(
-                        color: haunted ? const Color(0xFF16475A) : const Color(0xFFE7F4EE),
+                        color: haunted ? const Color(0xFF16475A) : dental ? const Color(0xFFDDF2F4) : const Color(0xFFE7F4EE),
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: Text('MENU UTAMA', style: TextStyle(fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w900, color: haunted ? gold : const Color(0xFF167D68))),
@@ -1803,12 +1813,13 @@ class _SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
+    final dental = isDentalEventActive(DateTime.now());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : null, letterSpacing: haunted ? 1.1 : 0)),
+        Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF17677A) : null, letterSpacing: haunted ? 1.1 : dental ? .15 : 0)),
         const SizedBox(height: 4),
-        Text(subtitle, style: TextStyle(color: haunted ? const Color(0xFFBCAFC4) : const Color(0xFF7B8981), fontSize: 12)),
+        Text(subtitle, style: TextStyle(color: haunted ? const Color(0xFFBCAFC4) : dental ? const Color(0xFF6B929B) : const Color(0xFF7B8981), fontSize: 12)),
       ],
     );
   }
@@ -1834,8 +1845,9 @@ class _MenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
+    final dental = isDentalEventActive(DateTime.now());
     return Material(
-      color: haunted ? const Color(0xFF102B3C) : Colors.white,
+      color: haunted ? const Color(0xFF102B3C) : dental ? const Color(0xFFFBFEFE) : Colors.white,
       borderRadius: BorderRadius.circular(19),
       child: InkWell(
         onTap: onTap,
@@ -1844,7 +1856,7 @@ class _MenuCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(19),
-            border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE4ECE7)),
+            border: Border.all(color: haunted ? const Color(0xFF28586C) : dental ? const Color(0xFFD7E9EC) : const Color(0xFFE4ECE7)),
             boxShadow: haunted ? const [] : const [
               BoxShadow(color: Color(0x070F513F), blurRadius: 15, offset: Offset(0, 5)),
             ],
@@ -1864,10 +1876,10 @@ class _MenuCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF193B30))),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF195A68) : const Color(0xFF193B30))),
                     const SizedBox(height: 4),
                     Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : const Color(0xFF7B8981), fontSize: 10)),
+                      style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : dental ? const Color(0xFF72929A) : const Color(0xFF7B8981), fontSize: 10)),
                   ],
                 ),
               ),
@@ -1876,11 +1888,11 @@ class _MenuCard extends StatelessWidget {
                 width: 29,
                 height: 29,
                 decoration: BoxDecoration(
-                  color: haunted ? const Color(0xFF16475A) : const Color(0xFFF0F6F2),
+                  color: haunted ? const Color(0xFF16475A) : dental ? const Color(0xFFE7F5F6) : const Color(0xFFF0F6F2),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.arrow_forward_rounded, size: 15,
-                  color: haunted ? const Color(0xFF75DCE5) : const Color(0xFF167D68)),
+                  color: haunted ? const Color(0xFF75DCE5) : dental ? const Color(0xFF16869A) : const Color(0xFF167D68)),
               ),
             ],
           ),
