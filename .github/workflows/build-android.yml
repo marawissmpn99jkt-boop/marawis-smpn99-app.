@@ -44,11 +44,11 @@ jobs:
 
           source = gradle_file.read_text()
           if gradle_file.suffix == ".kts":
-              updated, count = re.subn(r"compileSdk\\s*=\\s*[^\\n]+", "compileSdk = 36", source, count=1)
+              updated, count = re.subn(r"compileSdk\s*=\s*[^\n]+", "compileSdk = 36", source, count=1)
           else:
-              updated, count = re.subn(r"compileSdkVersion\\s+[^\\n]+", "compileSdkVersion 36", source, count=1)
+              updated, count = re.subn(r"compileSdkVersion\s+[^\n]+", "compileSdkVersion 36", source, count=1)
               if count == 0:
-                  updated, count = re.subn(r"compileSdk\\s+[^\\n]+", "compileSdk 36", source, count=1)
+                  updated, count = re.subn(r"compileSdk\s+[^\n]+", "compileSdk 36", source, count=1)
 
           if count != 1:
               raise SystemExit(f"Could not safely update compileSdk in {gradle_file}")
