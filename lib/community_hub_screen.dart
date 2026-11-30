@@ -291,7 +291,101 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> with SingleTick
     reply.dispose();
   }
 
-  @override Widget build(BuildContext context)=>Scaffold(appBar:gameActive?null:AppBar(title:const Text('Komunitas Marawis'),bottom:TabBar(controller:tabs,isScrollable:true,tabs:const [Tab(icon:Icon(Icons.lightbulb_outline),text:'Kotak Saran'),Tab(icon:Icon(Icons.quiz_outlined),text:'Quiz'),Tab(icon:Icon(Icons.sports_esports_outlined),text:'Game')])),body:TabBarView(controller:tabs,physics:gameActive?const NeverScrollableScrollPhysics():null,children:[suggestions(),quizzes(),games()]));
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: gameActive
+          ? null
+          : AppBar(
+              title: const Text('Komunitas Marawis'),
+              actions: [
+                IconButton(
+                  tooltip: 'Muat ulang',
+                  onPressed: () => setState(() {}),
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ),
+      body: Column(
+        children: [
+          if (!gameActive) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 6, 18, 16),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(21),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF176F5D), Color(0xFF249477)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(25),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x20167D68), blurRadius: 20, offset: Offset(0, 9)),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('MARAWIS • CONNECT', style: TextStyle(color: Color(0xFFD7F1E7), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                          const SizedBox(height: 8),
+                          const Text('Tumbuh bareng,\nberkarya bareng.', style: TextStyle(color: Colors.white, fontSize: 21, height: 1.15, fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 7),
+                          Text(admin ? 'Ruang pengelolaan komunitas dan aktivitas anggota.' : 'Ruang berbagi ide, belajar, dan seru-seruan bersama.', style: const TextStyle(color: Color(0xFFE4F5ED), fontSize: 12, height: 1.4)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(18)),
+                      child: const Icon(Icons.diversity_3_rounded, color: Colors.white, size: 29),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFE5EEE8))),
+                child: TabBar(
+                  controller: tabs,
+                  isScrollable: true,
+                  dividerColor: Colors.transparent,
+                  labelColor: const Color(0xFF167D68),
+                  unselectedLabelColor: const Color(0xFF829087),
+                  labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicator: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(13)),
+                  tabs: const [
+                    Tab(icon: Icon(Icons.lightbulb_outline_rounded, size: 18), text: 'Kotak Saran'),
+                    Tab(icon: Icon(Icons.quiz_outlined, size: 18), text: 'Quiz'),
+                    Tab(icon: Icon(Icons.sports_esports_outlined, size: 18), text: 'Game'),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          Expanded(
+            child: TabBarView(
+              controller: tabs,
+              physics: gameActive ? const NeverScrollableScrollPhysics() : null,
+              children: [suggestions(), quizzes(), games()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget suggestions()=>Column(children:[
     Padding(padding:const EdgeInsets.all(14),child:Row(children:[const Expanded(child:Text('Sampaikan ide dan masukan untuk Marawis.')),FilledButton.icon(onPressed:addSuggestion,icon:const Icon(Icons.send),label:const Text('Kirim'))])),
