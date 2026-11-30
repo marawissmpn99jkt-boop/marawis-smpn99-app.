@@ -1121,7 +1121,7 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : const Color(0xFFF6F9F7),
       appBar: AppBar(
         backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : const Color(0xFFF6F9F7),
-        foregroundColor: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF193B30),
+        foregroundColor: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF195A68) : const Color(0xFF193B30),
         elevation: 0,
         titleSpacing: 20,
         title: Row(
@@ -1130,7 +1130,7 @@ class HomeScreen extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: haunted ? const Color(0xFF16475A) : const Color(0xFFE3F2EC),
+                color: haunted ? const Color(0xFF16475A) : dental ? const Color(0xFFDDF2F4) : const Color(0xFFE3F2EC),
                 borderRadius: BorderRadius.circular(13),
               ),
               child: Icon(Icons.graphic_eq_rounded, color: haunted ? gold : dental ? const Color(0xFF16758A) : const Color(0xFF167D68), size: 22),
@@ -1231,7 +1231,7 @@ class HomeScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('MARAWIS MEMBER SPACE  •  $roleLabel'.toUpperCase(),
-                              style: const TextStyle(color: Color(0xFFD6F3E6), fontSize: 9, letterSpacing: 1.05, fontWeight: FontWeight.w900)),
+                              style: TextStyle(color: dental ? const Color(0xFFC9F5F4) : const Color(0xFFD6F3E6), fontSize: 9, letterSpacing: 1.05, fontWeight: FontWeight.w900)),
                             const SizedBox(height: 6),
                             Text('Halo, $displayName',
                               maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -1239,7 +1239,7 @@ class HomeScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(user.email ?? 'Selamat datang kembali',
                               maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Color(0xFFD4E9DF), fontSize: 11)),
+                              style: TextStyle(color: dental ? const Color(0xFFD9F3F4) : const Color(0xFFD4E9DF), fontSize: 11)),
                           ],
                         ),
                       ),
@@ -1857,7 +1857,7 @@ class _MenuCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(19),
             border: Border.all(color: haunted ? const Color(0xFF28586C) : dental ? const Color(0xFFD7E9EC) : const Color(0xFFE4ECE7)),
-            boxShadow: haunted ? const [] : const [
+            boxShadow: haunted ? const [] : dental ? const [BoxShadow(color: Color(0x1016869A), blurRadius: 17, offset: Offset(0, 5))] : const [
               BoxShadow(color: Color(0x070F513F), blurRadius: 15, offset: Offset(0, 5)),
             ],
           ),
@@ -1866,8 +1866,8 @@ class _MenuCard extends StatelessWidget {
               Container(
                 width: 46,
                 height: 46,
-                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(15)),
-                child: Icon(icon, color: iconColor, size: 22),
+                decoration: BoxDecoration(color: dental ? const Color(0xFFE2F4F5) : color, borderRadius: BorderRadius.circular(15)),
+                child: Icon(icon, color: dental ? const Color(0xFF16869A) : iconColor, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(
