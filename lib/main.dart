@@ -49,7 +49,20 @@ ThemeData buildMarawisTheme(bool haunted) {
       surface: Colors.white,
     ),
     scaffoldBackgroundColor: canvas,
+    canvasColor: canvas,
+    cardColor: Colors.white,
+    dividerColor: const Color(0xFFE6EEE9),
+    splashColor: const Color(0x14167D68),
+    highlightColor: const Color(0x0A167D68),
+    focusColor: const Color(0x14167D68),
     visualDensity: VisualDensity.adaptivePlatformDensity,
+    listTileTheme: const ListTileThemeData(
+      iconColor: Color(0xFF527568),
+      textColor: ink,
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      minVerticalPadding: 10,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: canvas,
       foregroundColor: ink,
@@ -110,9 +123,21 @@ ThemeData buildMarawisTheme(bool haunted) {
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      backgroundColor: const Color(0xFF193B30),
+      contentTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
     ),
-    dividerTheme: const DividerThemeData(color: Color(0xFFEAF0EC), thickness: 1),
+    dividerTheme: const DividerThemeData(color: Color(0xFFE6EEE9), thickness: 1, space: 1),
+    popupMenuTheme: PopupMenuThemeData(
+      color: Colors.white,
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFE6EEE9)),
+      ),
+      textStyle: const TextStyle(color: ink, fontWeight: FontWeight.w600),
+    ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: primary),
   );
 }
@@ -1256,53 +1281,64 @@ class HomeScreen extends StatelessWidget {
                       _MenuCard(icon: Icons.event_note_rounded, title: 'Jadwal', subtitle: 'Latihan & kegiatan', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ActivitiesScreen(role: role)))),
                       _MenuCard(icon: Icons.groups_rounded, title: 'Anggota', subtitle: 'Data & profil anggota', color: const Color(0xFFFFF2E3), iconColor: const Color(0xFFC47A25), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MembersScreen(role: role)))),
                     ];
-                    return Column(
-                      children: [
-                        for (final card in cards)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: SizedBox(height: 78, child: card),
-                          ),
-                      ],
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns = constraints.maxWidth >= 760 ? 2 : 1;
+                        final cardWidth = (constraints.maxWidth - (columns - 1) * 12) / columns;
+                        return Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: [
+                            for (final card in cards)
+                              SizedBox(width: cardWidth, height: 82, child: card),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),
                 const SizedBox(height: 28),
                 _SectionHeading(title: 'Komunitas & pengembangan', subtitle: 'Program, kolaborasi, dan pengembangan anggota.'),
                 const SizedBox(height: 14),
-                Column(
-                      children: [
-                        for (final card in [
-                    _MenuCard(icon: Icons.leaderboard_rounded, title: 'Peringkat', subtitle: 'Keaktifan & kedisiplinan', color: const Color(0xFFF2EAFE), iconColor: const Color(0xFF8458BD), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(role: role)))),
-                    _MenuCard(icon: Icons.assignment_turned_in_rounded, title: 'Program kerja', subtitle: 'Rencana & pelaksanaan', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WorkProgramsScreen(role: role)))),
-                    _MenuCard(icon: Icons.forum_rounded, title: 'Komunitas', subtitle: 'Kotak saran, Quiz & Game', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CommunityHubScreen(role: role)))),
-                    _MenuCard(icon: Icons.how_to_vote_rounded, title: 'Voting Digital', subtitle: 'Berikan suara & lihat hasil', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VotingScreen(role: role)))),
-                    _MenuCard(icon: Icons.auto_awesome_rounded, title: 'Marawis Smart', subtitle: 'AI, Challenge, Reminder & Badge', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MarawisSmartScreen(role: role)))),
-                    _MenuCard(icon: Icons.badge_rounded, title: 'Kartu Identitas', subtitle: 'Kartu anggota dengan QR', color: const Color(0xFFFFF2E3), iconColor: const Color(0xFFC47A25), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MemberCardsScreen(role: role)))),
-                  ])
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: SizedBox(height: 78, child: card),
-                          ),
-                      ],
-                    ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cards = <Widget>[
+                      _MenuCard(icon: Icons.leaderboard_rounded, title: 'Peringkat', subtitle: 'Keaktifan & kedisiplinan', color: const Color(0xFFF2EAFE), iconColor: const Color(0xFF8458BD), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(role: role)))),
+                      _MenuCard(icon: Icons.assignment_turned_in_rounded, title: 'Program kerja', subtitle: 'Rencana & pelaksanaan', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WorkProgramsScreen(role: role)))),
+                      _MenuCard(icon: Icons.forum_rounded, title: 'Komunitas', subtitle: 'Kotak saran, Quiz & Game', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CommunityHubScreen(role: role)))),
+                      _MenuCard(icon: Icons.how_to_vote_rounded, title: 'Voting Digital', subtitle: 'Berikan suara & lihat hasil', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VotingScreen(role: role)))),
+                      _MenuCard(icon: Icons.auto_awesome_rounded, title: 'Marawis Smart', subtitle: 'AI, Challenge, Reminder & Badge', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MarawisSmartScreen(role: role)))),
+                      _MenuCard(icon: Icons.badge_rounded, title: 'Kartu Identitas', subtitle: 'Kartu anggota dengan QR', color: const Color(0xFFFFF2E3), iconColor: const Color(0xFFC47A25), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MemberCardsScreen(role: role)))),
+                    ];
+                    final columns = constraints.maxWidth >= 760 ? 2 : 1;
+                    final cardWidth = (constraints.maxWidth - (columns - 1) * 12) / columns;
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [for (final card in cards) SizedBox(width: cardWidth, height: 82, child: card)],
+                    );
+                  },
+                ),
                 if (isAdmin) ...[
                   const SizedBox(height: 28),
                   _SectionHeading(title: 'Pusat pengelolaan', subtitle: 'Perangkat kerja khusus Pengurus dan Pembina.'),
                   const SizedBox(height: 14),
-                  Column(
-                      children: [
-                        for (final card in [
-                      _MenuCard(icon: Icons.qr_code_scanner_rounded, title: 'Check-in kegiatan', subtitle: 'Scan QR untuk presensi', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QrCheckinScreen(role: role)))),
-                      _MenuCard(icon: Icons.analytics_rounded, title: 'Statistik & laporan', subtitle: 'Kehadiran, kas & PDF', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrganizationInsightsScreen()))),
-                      _MenuCard(icon: Icons.admin_panel_settings_rounded, title: 'Pusat Pengurus', subtitle: 'Kelola kegiatan & anggota', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManagementHubScreen(role: role)))),
-                    ])
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: SizedBox(height: 78, child: card),
-                          ),
-                      ],
-                    ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cards = <Widget>[
+                        _MenuCard(icon: Icons.qr_code_scanner_rounded, title: 'Check-in kegiatan', subtitle: 'Scan QR untuk presensi', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QrCheckinScreen(role: role)))),
+                        _MenuCard(icon: Icons.analytics_rounded, title: 'Statistik & laporan', subtitle: 'Kehadiran, kas & PDF', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrganizationInsightsScreen()))),
+                        _MenuCard(icon: Icons.admin_panel_settings_rounded, title: 'Pusat Pengurus', subtitle: 'Kelola kegiatan & anggota', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManagementHubScreen(role: role)))),
+                      ];
+                      final columns = constraints.maxWidth >= 760 ? 2 : 1;
+                      final cardWidth = (constraints.maxWidth - (columns - 1) * 12) / columns;
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [for (final card in cards) SizedBox(width: cardWidth, height: 82, child: card)],
+                      );
+                    },
+                  ),
                 ],
                 const SizedBox(height: 28),
                 _SectionHeading(title: 'Informasi organisasi', subtitle: 'Pengumuman dan kabar terbaru Marawis.'),
