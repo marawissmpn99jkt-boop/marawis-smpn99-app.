@@ -1242,9 +1242,8 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns = constraints.maxWidth >= 760 ? 4 : 2;
+                Builder(
+                  builder: (context) {
                     final cards = <Widget>[
                       _MenuCard(icon: Icons.account_balance_wallet_rounded, title: 'Uang kas', subtitle: 'Pembayaran & riwayat', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CashScreen(role: role)))),
                       _MenuCard(icon: Icons.fact_check_rounded, title: 'Absensi', subtitle: 'Kehadiran latihan', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4B6FCB), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AttendanceScreen(role: role)))),
