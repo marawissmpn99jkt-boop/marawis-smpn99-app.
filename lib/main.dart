@@ -1159,13 +1159,18 @@ class HomeScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: 18),
                 Container(
-                  padding: const EdgeInsets.fromLTRB(19, 18, 18, 18),
+                  padding: const EdgeInsets.all(19),
                   decoration: BoxDecoration(
-                    color: haunted ? panel : Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE5EDE8)),
+                    gradient: haunted
+                        ? const LinearGradient(colors: [Color(0xFF102B3C), Color(0xFF16475A)])
+                        : const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF145B49), Color(0xFF167D68), Color(0xFF279579)],
+                          ),
+                    borderRadius: BorderRadius.circular(25),
                     boxShadow: haunted ? const [] : const [
-                      BoxShadow(color: Color(0x080F513F), blurRadius: 22, offset: Offset(0, 8)),
+                      BoxShadow(color: Color(0x20167D68), blurRadius: 24, offset: Offset(0, 10)),
                     ],
                   ),
                   child: Row(
@@ -1174,14 +1179,14 @@ class HomeScreen extends StatelessWidget {
                         padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: haunted ? gold : const Color(0xFFB8DCCB), width: 1.5),
+                          border: Border.all(color: Colors.white.withValues(alpha: .65), width: 1.5),
                         ),
                         child: CircleAvatar(
                           radius: 27,
-                          backgroundColor: haunted ? const Color(0xFF16475A) : const Color(0xFFE7F3ED),
+                          backgroundColor: Colors.white.withValues(alpha: .18),
                           backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
                           child: avatarUrl == null || avatarUrl.isEmpty
-                              ? Icon(Icons.person_rounded, color: haunted ? gold : const Color(0xFF167D68), size: 27)
+                              ? const Icon(Icons.person_rounded, color: Colors.white, size: 27)
                               : null,
                         ),
                       ),
@@ -1190,20 +1195,21 @@ class HomeScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('RUANG ANGGOTA • $roleLabel'.toUpperCase(),
-                              style: TextStyle(color: haunted ? gold : const Color(0xFF167D68), fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
-                            const SizedBox(height: 5),
+                            Text('MARAWIS MEMBER SPACE  •  $roleLabel'.toUpperCase(),
+                              style: const TextStyle(color: Color(0xFFD6F3E6), fontSize: 9, letterSpacing: 1.05, fontWeight: FontWeight.w900)),
+                            const SizedBox(height: 6),
                             Text('Halo, $displayName',
                               maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF193B30), fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -.55)),
+                              style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -.55)),
                             const SizedBox(height: 4),
                             Text(user.email ?? 'Selamat datang kembali',
                               maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : const Color(0xFF7B8981), fontSize: 11)),
+                              style: const TextStyle(color: Color(0xFFD4E9DF), fontSize: 11)),
                           ],
                         ),
                       ),
-                      Icon(Icons.verified_rounded, color: haunted ? gold : const Color(0xFF299777), size: 23),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.verified_rounded, color: Color(0xFFC9F1DD), size: 23),
                     ],
                   ),
                 ),
@@ -1794,25 +1800,28 @@ class _MenuCard extends StatelessWidget {
     final haunted = isHauntedNightActive(DateTime.now());
     return Material(
       color: haunted ? const Color(0xFF102B3C) : Colors.white,
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(19),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(19),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE5ECE7)),
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(color: haunted ? const Color(0xFF28586C) : const Color(0xFFE4ECE7)),
+            boxShadow: haunted ? const [] : const [
+              BoxShadow(color: Color(0x070F513F), blurRadius: 15, offset: Offset(0, 5)),
+            ],
           ),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(15)),
                 child: Icon(icon, color: iconColor, size: 22),
               ),
-              const SizedBox(width: 13),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1820,14 +1829,23 @@ class _MenuCard extends StatelessWidget {
                   children: [
                     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : const Color(0xFF193B30))),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF849188), fontSize: 10)),
+                      style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : const Color(0xFF7B8981), fontSize: 10)),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: haunted ? const Color(0xFF75DCE5) : const Color(0xFF91A198)),
+              const SizedBox(width: 10),
+              Container(
+                width: 29,
+                height: 29,
+                decoration: BoxDecoration(
+                  color: haunted ? const Color(0xFF16475A) : const Color(0xFFF0F6F2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.arrow_forward_rounded, size: 15,
+                  color: haunted ? const Color(0xFF75DCE5) : const Color(0xFF167D68)),
+              ),
             ],
           ),
         ),
