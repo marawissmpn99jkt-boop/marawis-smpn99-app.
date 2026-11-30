@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:html' as html;
+import 'browser_platform.dart';
 import 'multiplayer_guess_rules.dart';
 import 'obby_arena_screen.dart';
 import 'package:flutter/services.dart';
@@ -323,10 +323,10 @@ class _MultiplayerGamesScreenState extends State<MultiplayerGamesScreen>{
   }
   void _enterImmersiveMode(){
     try{SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);}catch(_){}
-    try{html.document.documentElement?.requestFullscreen();}catch(_){}
+    try{BrowserPlatform.enterFullscreen();}catch(_){}
   }
   void _exitImmersiveMode(){
-    try{if(html.document.fullscreenElement!=null)html.document.exitFullscreen();}catch(_){}
+    try{if (BrowserPlatform.isFullscreen) BrowserPlatform.exitFullscreen();}catch(_){}
     try{SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);}catch(_){}
   }
   Future<void> leave()async{
