@@ -388,20 +388,23 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pengumuman', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('Pengumuman'),
         actions: [
           IconButton(onPressed: _refresh, tooltip: 'Muat ulang', icon: const Icon(Icons.refresh_rounded)),
           if (_isAdmin) IconButton(onPressed: () => _openEditor(), tooltip: 'Buat pengumuman', icon: const Icon(Icons.add_circle_outline_rounded)),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
         ],
       ),
-      floatingActionButton: _isAdmin ? FloatingActionButton.extended(
-        onPressed: () => _openEditor(),
-        backgroundColor: const Color(0xFF167D68),
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Buat pengumuman'),
-      ) : null,
+      floatingActionButton: _isAdmin
+          ? FloatingActionButton.extended(
+              onPressed: () => _openEditor(),
+              backgroundColor: const Color(0xFF167D68),
+              foregroundColor: Colors.white,
+              elevation: 2,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Buat pengumuman', style: TextStyle(fontWeight: FontWeight.w800)),
+            )
+          : null,
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _future,
         builder: (context, snapshot) {
@@ -413,73 +416,124 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
               icon: Icons.cloud_off_rounded,
               title: 'Belum bisa memuat pengumuman',
               subtitle: 'Periksa koneksi internet, lalu coba muat ulang.',
-              action: TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: const Text('Coba lagi')),
+              action: FilledButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh_rounded), label: const Text('Coba lagi')),
             );
           }
+
           final items = snapshot.data ?? [];
-          if (items.isEmpty) {
-            return _EmptyState(
-              icon: Icons.campaign_outlined,
-              title: 'Belum ada pengumuman',
-              subtitle: _isAdmin ? 'Buat pengumuman pertama untuk anggota Marawis.' : 'Pengumuman dari pengurus akan muncul di sini.',
-              action: _isAdmin ? FilledButton.icon(onPressed: () => _openEditor(), icon: const Icon(Icons.add), label: const Text('Buat pengumuman')) : null,
-            );
-          }
           return RefreshIndicator(
             onRefresh: () async => _refresh(),
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 100),
-              itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                final published = item['is_published'] == true;
-                return Container(
-                  padding: const EdgeInsets.all(17),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 100),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFE6ECE8)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0xFFE7F4EE), borderRadius: BorderRadius.circular(13)),
-                          child: const Icon(Icons.campaign_rounded, color: Color(0xFF167D68))),
-                        const SizedBox(width: 10),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(_audienceLabel(item['audience'].toString()), style: const TextStyle(color: Color(0xFF167D68), fontSize: 11, fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 3),
-                          Text(_dateLabel(item['created_at']), style: const TextStyle(color: Color(0xFF87938C), fontSize: 10)),
-                        ])),
-                        if (!published) const Chip(label: Text('Draft', style: TextStyle(fontSize: 10)), visualDensity: VisualDensity.compact),
-                        if (_isAdmin) PopupMenuButton<String>(
-                          onSelected: (v) {
-                            if (v == 'edit') _openEditor(item: item);
-                            if (v == 'delete') _delete(item);
-                          },
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'edit', child: Text('Edit')),
-                            PopupMenuItem(value: 'delete', child: Text('Hapus')),
-                          ],
-                        ),
-                      ]),
-                      const SizedBox(height: 13),
-                      Text(item['title'].toString(), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 8),
-                      Text(item['body'].toString(), style: const TextStyle(color: Color(0xFF56645C), fontSize: 13, height: 1.55)),
-                      if (item['media_url'] != null) ...[
-                        const SizedBox(height: 12),
-                        _AnnouncementMedia(
-                          url: item['media_url'].toString(),
-                          type: (item['media_type'] ?? 'image').toString(),
-                        ),
-                      ],
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF176F5D), Color(0xFF249477)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(25),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x20167D68), blurRadius: 20, offset: Offset(0, 9)),
                     ],
                   ),
-                );
-              },
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('MARAWIS • OFFICIAL UPDATE', style: TextStyle(color: Color(0xFFD7F1E7), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                            const SizedBox(height: 9),
+                            const Text('Informasi terbaru\nuntuk keluarga Marawis.', style: TextStyle(color: Colors.white, fontSize: 20, height: 1.18, fontWeight: FontWeight.w900)),
+                            const SizedBox(height: 7),
+                            Text(_isAdmin ? 'Bagikan kabar, agenda, dan pengumuman resmi.' : 'Ikuti kabar, agenda, dan informasi resmi organisasi.', style: const TextStyle(color: Color(0xFFE4F5ED), fontSize: 12, height: 1.45)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Container(width: 55, height: 55, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(18)), child: const Icon(Icons.campaign_rounded, color: Colors.white, size: 29)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    const Expanded(child: Text('Update terbaru', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF193B30)))),
+                    Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(30)), child: Text('${items.length} info', style: const TextStyle(color: Color(0xFF167D68), fontSize: 10, fontWeight: FontWeight.w900))),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (items.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE5EEE8))),
+                    child: Column(
+                      children: [
+                        Container(width: 62, height: 62, decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.campaign_outlined, size: 30, color: Color(0xFF167D68))),
+                        const SizedBox(height: 14),
+                        const Text('Belum ada pengumuman', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF193B30))),
+                        const SizedBox(height: 6),
+                        Text(_isAdmin ? 'Buat pengumuman pertama untuk anggota Marawis.' : 'Pengumuman dari pengurus akan muncul di sini.', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF7A8981), fontSize: 12, height: 1.5)),
+                        if (_isAdmin) ...[
+                          const SizedBox(height: 14),
+                          FilledButton.icon(onPressed: () => _openEditor(), icon: const Icon(Icons.add_rounded), label: const Text('Buat pengumuman')),
+                        ],
+                      ],
+                    ),
+                  )
+                else
+                  ...items.map((item) {
+                    final published = item['is_published'] == true;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(17),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: const Color(0xFFE5EEE8)),
+                        boxShadow: const [BoxShadow(color: Color(0x080E4939), blurRadius: 14, offset: Offset(0, 4))],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.campaign_rounded, color: Color(0xFF167D68))),
+                              const SizedBox(width: 11),
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(_audienceLabel(item['audience'].toString()), style: const TextStyle(color: Color(0xFF167D68), fontSize: 11, fontWeight: FontWeight.w900)),
+                                const SizedBox(height: 3),
+                                Text(_dateLabel(item['created_at']), style: const TextStyle(color: Color(0xFF87938C), fontSize: 10)),
+                              ])),
+                              if (!published) Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFFFF4E5), borderRadius: BorderRadius.circular(20)), child: const Text('DRAFT', style: TextStyle(color: Color(0xFF9A6A24), fontSize: 9, fontWeight: FontWeight.w900))),
+                              if (_isAdmin) PopupMenuButton<String>(
+                                onSelected: (v) {
+                                  if (v == 'edit') _openEditor(item: item);
+                                  if (v == 'delete') _delete(item);
+                                },
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(value: 'edit', child: Text('Edit')),
+                                  PopupMenuItem(value: 'delete', child: Text('Hapus')),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          Text(item['title'].toString(), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF193B30))),
+                          const SizedBox(height: 7),
+                          Text(item['body'].toString(), style: const TextStyle(color: Color(0xFF56645C), fontSize: 13, height: 1.55)),
+                          if (item['media_url'] != null) ...[
+                            const SizedBox(height: 13),
+                            _AnnouncementMedia(url: item['media_url'].toString(), type: (item['media_type'] ?? 'image').toString()),
+                          ],
+                        ],
+                      ),
+                    );
+                  }),
+              ],
             ),
           );
         },
