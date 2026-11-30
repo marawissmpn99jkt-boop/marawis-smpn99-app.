@@ -30,7 +30,7 @@ class _DentalDashboardHeroState extends State<DentalDashboardHero> with SingleTi
         ),
         child: Stack(children: [
           Positioned(right: 0, top: -17, child: Transform.translate(offset: Offset(0, float), child: Icon(Icons.health_and_safety_rounded, size: 120, color: Colors.white.withValues(alpha: .09)))),
-          Positioned(right: 12, bottom: 12, child: Transform.translate(offset: Offset(0, -float), child: Text('🦷', style: TextStyle(fontSize: 66, color: Colors.white.withValues(alpha: .9)))),
+          Positioned(right: 12, bottom: 12, child: Transform.translate(offset: Offset(0, -float), child: Text('🦷', style: TextStyle(fontSize: 66, color: Colors.white.withValues(alpha: .9))))),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7), decoration: BoxDecoration(color: const Color(0x3329C4C8), borderRadius: BorderRadius.circular(30), border: Border.all(color: const Color(0x668DE4E0))), child: const Text('✦  MARAWIS MONTHLY EVENT  •  SPECIAL EDITION', style: TextStyle(color: Color(0xFFC8FFFF), fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.w900))),
             const SizedBox(height: 17),
@@ -169,7 +169,53 @@ class _DentalEventOverviewState extends State<DentalEventOverview> {
 
   Widget _clinic() => _page([
     _heading('DENTAL TYCOON', 'Mulai dari kios kecil dan kembangkan klinik virtual.'),
-    _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Container(height: 155, width: double.infinity, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFD8F3F0), Color(0xFFEFF9FA)]), borderRadius: BorderRadius.circular(18)), child: Stack(alignment: Alignment.center, children: [const Icon(Icons.apartment_rounded, size: 90, color: Color(0xFF3B9DA5)), Positioned(bottom: 12, child: Text('ABBAS DENTAL • LEVEL $_clinicLevel', style: const TextStyle(color: _ink, fontWeight: FontWeight.w900, letterSpacing: 1)))])), const SizedBox(height: 13), Text('Kapasitas klinik: ${_clinicLevel * 2} pelanggan • Dekorasi: $_decor', style: const TextStyle(color: Color(0xFF789198), fontSize: 11)), const SizedBox(height: 10), Text('Upgrade berikutnya: ${_clinicLevel * 250} koin', style: const TextStyle(color: _ink, fontWeight: FontWeight.w900)), const SizedBox(height: 10), SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () { final cost = _clinicLevel * 250; if (_coins < cost) { _toast('Koin belum cukup. Layani pelanggan lagi!'); return; } setState(() { _coins -= cost; _clinicLevel++; _gainXp(50); }); _save(); _toast('Klinik berhasil di-upgrade!'); }, icon: const Icon(Icons.upgrade_rounded), label: const Text('UPGRADE KLINIK'))])),
+    _panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 155,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFFD8F3F0), Color(0xFFEFF9FA)]),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Icon(Icons.apartment_rounded, size: 90, color: Color(0xFF3B9DA5)),
+                Positioned(
+                  bottom: 12,
+                  child: Text(
+                    'ABBAS DENTAL • LEVEL $_clinicLevel',
+                    style: const TextStyle(color: _ink, fontWeight: FontWeight.w900, letterSpacing: 1),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 13),
+          Text('Kapasitas klinik: ${_clinicLevel * 2} pelanggan • Dekorasi: $_decor', style: const TextStyle(color: Color(0xFF789198), fontSize: 11)),
+          const SizedBox(height: 10),
+          Text('Upgrade berikutnya: ${_clinicLevel * 250} koin', style: const TextStyle(color: _ink, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () {
+                final cost = _clinicLevel * 250;
+                if (_coins < cost) { _toast('Koin belum cukup. Layani pelanggan lagi!'); return; }
+                setState(() { _coins -= cost; _clinicLevel++; _gainXp(50); });
+                _save();
+                _toast('Klinik berhasil di-upgrade!');
+              },
+              icon: const Icon(Icons.upgrade_rounded),
+              label: const Text('UPGRADE KLINIK'),
+            ),
+          ),
+        ],
+      ),
+    ),
     const SizedBox(height: 12), _action('Dekorasi interior', 'Beli dekorasi untuk klinik virtual', Icons.chair_alt_rounded, () { if (_coins < 80) { _toast('Koin belum cukup.'); return; } setState(() { _coins -= 80; _decor++; }); _save(); }, cost: '80 🪙'),
     const SizedBox(height: 12), _panel(child: const Text('Tujuan event: produksi item, desain aksesori, layani pelanggan, kumpulkan koin, dan tingkatkan klinik sampai jadi pusat dental paling ramai!', style: TextStyle(color: Color(0xFF789198), fontSize: 12, height: 1.5)))
   ]);
