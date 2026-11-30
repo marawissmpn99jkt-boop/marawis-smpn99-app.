@@ -30,6 +30,32 @@ jobs:
       - name: Generate Android platform
         run: flutter create --platforms=android --org id.sch.smpn99 --project-name marawis_smpn99 .
 
+      - name: Set Android compile SDK
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
+          gradle_file = next((p for p in candidates if p.exists()), None)
+          if gradle_file is None:
+              raise SystemExit("Android app Gradle file was not generated")
+
+          source = gradle_file.read_text()
+          if gradle_file.suffix == ".kts":
+              updated, count = re.subn(r"compileSdk\\s*=\\s*[^\\n]+", "compileSdk = 36", source, count=1)
+          else:
+              updated, count = re.subn(r"compileSdkVersion\\s+[^\\n]+", "compileSdkVersion 36", source, count=1)
+              if count == 0:
+                  updated, count = re.subn(r"compileSdk\\s+[^\\n]+", "compileSdk 36", source, count=1)
+
+          if count != 1:
+              raise SystemExit(f"Could not safely update compileSdk in {gradle_file}")
+          gradle_file.write_text(updated)
+          print(f"Configured {gradle_file} to compileSdk 36")
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
