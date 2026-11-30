@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:html' as html;
+import 'browser_platform.dart';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -321,22 +321,22 @@ class _QuizExamDialogState extends State<_QuizExamDialog> {
   int index=0,violations=0;
   bool sending=false,warning=false;
   Timer? clock;
-  StreamSubscription<html.Event>? visibility;
+  StreamSubscription<Object?>? visibility;
   @override void initState(){
     super.initState();
     answers=List<int?>.filled(widget.questions.length,null);
     essayControllers=List.generate(widget.questions.length,(_)=>TextEditingController());
     seconds=widget.duration*60;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try { await html.document.documentElement?.requestFullscreen(); } catch (_) {}
+      try { await BrowserPlatform.enterFullscreen(); } catch (_) {}
       try { await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky); } catch (_) {}
     });
     clock=Timer.periodic(const Duration(seconds:1),(t){
       if(!mounted||sending)return;
       if(seconds<=1){_submit(true);}else{setState(()=>seconds--);}
     });
-    visibility=html.document.onVisibilityChange.listen((_){
-      if(html.document.visibilityState=='hidden')_violation();
+    visibility=BrowserPlatform.visibilityChanges.listen((_) {
+      if (BrowserPlatform.isHidden) _violation();
     });
   }
   void _violation(){
@@ -351,7 +351,7 @@ class _QuizExamDialogState extends State<_QuizExamDialog> {
   Future<void> _submit(bool automatic) async {
     if(sending||!mounted)return;
     sending=true;clock?.cancel();
-    try{if(html.document.fullscreenElement!=null)html.document.exitFullscreen();}catch(_){}
+    try{if (BrowserPlatform.isFullscreen) BrowserPlatform.exitFullscreen();}catch(_){}
     try{await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);}catch(_){}
     if(mounted)Navigator.of(context).pop({'answers':List.generate(widget.questions.length,(i)=>widget.questions[i]['question_type']=='essay'?{'type':'essay','essay':essayControllers[i].text.trim()}:{'type':'mcq','choice':answers[i]}),'violations':violations,'automatic':automatic,'review_pending':widget.questions.any((q)=>q['question_type']=='essay')});
   }
