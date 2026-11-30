@@ -154,53 +154,190 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Absensi', style: TextStyle(fontWeight: FontWeight.w800)),
-      actions: [IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh_rounded))]),
-    body: FutureBuilder<List<Map<String, dynamic>>>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
-          return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Data absensi belum bisa dimuat.'),
-            TextButton(onPressed: _refresh, child: const Text('Coba lagi')),
-          ]));
-        }
-        final rows = snapshot.data ?? [];
-        if (rows.isEmpty) {
-          return Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.fact_check_outlined, size: 48, color: Color(0xFF167D68)), const SizedBox(height: 12),
-            Text(_admin ? 'Belum ada kegiatan' : 'Belum ada catatan absensi', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            Text(_admin ? 'Buat jadwal kegiatan terlebih dahulu untuk mulai mencatat kehadiran.' : 'Catatan kehadiranmu akan muncul setelah admin mengisi absensi.', textAlign: TextAlign.center),
-          ])));
-        }
-        return ListView.separated(
-          padding: const EdgeInsets.all(16), itemCount: rows.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 10),
-          itemBuilder: (context, index) {
-            final row = rows[index];
-            if (_admin) {
-              return Card(color: Colors.white, child: ListTile(
-                leading: const CircleAvatar(backgroundColor: Color(0xFFE7F4EE), child: Icon(Icons.event, color: Color(0xFF167D68))),
-                title: Text(row['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: Text(_date(row['starts_at'])), trailing: const Icon(Icons.chevron_right),
-                onTap: () => _manageActivity(row),
-              ));
-            }
-            final activity = row['activity'] as Map<String, dynamic>?;
-            return Card(color: Colors.white, child: ListTile(
-              leading: const CircleAvatar(backgroundColor: Color(0xFFE7F4EE), child: Icon(Icons.fact_check, color: Color(0xFF167D68))),
-              title: Text(activity?['title']?.toString() ?? 'Kegiatan', style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text(_date(activity?['starts_at'])),
-              trailing: Chip(label: Text(_statusLabel(row['status'].toString()))),
-            ));
-          },
-        );
-      },
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Absensi'),
+        actions: [
+          IconButton(
+            onPressed: _refresh,
+            tooltip: 'Muat ulang',
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+          const SizedBox(width: 6),
+        ],
+      ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Container(
+                margin: const EdgeInsets.all(22),
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE5EEE8)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off_rounded, size: 42, color: Color(0xFF167D68)),
+                    const SizedBox(height: 14),
+                    const Text('Data absensi belum bisa dimuat', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800), textAlign: TextAlign.center),
+                    const SizedBox(height: 6),
+                    const Text('Periksa koneksi internet, lalu coba muat ulang.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF718078))),
+                    const SizedBox(height: 14),
+                    FilledButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh_rounded), label: const Text('Coba lagi')),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          final rows = snapshot.data ?? [];
+          final present = _admin ? 0 : rows.where((row) => row['status']?.toString() == 'hadir').length;
+          final absent = _admin ? 0 : rows.where((row) => row['status']?.toString() == 'izin' || row['status']?.toString() == 'sakit' || row['status']?.toString() == 'alpa').length;
+
+          return RefreshIndicator(
+            onRefresh: () async => _refresh(),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF176F5D), Color(0xFF249477)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(26),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x24167D68), blurRadius: 22, offset: Offset(0, 10)),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_admin ? 'PUSAT KEHADIRAN' : 'RIWAYAT KEHADIRAN', style: const TextStyle(color: Color(0xFFD7F1E7), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                            const SizedBox(height: 9),
+                            Text(_admin ? 'Kelola absensi kegiatan' : 'Pantau kehadiranmu', style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.15)),
+                            const SizedBox(height: 7),
+                            Text(_admin ? 'Pilih kegiatan untuk mencatat kehadiran anggota.' : 'Semua catatan latihan dan kegiatanmu tersimpan di sini.', style: const TextStyle(color: Color(0xFFE4F5ED), height: 1.45, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(19)),
+                        child: const Icon(Icons.fact_check_rounded, color: Colors.white, size: 30),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(child: _attendanceMetric('TOTAL CATATAN', rows.length.toString(), Icons.event_note_rounded)),
+                    if (!_admin) ...[
+                      const SizedBox(width: 10),
+                      Expanded(child: _attendanceMetric('HADIR', present.toString(), Icons.check_circle_outline_rounded)),
+                      const SizedBox(width: 10),
+                      Expanded(child: _attendanceMetric('LAINNYA', absent.toString(), Icons.info_outline_rounded)),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(child: Text(_admin ? 'Daftar kegiatan' : 'Aktivitas terbaru', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF193B30)))),
+                    Text('${rows.length} data', style: const TextStyle(fontSize: 11, color: Color(0xFF829087), fontWeight: FontWeight.w700)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (rows.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE5EEE8))),
+                    child: Column(
+                      children: [
+                        Container(width: 62, height: 62, decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.event_available_rounded, size: 30, color: Color(0xFF167D68))),
+                        const SizedBox(height: 14),
+                        Text(_admin ? 'Belum ada kegiatan' : 'Belum ada catatan absensi', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF193B30))),
+                        const SizedBox(height: 6),
+                        Text(_admin ? 'Buat jadwal kegiatan terlebih dahulu untuk mulai mencatat kehadiran.' : 'Catatan kehadiranmu akan muncul setelah pengurus mengisi absensi.', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF7A8981), height: 1.5, fontSize: 12)),
+                      ],
+                    ),
+                  )
+                else
+                  ...rows.map((row) {
+                    if (_admin) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE5EEE8))),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                          leading: Container(width: 44, height: 44, decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.calendar_month_rounded, color: Color(0xFF167D68))),
+                          title: Text(row['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF193B30))),
+                          subtitle: Padding(padding: const EdgeInsets.only(top: 5), child: Text(_date(row['starts_at']), style: const TextStyle(color: Color(0xFF829087), fontSize: 12))),
+                          trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15, color: Color(0xFF829087)),
+                          onTap: () => _manageActivity(row),
+                        ),
+                      );
+                    }
+                    final activity = row['activity'] as Map<String, dynamic>?;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE5EEE8))),
+                      child: Row(
+                        children: [
+                          Container(width: 44, height: 44, decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.fact_check_rounded, color: Color(0xFF167D68))),
+                          const SizedBox(width: 12),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(activity?['title']?.toString() ?? 'Kegiatan', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF193B30))),
+                            const SizedBox(height: 5),
+                            Text(_date(activity?['starts_at']), style: const TextStyle(color: Color(0xFF829087), fontSize: 11)),
+                          ])),
+                          const SizedBox(width: 8),
+                          Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7), decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(30)), child: Text(_statusLabel(row['status'].toString()), style: const TextStyle(color: Color(0xFF167D68), fontWeight: FontWeight.w800, fontSize: 11))),
+                        ],
+                      ),
+                    );
+                  }),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _attendanceMetric(String label, String value, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE5EEE8))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: const Color(0xFF167D68)),
+          const SizedBox(height: 9),
+          Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF193B30))),
+          const SizedBox(height: 2),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 8, letterSpacing: .45, fontWeight: FontWeight.w800, color: Color(0xFF829087))),
+        ],
+      ),
+    );
+  }
+}
 }
