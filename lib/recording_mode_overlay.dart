@@ -45,21 +45,23 @@ class _RecordingModeOverlayState extends State<RecordingModeOverlay> {
     try {
       // The browser owns the screen-sharing permission prompt. Nothing is captured
       // until the user explicitly chooses a tab, window, or screen.
-      final devices = html.window.navigator.mediaDevices;
+      final dynamic devices = html.window.navigator.mediaDevices;
       if (devices == null) {
         throw StateError('Screen recording is not supported by this browser.');
       }
       _stream = await devices.getDisplayMedia(<String, dynamic>{
         'video': <String, dynamic>{'frameRate': 30},
         'audio': true,
-      });
+      }) as html.MediaStream;
       _chunks.clear();
       _recorder = html.MediaRecorder(_stream!);
-      _recorder!.onDataAvailable.listen((event) {
-        if (event.data.size > 0) _chunks.add(event.data);
+      final dynamic recorder = _recorder!;
+      recorder.addEventListener('dataavailable', (dynamic event) {
+        final data = event.data as html.Blob;
+        if (data.size > 0) _chunks.add(data);
       });
-      _recorder!.onStop.listen((_) => _saveRecording());
-      _recorder!.start(1000);
+      recorder.addEventListener('stop', (dynamic _) => _saveRecording());
+      recorder.start(1000);
       _startedAt = DateTime.now();
       _elapsed = Duration.zero;
       _clock?.cancel();
