@@ -251,7 +251,7 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> with SingleTick
         rows.add([essay ? 'ESSAY' : 'MCQ',q['question_text'] ?? '',options.isNotEmpty ? options[0] : '',options.length > 1 ? options[1] : '',options.length > 2 ? options[2] : '',options.length > 3 ? options[3] : '',correct == null ? '' : String.fromCharCode(65 + (correct as num).toInt()),q['sample_answer'] ?? '',q['rubric'] ?? '',q['points'] ?? 1]);
       }
       final csv = const ListToCsvConverter().convert(rows);
-      await FilePicker.platform.saveFile(fileName: 'marawis-quiz-\${quiz['id']}.csv',bytes: Uint8List.fromList(utf8.encode(csv)),type: FileType.custom,allowedExtensions: ['csv']);
+      await FilePicker.platform.saveFile(fileName: 'marawis-quiz-${quiz['id']}.csv',bytes: Uint8List.fromList(utf8.encode(csv)),type: FileType.custom,allowedExtensions: ['csv']);
       msg('Ekspor soal CSV selesai.');
     } catch (e) { msg('Gagal ekspor soal: $e'); }
   }
@@ -275,7 +275,7 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> with SingleTick
         rows.add([rank,member['display_name'] ?? profile['full_name'] ?? profile['email'] ?? 'Anggota',member['class_name'] ?? '',a['score'] ?? 0,pending ? '' : (a['final_score'] ?? a['score'] ?? 0),pending ? 'Menunggu koreksi' : 'Selesai',a['submitted_at'] ?? '']);
       }
       final csv = const ListToCsvConverter().convert(rows);
-      await FilePicker.platform.saveFile(fileName: 'hasil-quiz-\${quiz['id']}.csv',bytes: Uint8List.fromList(utf8.encode(csv)),type: FileType.custom,allowedExtensions: ['csv']);
+      await FilePicker.platform.saveFile(fileName: 'hasil-quiz-${quiz['id']}.csv',bytes: Uint8List.fromList(utf8.encode(csv)),type: FileType.custom,allowedExtensions: ['csv']);
       msg('Ekspor hasil CSV selesai.');
     } catch (e) { msg('Gagal ekspor hasil: $e'); }
   }
