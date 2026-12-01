@@ -350,120 +350,167 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
     ],
   );
 
-  Widget _home() => ListView(
-    padding: const EdgeInsets.all(18),
-    children: [
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFF176F5D), Color(0xFF269C80)]),
-          borderRadius: BorderRadius.circular(24),
+  Future<void> _editJoinField({required bool isPin}) async {
+    final controller = isPin ? pinController : nameController;
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(isPin ? 'Kode permainan' : 'Nama pemain', style: const TextStyle(color: Color(0xFF173F36), fontWeight: FontWeight.w900)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: isPin ? TextInputType.number : TextInputType.text,
+          maxLength: isPin ? 6 : 32,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => Navigator.pop(dialogContext, 'save'),
+          decoration: InputDecoration(
+            hintText: isPin ? 'Masukkan 6 digit kode' : 'Masukkan nama yang terlihat pemain lain',
+            filled: true,
+            fillColor: const Color(0xFFF2F7F4),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+            counterStyle: const TextStyle(color: Color(0xFF71847B)),
+          ),
         ),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('MARAWIS LIVE QUIZ', style: TextStyle(color: Color(0xFFD4F4E8), letterSpacing: 1.5, fontSize: 10, fontWeight: FontWeight.w900)),
-          SizedBox(height: 9),
-          Text('Belajar bareng,\nadu cepat dan tepat.', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, height: 1.12)),
-          SizedBox(height: 8),
-          Text('Masuk dengan kode permainan, jawab langsung, dan lihat papan peringkat secara real-time.', style: TextStyle(color: Color(0xFFE8FFF5), height: 1.45)),
-        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('BATAL')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, 'save'), child: const Text('SIMPAN')),
+        ],
       ),
-      const SizedBox(height: 20),
-      if (isAdmin) ...[
-        const Text('HOST PERMAINAN', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 11)),
-        const SizedBox(height: 8),
-        if (quizzes.isEmpty) const Text('Belum ada Quiz yang dipublikasikan. Buat dan publikasikan Quiz terlebih dahulu.'),
-        for (final quiz in quizzes)
-          Card(
-            color: Colors.white,
-            child: ListTile(
-              leading: const CircleAvatar(backgroundColor: Color(0xFFE7F4EF), child: Icon(Icons.play_arrow_rounded, color: Color(0xFF167D68))),
-              title: Text(quiz['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text((quiz['description'] ?? 'Quiz Marawis').toString()),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: busy ? null : () => _createRoom(quiz),
-            ),
-          ),
-        const Divider(height: 30),
-      ],
-      const Text('GABUNG PERMAINAN', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 11)),
-      const SizedBox(height: 10),
-      Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+    );
+    if (result == 'save' && mounted) setState(() {});
+  }
+
+  Widget _joinEntryTile({required bool isPin}) {
+    final value = isPin ? pinController.text.trim() : nameController.text.trim();
+    final hasValue = value.isNotEmpty;
+    return Material(
+      color: const Color(0xFFF4F8F5),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _editJoinField(isPin: isPin),
         child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
+          constraints: const BoxConstraints(minHeight: 70),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE1ECE6)),
-            boxShadow: const [BoxShadow(color: Color(0x0D173F36), blurRadius: 14, offset: Offset(0, 5))],
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFDCE8E1)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Row(
             children: [
-              const Text('Masuk ke permainan temanmu', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF193B30))),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 60,
-                child: TextField(
-                  controller: pinController,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  maxLines: 1,
-                  minLines: 1,
-                  expands: false,
-                  style: const TextStyle(color: Color(0xFF193B30), fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: 2),
-                  decoration: InputDecoration(
-                    labelText: 'Kode permainan',
-                    hintText: 'Contoh: 482916',
-                    counterText: '',
-                    isDense: true,
-                    filled: true,
-                    fillColor: const Color(0xFFF5F9F6),
-                    prefixIcon: const Icon(Icons.pin_rounded, color: Color(0xFF167D68)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE8E1))),
-                  ),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(color: const Color(0xFFE1F2EA), borderRadius: BorderRadius.circular(13)),
+                child: Icon(isPin ? Icons.pin_rounded : Icons.person_outline_rounded, color: const Color(0xFF167D68)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(isPin ? 'KODE PERMAINAN' : 'NAMA PEMAIN', style: const TextStyle(fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w900, color: Color(0xFF71847B))),
+                    const SizedBox(height: 4),
+                    Text(
+                      hasValue ? value : (isPin ? 'Ketuk untuk masukkan 6 digit kode' : 'Ketuk untuk tulis nama kamu'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: hasValue ? const Color(0xFF173F36) : const Color(0xFF87968F)),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 60,
-                child: TextField(
-                  controller: nameController,
-                  maxLength: 32,
-                  maxLines: 1,
-                  minLines: 1,
-                  expands: false,
-                  style: const TextStyle(color: Color(0xFF193B30), fontSize: 15),
-                  decoration: InputDecoration(
-                    labelText: 'Nama pemain',
-                    counterText: '',
-                    isDense: true,
-                    filled: true,
-                    fillColor: const Color(0xFFF5F9F6),
-                    prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFF167D68)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE8E1))),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 52,
-                child: FilledButton.icon(
-                  onPressed: busy ? null : _joinRoom,
-                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.login_rounded),
-                  label: const Text('GABUNG SEKARANG'),
-                ),
-              ),
+              const Icon(Icons.edit_rounded, size: 18, color: Color(0xFF167D68)),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _home() => ListView(
+    padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+    children: [
+      Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF176F5D), Color(0xFF269C80)]),
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: const [BoxShadow(color: Color(0x24176F5D), blurRadius: 20, offset: Offset(0, 9))],
+        ),
+        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('MARAWIS LIVE QUIZ', style: TextStyle(color: Color(0xFFD4F4E8), letterSpacing: 1.7, fontSize: 10, fontWeight: FontWeight.w900)),
+          SizedBox(height: 10),
+          Text('Belajar bareng,\\nadu cepat dan tepat.', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, height: 1.12)),
+          SizedBox(height: 9),
+          Text('Masuk dengan kode permainan, jawab langsung, dan lihat papan peringkat secara real-time.', style: TextStyle(color: Color(0xFFE8FFF5), height: 1.45)),
+        ]),
+      ),
+      const SizedBox(height: 22),
+      if (isAdmin) ...[
+        const Text('HOST PERMAINAN', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 11, color: Color(0xFF24483D))),
+        const SizedBox(height: 10),
+        if (quizzes.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+            child: const Text('Belum ada Quiz yang dipublikasikan. Buat dan publikasikan Quiz terlebih dahulu.'),
+          ),
+        for (final quiz in quizzes)
+          Container(
+            margin: const EdgeInsets.only(bottom: 9),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE1ECE6)), boxShadow: const [BoxShadow(color: Color(0x0A173F36), blurRadius: 10, offset: Offset(0, 3))]),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              leading: const CircleAvatar(radius: 23, backgroundColor: Color(0xFFE7F4EF), child: Icon(Icons.play_arrow_rounded, color: Color(0xFF167D68), size: 27)),
+              title: Text(quiz['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF173F36))),
+              subtitle: Text((quiz['description'] ?? 'Quiz Marawis').toString(), maxLines: 1, overflow: TextOverflow.ellipsis),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF167D68)),
+              onTap: busy ? null : () => _createRoom(quiz),
+            ),
+          ),
+        const SizedBox(height: 8),
+        const Divider(color: Color(0xFFDCE8E1), height: 24),
+      ],
+      const Text('GABUNG PERMAINAN', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 11, color: Color(0xFF24483D))),
+      const SizedBox(height: 10),
+      Container(
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFE1ECE6)),
+          boxShadow: const [BoxShadow(color: Color(0x10173F36), blurRadius: 16, offset: Offset(0, 5))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Masuk ke permainan temanmu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF193B30))),
+            const SizedBox(height: 5),
+            const Text('Isi kode dari host dan nama yang ingin ditampilkan.', style: TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF71847B))),
+            const SizedBox(height: 16),
+            _joinEntryTile(isPin: true),
+            const SizedBox(height: 10),
+            _joinEntryTile(isPin: false),
+            const SizedBox(height: 15),
+            SizedBox(
+              height: 54,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF167D68), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
+                onPressed: busy ? null : _joinRoom,
+                icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.login_rounded),
+                label: Text(busy ? 'MENGHUBUNGKAN...' : 'GABUNG SEKARANG', style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: .5)),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      const Center(child: Text('MARAWIS SMPN 99 • PLAY & LEARN', style: TextStyle(fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800, color: Color(0xFF91A39A))),
     ],
   );
 
