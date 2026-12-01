@@ -7,6 +7,7 @@ import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'live_quiz_join_input.dart';
 
 class LiveQuizScreen extends StatefulWidget {
   const LiveQuizScreen({super.key, required this.role});
@@ -411,46 +412,21 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
             const SizedBox(height: 5),
             const Text('Isi kode dari host dan nama yang ingin ditampilkan.', style: TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF71847B))),
             const SizedBox(height: 16),
-            TextField(
+            LiveQuizJoinInput(
               controller: pinController,
-              keyboardType: TextInputType.number,
+              label: 'Kode permainan',
+              hint: 'Masukkan 6 digit kode dari host',
+              icon: Icons.pin_rounded,
+              numeric: true,
               maxLength: 6,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                constraints: const BoxConstraints.tightFor(height: 58),
-                isDense: true,
-                labelText: 'Kode permainan',
-                hintText: 'Masukkan 6 digit kode dari host',
-                prefixIcon: const Icon(Icons.pin_rounded, color: Color(0xFF167D68)),
-                counterText: '',
-                filled: true,
-                fillColor: const Color(0xFFF4F8F5),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFDCE8E1))),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFDCE8E1))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF167D68), width: 1.6)),
-              ),
             ),
             const SizedBox(height: 12),
-            TextField(
+            LiveQuizJoinInput(
               controller: nameController,
-              keyboardType: TextInputType.name,
-              textCapitalization: TextCapitalization.words,
+              label: 'Nama pemain',
+              hint: 'Nama yang akan terlihat pemain lain',
+              icon: Icons.person_outline_rounded,
               maxLength: 32,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _joinRoom(),
-              decoration: InputDecoration(
-                constraints: const BoxConstraints.tightFor(height: 58),
-                isDense: true,
-                labelText: 'Nama pemain',
-                hintText: 'Nama yang akan terlihat pemain lain',
-                prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFF167D68)),
-                counterText: '',
-                filled: true,
-                fillColor: const Color(0xFFF4F8F5),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFDCE8E1))),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFDCE8E1))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF167D68), width: 1.6)),
-              ),
             ),
             const SizedBox(height: 15),
             SizedBox(
