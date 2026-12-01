@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'browser_platform.dart';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'multiplayer_games_screen.dart';
+import 'live_quiz_screen.dart';
 
 class CommunityHubScreen extends StatefulWidget {
   const CommunityHubScreen({super.key, required this.role});
@@ -234,6 +236,50 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> with SingleTick
   }
 
   Widget _resultStat(String label, String value) => Padding(padding: const EdgeInsets.all(6), child: Column(children: [Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)), Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11))]));
+
+  Future<void> exportQuizQuestions(Map<String,dynamic> quiz) async {
+    try {
+      final questions = List<Map<String,dynamic>>.from(await db.from('marawis_quiz_questions').select('id,question_text,options,question_type,points,sample_answer,rubric,sort_order').eq('quiz_id', quiz['id']).order('sort_order'));
+      final ids = questions.map((q) => q['id']).toList();
+      final keys = ids.isEmpty ? <Map<String,dynamic>>[] : List<Map<String,dynamic>>.from(await db.from('marawis_quiz_answers').select('question_id,correct_index').inFilter('question_id', ids));
+      final keyById = {for (final key in keys) key['question_id'].toString(): key['correct_index']};
+      final rows = <List<dynamic>>[['Jenis','Pertanyaan','Pilihan A','Pilihan B','Pilihan C','Pilihan D','Kunci','Jawaban Acuan','Rubrik','Bobot']];
+      for (final q in questions) {
+        final essay = q['question_type'] == 'essay';
+        final options = essay ? <String>[] : List<String>.from(q['options'] as List);
+        final correct = keyById[q['id'].toString()];
+        rows.add([essay ? 'ESSAY' : 'MCQ',q['question_text'] ?? '',options.isNotEmpty ? options[0] : '',options.length > 1 ? options[1] : '',options.length > 2 ? options[2] : '',options.length > 3 ? options[3] : '',correct == null ? '' : String.fromCharCode(65 + (correct as num).toInt()),q['sample_answer'] ?? '',q['rubric'] ?? '',q['points'] ?? 1]);
+      }
+      final csv = const ListToCsvConverter().convert(rows);
+      await FilePicker.platform.saveFile(fileName: 'marawis-quiz-\${quiz['id']}.csv',bytes: Uint8List.fromList(utf8.encode(csv)),type: FileType.custom,allowedExtensions: ['csv']);
+      msg('Ekspor soal CSV selesai.');
+    } catch (e) { msg('Gagal ekspor soal: $e'); }
+  }
+
+  Future<void> exportQuizResults(Map<String,dynamic> quiz) async {
+    try {
+      final attempts = List<Map<String,dynamic>>.from(await db.from('marawis_quiz_attempts').select('user_id,score,total_questions,final_score,review_status,submitted_at').eq('quiz_id', quiz['id']).order('submitted_at', ascending: false));
+      final ids = attempts.map((a) => a['user_id'].toString()).toSet().toList();
+      final profiles = ids.isEmpty ? <Map<String,dynamic>>[] : List<Map<String,dynamic>>.from(await db.from('profiles').select('id,full_name,email').inFilter('id', ids));
+      final members = ids.isEmpty ? <Map<String,dynamic>>[] : List<Map<String,dynamic>>.from(await db.from('members').select('id,display_name,class_name').inFilter('id', ids));
+      final profileById = {for (final p in profiles) p['id'].toString(): p};
+      final memberById = {for (final m in members) m['id'].toString(): m};
+      final rows = <List<dynamic>>[['Peringkat','Nama','Kelas','Nilai Pilihan Ganda','Nilai Akhir','Status Koreksi','Waktu Pengumpulan']];
+      var rank = 0;
+      for (final a in attempts) {
+        rank++;
+        final id = a['user_id'].toString();
+        final profile = profileById[id] ?? {};
+        final member = memberById[id] ?? {};
+        final pending = a['review_status'] == 'pending';
+        rows.add([rank,member['display_name'] ?? profile['full_name'] ?? profile['email'] ?? 'Anggota',member['class_name'] ?? '',a['score'] ?? 0,pending ? '' : (a['final_score'] ?? a['score'] ?? 0),pending ? 'Menunggu koreksi' : 'Selesai',a['submitted_at'] ?? '']);
+      }
+      final csv = const ListToCsvConverter().convert(rows);
+      await FilePicker.platform.saveFile(fileName: 'hasil-quiz-\${quiz['id']}.csv',bytes: Uint8List.fromList(utf8.encode(csv)),type: FileType.custom,allowedExtensions: ['csv']);
+      msg('Ekspor hasil CSV selesai.');
+    } catch (e) { msg('Gagal ekspor hasil: $e'); }
+  }
+
   Future<void> updateSuggestion(Map<String,dynamic> item) async {
     final reply = TextEditingController(text: item['admin_reply']?.toString() ?? '');
     String status = (item['status'] ?? 'baru').toString();
@@ -393,8 +439,9 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> with SingleTick
   ]);
 
   Widget quizzes()=>Column(children:[
-    if(admin)Padding(padding:const EdgeInsets.all(14),child:SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:createQuiz,icon:const Icon(Icons.add),label:const Text('Buat Quiz')))),
-    Expanded(child:FutureBuilder<List<Map<String,dynamic>>>(future:db.from('marawis_quizzes').select('id,title,description,duration_minutes,published,created_at').order('created_at',ascending:false).then((v)=>List<Map<String,dynamic>>.from(v)),builder:(c,s){if(s.hasError)return Center(child:TextButton(onPressed:()=>setState((){}),child:const Text('Gagal memuat Quiz')));if(!s.hasData)return const Center(child:CircularProgressIndicator());if(s.data!.isEmpty)return const Center(child:Text('Belum ada Quiz.'));return ListView.builder(itemCount:s.data!.length,itemBuilder:(c,i){final q=s.data![i];return Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.quiz,color:Color(0xFF167D68)),title:Text(q['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w800)),subtitle:Text(q['duration_minutes'].toString()+' menit • '+(q['published']==true?'Dipublikasikan':'Draft')+'\n'+(q['description']??'Quiz Marawis').toString()),isThreeLine:true,onTap:q['published']==true?()=>takeQuiz(q):null,trailing:admin?PopupMenuButton<String>(onSelected:(v)async{if(v=='publish')await db.from('marawis_quizzes').update({'published':true}).eq('id',q['id']);if(v=='review')await reviewEssays(q);if(v=='results')await showQuizResults(q);if(v=='delete')await db.from('marawis_quizzes').delete().eq('id',q['id']);setState((){});},itemBuilder:(_)=>[const PopupMenuItem(value:'publish',child:Text('Publikasikan')),const PopupMenuItem(value:'results',child:Text('Lihat hasil peserta')),const PopupMenuItem(value:'review',child:Text('Koreksi esai')),const PopupMenuItem(value:'delete',child:Text('Hapus'))]):null));});}))
+    if(admin)Padding(padding:const EdgeInsets.fromLTRB(14,14,14,6),child:SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:createQuiz,icon:const Icon(Icons.add),label:const Text('Buat Quiz')))),
+    Padding(padding:const EdgeInsets.fromLTRB(14,6,14,10),child:SizedBox(width:double.infinity,child:OutlinedButton.icon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>LiveQuizScreen(role:widget.role))),icon:const Icon(Icons.bolt_rounded),label:Text(admin?'Host / Gabung Live Quiz':'Gabung Live Quiz')))),
+    Expanded(child:FutureBuilder<List<Map<String,dynamic>>>(future:db.from('marawis_quizzes').select('id,title,description,duration_minutes,published,created_at').order('created_at',ascending:false).then((v)=>List<Map<String,dynamic>>.from(v)),builder:(c,s){if(s.hasError)return Center(child:TextButton(onPressed:()=>setState((){}),child:const Text('Gagal memuat Quiz')));if(!s.hasData)return const Center(child:CircularProgressIndicator());if(s.data!.isEmpty)return const Center(child:Text('Belum ada Quiz.'));return ListView.builder(itemCount:s.data!.length,itemBuilder:(c,i){final q=s.data![i];return Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.quiz,color:Color(0xFF167D68)),title:Text(q['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w800)),subtitle:Text(q['duration_minutes'].toString()+' menit • '+(q['published']==true?'Dipublikasikan':'Draft')+'\n'+(q['description']??'Quiz Marawis').toString()),isThreeLine:true,onTap:q['published']==true?()=>takeQuiz(q):null,trailing:admin?PopupMenuButton<String>(onSelected:(v)async{if(v=='publish')await db.from('marawis_quizzes').update({'published':true}).eq('id',q['id']);if(v=='review')await reviewEssays(q);if(v=='results')await showQuizResults(q);if(v=='export_questions')await exportQuizQuestions(q);if(v=='export_results')await exportQuizResults(q);if(v=='delete')await db.from('marawis_quizzes').delete().eq('id',q['id']);setState((){});},itemBuilder:(_)=>[const PopupMenuItem(value:'publish',child:Text('Publikasikan')),const PopupMenuItem(value:'results',child:Text('Lihat hasil peserta')),const PopupMenuItem(value:'review',child:Text('Koreksi esai')),const PopupMenuItem(value:'export_questions',child:Text('Ekspor soal CSV')),const PopupMenuItem(value:'export_results',child:Text('Ekspor hasil CSV')),const PopupMenuItem(value:'delete',child:Text('Hapus'))]):null));});}))
   ]);
 
   Widget games()=>MultiplayerGamesScreen(role:widget.role,soloGame:_Games(db:db),onGameActive:(active){if(mounted)setState(()=>gameActive=active);});
