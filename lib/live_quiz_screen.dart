@@ -386,16 +386,68 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
         const Divider(height: 30),
       ],
       const Text('GABUNG PERMAINAN', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 11)),
-      const SizedBox(height: 8),
-      TextField(controller: pinController, keyboardType: TextInputType.number, maxLength: 6, decoration: const InputDecoration(labelText: 'Kode permainan', hintText: 'Contoh: 482916', counterText: '')),
       const SizedBox(height: 10),
-      TextField(controller: nameController, maxLength: 32, decoration: const InputDecoration(labelText: 'Nama pemain')),
-      const SizedBox(height: 12),
-      SizedBox(width: double.infinity, child: FilledButton.icon(
-        onPressed: busy ? null : _joinRoom,
-        icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.login_rounded),
-        label: const Text('GABUNG SEKARANG'),
-      )),
+      Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE1ECE6)),
+            boxShadow: const [BoxShadow(color: Color(0x0D173F36), blurRadius: 14, offset: Offset(0, 5))],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Masuk ke permainan temanmu', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF193B30))),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: pinController,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                style: const TextStyle(color: Color(0xFF193B30), fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: 2),
+                decoration: InputDecoration(
+                  labelText: 'Kode permainan',
+                  hintText: 'Contoh: 482916',
+                  counterText: '',
+                  filled: true,
+                  fillColor: const Color(0xFFF5F9F6),
+                  prefixIcon: const Icon(Icons.pin_rounded, color: Color(0xFF167D68)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE8E1))),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: nameController,
+                maxLength: 32,
+                style: const TextStyle(color: Color(0xFF193B30), fontSize: 15),
+                decoration: InputDecoration(
+                  labelText: 'Nama pemain',
+                  counterText: '',
+                  filled: true,
+                  fillColor: const Color(0xFFF5F9F6),
+                  prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFF167D68)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE8E1))),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: busy ? null : _joinRoom,
+                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.login_rounded),
+                  label: const Text('GABUNG SEKARANG'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     ],
   );
 
