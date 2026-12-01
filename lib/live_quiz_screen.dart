@@ -302,7 +302,7 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
       }
       final csv = const ListToCsvConverter().convert(rows);
       await FilePicker.platform.saveFile(
-        fileName: 'marawis-live-quiz-\${session?['pin'] ?? 'hasil'}.csv',
+        fileName: 'marawis-live-quiz-${session?['pin'] ?? 'hasil'}.csv',
         bytes: Uint8List.fromList(utf8.encode(csv)),
         type: FileType.custom,
         allowedExtensions: ['csv'],
