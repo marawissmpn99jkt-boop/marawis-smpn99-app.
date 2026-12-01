@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:math';
 
+import 'package:csv/csv.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -289,6 +293,24 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
     }
   }
 
+
+  Future<void> _exportLeaderboard() async {
+    try {
+      final rows = <List<dynamic>>[['Peringkat','Nama Pemain','Skor','Kode Permainan']];
+      for (var i = 0; i < players.length; i++) {
+        rows.add([i + 1, players[i]['display_name'] ?? '', players[i]['score'] ?? 0, session?['pin'] ?? '']);
+      }
+      final csv = const ListToCsvConverter().convert(rows);
+      await FilePicker.platform.saveFile(
+        fileName: 'marawis-live-quiz-\${session?['pin'] ?? 'hasil'}.csv',
+        bytes: Uint8List.fromList(utf8.encode(csv)),
+        type: FileType.custom,
+        allowedExtensions: ['csv'],
+      );
+      _message('Leaderboard berhasil diekspor ke CSV.');
+    } catch (e) { _message('Gagal ekspor leaderboard: $e'); }
+  }
+
   Future<void> _leaveRoom() async {
     clock?.cancel();
     if (channel != null) {
@@ -418,6 +440,7 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
           const SizedBox(height: 18),
           _playerList(),
           const SizedBox(height: 18),
+          if (_host) SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: _exportLeaderboard, icon: const Icon(Icons.download_rounded), label: const Text('EKSPOR LEADERBOARD CSV'))),
           FilledButton(onPressed: _leaveRoom, child: const Text('KEMBALI')),
         ] else if (question != null) ...[
           Container(
