@@ -510,7 +510,7 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
         ),
       ),
       const SizedBox(height: 14),
-      const Center(child: Text('MARAWIS SMPN 99 • PLAY & LEARN', style: TextStyle(fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800, color: Color(0xFF91A39A))),
+      const Center(child: Text('MARAWIS SMPN 99 • PLAY & LEARN', style: TextStyle(fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800, color: Color(0xFF91A39A)))),
     ],
   );
 
