@@ -363,7 +363,7 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
         child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('MARAWIS LIVE QUIZ', style: TextStyle(color: Color(0xFFD4F4E8), letterSpacing: 1.7, fontSize: 10, fontWeight: FontWeight.w900)),
           SizedBox(height: 10),
-          Text('Belajar bareng,\\nadu cepat dan tepat.', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, height: 1.12)),
+          Text('Belajar bareng,\nadu cepat dan tepat.', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, height: 1.12)),
           SizedBox(height: 9),
           Text('Masuk dengan kode permainan, jawab langsung, dan lihat papan peringkat secara real-time.', style: TextStyle(color: Color(0xFFE8FFF5), height: 1.45)),
         ]),
@@ -417,6 +417,8 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
               maxLength: 6,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
+                constraints: const BoxConstraints.tightFor(height: 58),
+                isDense: true,
                 labelText: 'Kode permainan',
                 hintText: 'Masukkan 6 digit kode dari host',
                 prefixIcon: const Icon(Icons.pin_rounded, color: Color(0xFF167D68)),
@@ -437,6 +439,8 @@ class _LiveQuizScreenState extends State<LiveQuizScreen> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _joinRoom(),
               decoration: InputDecoration(
+                constraints: const BoxConstraints.tightFor(height: 58),
+                isDense: true,
                 labelText: 'Nama pemain',
                 hintText: 'Nama yang akan terlihat pemain lain',
                 prefixIcon: const Icon(Icons.person_outline_rounded, color: Color(0xFF167D68)),
