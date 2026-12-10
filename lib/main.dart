@@ -1133,7 +1133,7 @@ class HomeScreen extends StatelessWidget {
     final isAdmin = role == 'pengurus' || role == 'pembina';
 
     final haunted = isHauntedNightActive(DateTime.now());
-    const dental = false;
+    final dental = false;
     const panel = Color(0xFF102B3C);
     const gold = Color(0xFF75DCE5);
     return Scaffold(
@@ -1195,20 +1195,13 @@ class HomeScreen extends StatelessWidget {
               children: [
                 _LatestEmergencyBanner(role: role),
                 _LatestAnnouncementBanner(role: role),
-                if (haunted || dental) ...[
+                if (haunted) ...[
                   const SizedBox(height: 12),
-                  if (dental)
-                    DentalDashboardHero(
-                      displayName: displayName,
-                      roleLabel: roleLabel,
-                      onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DentalEventOverview())),
-                    )
-                  else
-                    _HauntedDashboardHero(
-                      displayName: displayName,
-                      roleLabel: roleLabel,
-                      onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HauntedEventHub(playerName: displayName))),
-                    ),
+                  _HauntedDashboardHero(
+                    displayName: displayName,
+                    roleLabel: roleLabel,
+                    onEnter: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HauntedEventHub(playerName: displayName))),
+                  ),
                 ],
                 const SizedBox(height: 18),
                 Container(
@@ -1845,7 +1838,7 @@ class _SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
-    const dental = false;
+    final dental = false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1877,7 +1870,7 @@ class _MenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
-    const dental = false;
+    final dental = false;
     return Material(
       color: haunted ? const Color(0xFF102B3C) : dental ? const Color(0xFFFBFEFE) : Colors.white,
       borderRadius: BorderRadius.circular(19),
