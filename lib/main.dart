@@ -299,6 +299,7 @@ class _ProfileGateState extends State<_ProfileGate> {
         if (staffRole != null) {
           return StaffAccessScreen(user: widget.user, role: staffRole);
         }
+        if (role == 'pengurus') return StaffWarningGate(user: widget.user, role: role, profile: profile);
         return HomeScreen(user: widget.user, role: role, profile: profile);
       },
     );
@@ -1899,5 +1900,60 @@ class _MenuCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+
+class StaffWarningGate extends StatefulWidget {
+  const StaffWarningGate({super.key,required this.user,required this.role,required this.profile});
+  final User user;
+  final String role;
+  final Map<String,dynamic> profile;
+  @override State<StaffWarningGate> createState()=>_StaffWarningGateState();
+}
+class _StaffWarningGateState extends State<StaffWarningGate>{
+  Map<String,dynamic>? letter;
+  bool loading=true, saving=false;
+  String? error;
+  @override void initState(){super.initState();_load();}
+  Future<void> _load() async {
+    try{
+      final row=await Supabase.instance.client.from('staff_warning_letters')
+        .select('id,letter_number,title,body,absence_count,issued_at')
+        .eq('staff_id',widget.user.id).isFilter('read_at',null).isFilter('revoked_at',null)
+        .order('issued_at',ascending:false).limit(1).maybeSingle();
+      if(!mounted)return;setState(()=>letter=row);
+    }catch(e){if(!mounted)return;setState(()=>error='Surat belum dapat diperiksa: $e');}
+    finally{if(mounted)setState(()=>loading=false);}
+  }
+  Future<void> _acknowledge() async {
+    if(letter==null)return;setState(()=>saving=true);
+    try{
+      await Supabase.instance.client.from('staff_warning_letters').update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',letter!['id']).isFilter('read_at',null);
+      if(mounted)setState(()=>letter=null);
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal mengonfirmasi: $e')));}
+    finally{if(mounted)setState(()=>saving=false);}
+  }
+  @override Widget build(BuildContext context){
+    if(loading)return const Scaffold(body:Center(child:CircularProgressIndicator()));
+    if(error!=null)return Scaffold(body:Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.error_outline_rounded,size:42),const SizedBox(height:12),Text(error!,textAlign:TextAlign.center),const SizedBox(height:14),FilledButton(onPressed:(){setState(()=>loading=true);_load();},child:const Text('Coba lagi'))]))));
+    if(letter==null)return HomeScreen(user:widget.user,role:widget.role,profile:widget.profile);
+    final date=DateTime.tryParse(letter!['issued_at']?.toString()??'')?.toLocal();
+    final dateText=date==null?'': '${date.day.toString().padLeft(2,'0')}/${date.month.toString().padLeft(2,'0')}/${date.year}';
+    return Scaffold(backgroundColor:const Color(0xFFF6F9F7),body:SafeArea(child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:650),child:ListView(padding:const EdgeInsets.all(22),shrinkWrap:true,children:[
+      const SizedBox(height:20),Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFE4ECE7)),boxShadow:const [BoxShadow(color:Color(0x12000000),blurRadius:22,offset:Offset(0,8))]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        const Center(child:Icon(Icons.mark_email_unread_rounded,size:42,color:Color(0xFFB7791F))),const SizedBox(height:14),
+        const Center(child:Text('MARAWIS SMPN 99 JAKARTA',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:1.1,color:Color(0xFF167D68)))),
+        const SizedBox(height:18),const Center(child:Text('SURAT PERINGATAN',style:TextStyle(fontSize:21,fontWeight:FontWeight.w900,color:Color(0xFF193B30)))),
+        const SizedBox(height:5),Center(child:Text(letter!['letter_number'].toString(),style:const TextStyle(color:Color(0xFF829087),fontSize:11))),
+        const Divider(height:30),
+        Text('Kepada: ${widget.profile['full_name']??'Pengurus'}',style:const TextStyle(fontWeight:FontWeight.w800)),
+        Text('Tanggal: $dateText',style:const TextStyle(color:Color(0xFF829087),fontSize:12)),
+        const SizedBox(height:18),Text(letter!['body'].toString(),style:const TextStyle(height:1.6,fontSize:14)),
+        const SizedBox(height:16),Text('Catatan absensi: ${letter!['absence_count']} kali Alpa.',style:const TextStyle(fontWeight:FontWeight.w700,color:Color(0xFF9A5B13))),
+        const Divider(height:30),const Text('Surat ini diterbitkan oleh Ketua/Pembina Marawis. Silakan baca dan konfirmasi penerimaan surat ini.',style:TextStyle(color:Color(0xFF68786F),height:1.5,fontSize:12)),
+        const SizedBox(height:18),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:saving?null:_acknowledge,icon:const Icon(Icons.check_circle_outline_rounded),label:Text(saving?'Menyimpan...':'Saya telah membaca SP'))),
+      ])
+    ])))));
   }
 }
