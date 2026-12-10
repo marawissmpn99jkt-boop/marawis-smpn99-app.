@@ -18,7 +18,7 @@ class _MemberDisciplineScreenState extends State<MemberDisciplineScreen>{
  void refresh()=>setState(()=>future=load());
  void msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
  Future<void> issue(Map<String,dynamic> p) async {
-  final c=TextEditingController(text:'Telah tercatat tidak hadir tanpa keterangan sebanyak tiga kali.');
+  final c=TextEditingController(text:(p['alpa'] as int)>=3?'Telah tercatat tidak hadir tanpa keterangan sebanyak tiga kali.':'');
   final ok=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Terbitkan Surat Peringatan?'),content:Column(mainAxisSize:MainAxisSize.min,children:[Text('SP akan muncul wajib dibaca oleh ${p['display_name']} saat login.'),const SizedBox(height:12),TextField(controller:c,maxLines:4,decoration:const InputDecoration(labelText:'Isi / alasan surat'))]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Batal')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Terbitkan SP'))]));
   if(ok!=true||c.text.trim().isEmpty){c.dispose();return;}setState(()=>busy=true);
   try{final now=DateTime.now();final number='SP-A-${now.year}${now.month.toString().padLeft(2,'0')}${now.day.toString().padLeft(2,'0')}-${now.microsecondsSinceEpoch}';await db.from('member_warning_letters').insert({'member_id':p['id'],'letter_number':number,'body':c.text.trim(),'absence_count':p['alpa'],'issued_by':db.auth.currentUser!.id});refresh();msg('SP berhasil diterbitkan untuk ${p['display_name']}.');}catch(e){msg('Gagal menerbitkan SP: $e');}finally{if(mounted)setState(()=>busy=false);c.dispose();}
@@ -34,7 +34,7 @@ class _MemberDisciplineScreenState extends State<MemberDisciplineScreen>{
      Row(children:[const CircleAvatar(child:Icon(Icons.person_outline)),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(p['display_name']?.toString()??'Anggota',style:const TextStyle(fontWeight:FontWeight.w900)),Text(p['class_name']?.toString()??'',style:const TextStyle(fontSize:11))])),Text('${p['alpa']}/3 Alpa',style:TextStyle(fontWeight:FontWeight.w900,color:(p['alpa'] as int)>=3?Colors.red:const Color(0xFF167D68)))]),
      const SizedBox(height:10),LinearProgressIndicator(value:((p['alpa'] as int)/3).clamp(0,1).toDouble()),
      if((p['letters'] as List).isNotEmpty)Padding(padding:const EdgeInsets.only(top:8),child:Text('SP terakhir: ${p['letters'][0]['letter_number']}')),
-     if((p['alpa'] as int)>=3)Padding(padding:const EdgeInsets.only(top:8),child:SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy?null:()=>issue(p),icon:const Icon(Icons.mark_email_unread),label:const Text('Terbitkan SP'))))
+     Padding(padding:const EdgeInsets.only(top:8),child:SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy?null:()=>issue(p),icon:const Icon(Icons.mark_email_unread),label:Text((p['alpa'] as int)>=3?'Terbitkan SP':'Terbitkan SP Manual'))))
     ])))
    ]));
   }));
