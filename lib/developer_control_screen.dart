@@ -250,7 +250,20 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
           Text(name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           Text((selected['email'] ?? '').toString(), style: const TextStyle(color: Color(0xFF7B8981), fontSize: 12)),
           const SizedBox(height: 14),
-          if (_actionStatus != null) ...[\n            Container(\n              width: double.infinity,\n              padding: const EdgeInsets.all(11),\n              margin: const EdgeInsets.only(bottom: 12),\n              decoration: BoxDecoration(\n                color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFFFF0EE) : const Color(0xFFEAF4EF),\n                borderRadius: BorderRadius.circular(12),\n                border: Border.all(color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFE7B7B1) : const Color(0xFFB9D9C8)),\n              ),\n              child: Text(_actionStatus!, style: TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w700, color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFB33A32) : const Color(0xFF17634F))),\n            ),\n          ],\n          if (isBanned) ...[
+          if (_actionStatus != null) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(11),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFFFF0EE) : const Color(0xFFEAF4EF),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFE7B7B1) : const Color(0xFFB9D9C8)),
+              ),
+              child: Text(_actionStatus!, style: TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w700, color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFB33A32) : const Color(0xFF17634F))),
+            ),
+          ],
+          if (isBanned) ...[
             const Text('Status: akun sedang diblokir', style: TextStyle(color: Color(0xFFB33A32), fontWeight: FontWeight.w800)),
             const SizedBox(height: 7),
             Text('Alasan: ' + (activeBan['reason'] ?? '-').toString(), style: const TextStyle(height: 1.45)),
