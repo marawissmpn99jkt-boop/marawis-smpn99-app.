@@ -20,6 +20,8 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
   bool _working = false;
   String? _error;
   String _query = '';
+  String? _actionStatus;
+  bool _confirmingAction = false;
 
   @override
   void initState() {
@@ -89,60 +91,44 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
     setState(() {
       _selectedUser = user;
       _reasonController.clear();
+      _actionStatus = 'Akun dipilih. Isi alasan, lalu tekan tombol blokir.';
+      _confirmingAction = false;
     });
   }
 
   Future<void> _confirmAction(String action) async {
     final selected = _selectedUser;
-    if (selected == null || _working) return;
+    if (selected == null) {
+      setState(() => _actionStatus = 'Pilih akun dari daftar terlebih dahulu.');
+      return;
+    }
+    if (_working) return;
+
     final isBan = action == 'ban';
     final reason = _reasonController.text.trim();
-
     if (isBan && reason.length < 5) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tulis alasan pemblokiran minimal 5 karakter.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() => _actionStatus = 'GAGAL: alasan wajib minimal 5 karakter.');
       return;
     }
 
-    // Give immediate visible feedback so a tap never appears to do nothing.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(isBan ? 'Membuka konfirmasi pemblokiran...' : 'Membuka konfirmasi pemulihan...'),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    // Two-step inline confirmation avoids a dialog that may fail to appear
+    // above nested navigators on some mobile layouts.
+    if (!_confirmingAction) {
+      setState(() {
+        _confirmingAction = true;
+        _actionStatus = isBan
+            ? 'KONFIRMASI: tekan "Ya, blokir akun" sekali lagi untuk melanjutkan.'
+            : 'KONFIRMASI: tekan "Ya, pulihkan akun" sekali lagi untuk melanjutkan.';
+      });
+      return;
+    }
+
+    setState(() {
+      _working = true;
+      _actionStatus = 'Menghubungi server...';
+    });
 
     try {
-      final name = (selected['full_name'] ?? selected['email'] ?? 'Akun').toString();
-      final confirmed = await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(isBan ? 'Blokir akun ini?' : 'Pulihkan akun ini?'),
-          content: Text(isBan
-              ? 'Akun $name akan diblokir dari penggunaan aplikasi.'
-              : 'Akses akun $name akan dipulihkan.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(isBan ? 'Ya, blokir' : 'Ya, pulihkan'),
-            ),
-          ],
-        ),
-      );
-
-      if (confirmed != true || !mounted) return;
-      setState(() => _working = true);
-
       final client = Supabase.instance.client;
       final session = client.auth.currentSession;
       if (session == null) {
@@ -170,25 +156,20 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
       }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(isBan ? 'BERHASIL: Akun diblokir.' : 'BERHASIL: Akun dipulihkan.'),
-          backgroundColor: const Color(0xFF167D68),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() {
+        _confirmingAction = false;
+        _actionStatus = isBan
+            ? 'BERHASIL: server menerima pemblokiran akun.'
+            : 'BERHASIL: server menerima pemulihan akun.';
+      });
       _reasonController.clear();
       await _load();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('GAGAL: ${error.toString().replaceFirst('Exception: ', '')}'),
-          backgroundColor: const Color(0xFFB33A32),
-          duration: const Duration(seconds: 6),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() {
+        _confirmingAction = false;
+        _actionStatus = 'GAGAL: ${error.toString().replaceFirst('Exception: ', '')}';
+      });
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -269,7 +250,7 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
           Text(name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           Text((selected['email'] ?? '').toString(), style: const TextStyle(color: Color(0xFF7B8981), fontSize: 12)),
           const SizedBox(height: 14),
-          if (isBanned) ...[
+          if (_actionStatus != null) ...[\n            Container(\n              width: double.infinity,\n              padding: const EdgeInsets.all(11),\n              margin: const EdgeInsets.only(bottom: 12),\n              decoration: BoxDecoration(\n                color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFFFF0EE) : const Color(0xFFEAF4EF),\n                borderRadius: BorderRadius.circular(12),\n                border: Border.all(color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFE7B7B1) : const Color(0xFFB9D9C8)),\n              ),\n              child: Text(_actionStatus!, style: TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w700, color: _actionStatus!.startsWith('GAGAL') ? const Color(0xFFB33A32) : const Color(0xFF17634F))),\n            ),\n          ],\n          if (isBanned) ...[
             const Text('Status: akun sedang diblokir', style: TextStyle(color: Color(0xFFB33A32), fontWeight: FontWeight.w800)),
             const SizedBox(height: 7),
             Text('Alasan: ' + (activeBan['reason'] ?? '-').toString(), style: const TextStyle(height: 1.45)),
@@ -279,7 +260,7 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
               child: FilledButton.icon(
                 onPressed: _working ? null : () => _confirmAction('unban'),
                 icon: const Icon(Icons.lock_open_rounded),
-                label: Text(_working ? 'Memproses...' : 'Pulihkan akun'),
+                label: Text(_working ? 'Menghubungi server...' : (_confirmingAction ? 'Ya, pulihkan akun' : 'Pulihkan akun')),
                 style: FilledButton.styleFrom(backgroundColor: const Color(0xFF167D68)),
               ),
             ),
@@ -327,7 +308,7 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
               child: FilledButton.icon(
                 onPressed: _working ? null : () => _confirmAction('ban'),
                 icon: const Icon(Icons.block_rounded),
-                label: Text(_working ? 'Memproses...' : 'Blokir akun'),
+                label: Text(_working ? 'Menghubungi server...' : (_confirmingAction ? 'Ya, blokir akun' : 'Blokir akun')),
                 style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB33A32)),
               ),
             ),
