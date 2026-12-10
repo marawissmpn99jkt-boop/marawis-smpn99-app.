@@ -348,21 +348,29 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      TextField(
-                        controller: _searchController,
-                        onChanged: (value) => setState(() => _query = value),
-                        decoration: InputDecoration(
-                          hintText: 'Cari nama atau email akun...',
-                          prefixIcon: const Icon(Icons.search_rounded),
-                          suffixIcon: _query.isEmpty
-                              ? null
-                              : IconButton(
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    setState(() => _query = '');
-                                  },
-                                  icon: const Icon(Icons.close_rounded),
-                                ),
+                      SizedBox(
+                        height: 58,
+                        child: TextField(
+                          controller: _searchController,
+                          maxLines: 1,
+                          minLines: 1,
+                          expands: false,
+                          textAlignVertical: TextAlignVertical.center,
+                          onChanged: (value) => setState(() => _query = value),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            hintText: 'Cari nama atau email akun...',
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            suffixIcon: _query.isEmpty
+                                ? null
+                                : IconButton(
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _query = '');
+                                    },
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
