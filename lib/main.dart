@@ -299,7 +299,7 @@ class _ProfileGateState extends State<_ProfileGate> {
         if (staffRole != null) {
           return StaffAccessScreen(user: widget.user, role: staffRole);
         }
-        if (role == 'pengurus') return StaffWarningGate(user: widget.user, role: role, profile: profile);
+        if (role == 'pengurus' || role == 'anggota') return StaffWarningGate(user: widget.user, role: role, profile: profile);
         return HomeScreen(user: widget.user, role: role, profile: profile);
       },
     );
@@ -1918,9 +1918,11 @@ class _StaffWarningGateState extends State<StaffWarningGate>{
   @override void initState(){super.initState();_load();}
   Future<void> _load() async {
     try{
-      final row=await Supabase.instance.client.from('staff_warning_letters')
+      final table=widget.role == 'anggota' ? 'member_warning_letters' : 'staff_warning_letters';
+      final key=widget.role == 'anggota' ? 'member_id' : 'staff_id';
+      final row=await Supabase.instance.client.from(table)
         .select('id,letter_number,title,body,absence_count,issued_at')
-        .eq('staff_id',widget.user.id).isFilter('read_at',null).isFilter('revoked_at',null)
+        .eq(key,widget.user.id).isFilter('read_at',null).isFilter('revoked_at',null)
         .order('issued_at',ascending:false).limit(1).maybeSingle();
       if(!mounted)return;setState(()=>letter=row);
     }catch(e){if(!mounted)return;setState(()=>error='Surat belum dapat diperiksa: $e');}
@@ -1929,7 +1931,8 @@ class _StaffWarningGateState extends State<StaffWarningGate>{
   Future<void> _acknowledge() async {
     if(letter==null)return;setState(()=>saving=true);
     try{
-      await Supabase.instance.client.from('staff_warning_letters').update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',letter!['id']).isFilter('read_at',null);
+      final table=widget.role == 'anggota' ? 'member_warning_letters' : 'staff_warning_letters';
+      await Supabase.instance.client.from(table).update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',letter!['id']).isFilter('read_at',null);
       if(mounted)setState(()=>letter=null);
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal mengonfirmasi: $e')));}
     finally{if(mounted)setState(()=>saving=false);}
@@ -1947,7 +1950,7 @@ class _StaffWarningGateState extends State<StaffWarningGate>{
         const SizedBox(height:18),const Center(child:Text('SURAT PERINGATAN',style:TextStyle(fontSize:21,fontWeight:FontWeight.w900,color:Color(0xFF193B30)))),
         const SizedBox(height:5),Center(child:Text(letter!['letter_number'].toString(),style:const TextStyle(color:Color(0xFF829087),fontSize:11))),
         const Divider(height:30),
-        Text('Kepada: ${widget.profile['full_name']??'Pengurus'}',style:const TextStyle(fontWeight:FontWeight.w800)),
+        Text('Kepada: ${widget.profile['full_name']??(widget.role == 'anggota' ? 'Anggota' : 'Pengurus')}',style:const TextStyle(fontWeight:FontWeight.w800)),
         Text('Tanggal: $dateText',style:const TextStyle(color:Color(0xFF829087),fontSize:12)),
         const SizedBox(height:18),Text(letter!['body'].toString(),style:const TextStyle(height:1.6,fontSize:14)),
         const SizedBox(height:16),Text('Catatan absensi: ${letter!['absence_count']} kali Alpa.',style:const TextStyle(fontWeight:FontWeight.w700,color:Color(0xFF9A5B13))),
