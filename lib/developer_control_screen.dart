@@ -134,9 +134,20 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
       };
       if (isBan) payload['reason'] = reason;
 
-      final response = await Supabase.instance.client.functions.invoke(
+      final client = Supabase.instance.client;
+      final session = client.auth.currentSession;
+      if (session == null) {
+        throw Exception('Sesi login tidak ditemukan. Keluar lalu login kembali.');
+      }
+
+      // Kirim access token secara eksplisit agar Edge Function dapat
+      // memverifikasi identitas Developer pada Android maupun Web.
+      final response = await client.functions.invoke(
         'developer-account-ban',
         body: payload,
+        headers: <String, String>{
+          'Authorization': 'Bearer ${session.accessToken}',
+        },
       );
       if (response.status < 200 || response.status >= 300) {
         final data = response.data;
