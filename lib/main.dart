@@ -1133,7 +1133,7 @@ class HomeScreen extends StatelessWidget {
     final isAdmin = role == 'pengurus' || role == 'pembina';
 
     final haunted = isHauntedNightActive(DateTime.now());
-    final dental = false;
+    bool dental = false;
     const panel = Color(0xFF102B3C);
     const gold = Color(0xFF75DCE5);
     return Scaffold(
@@ -1838,7 +1838,7 @@ class _SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
-    final dental = false;
+    bool dental = false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1870,7 +1870,7 @@ class _MenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
-    final dental = false;
+    bool dental = false;
     return Material(
       color: haunted ? const Color(0xFF102B3C) : dental ? const Color(0xFFFBFEFE) : Colors.white,
       borderRadius: BorderRadius.circular(19),
