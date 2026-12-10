@@ -285,33 +285,44 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
               style: TextStyle(color: Color(0xFF718078), fontSize: 12, height: 1.45),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              height: 132,
-              child: TextField(
-                controller: _reasonController,
-                minLines: 2,
-                maxLines: 4,
-                maxLength: 1000,
-                textAlignVertical: TextAlignVertical.top,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: const Color(0xFFF8FBF9),
-                  labelText: 'Alasan pemblokiran',
-                  hintText: 'Jelaskan pelanggaran secara singkat dan jelas...',
-                  alignLabelWithHint: true,
-                  contentPadding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFDCE8E0)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFDCE8E0)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFF167D68), width: 1.5),
-                  ),
+            TextField(
+              controller: _reasonController,
+              enabled: true,
+              readOnly: false,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+              minLines: 3,
+              maxLines: 5,
+              maxLength: 1000,
+              textAlignVertical: TextAlignVertical.top,
+              cursorColor: const Color(0xFF167D68),
+              style: const TextStyle(color: Color(0xFF20352C), fontSize: 14),
+              onTap: () {
+                if (_confirmingAction) {
+                  setState(() {
+                    _confirmingAction = false;
+                    _actionStatus = 'Silakan isi alasan pemblokiran terlebih dahulu.';
+                  });
+                }
+              },
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: const Color(0xFFF8FBF9),
+                labelText: 'Alasan pemblokiran',
+                hintText: 'Ketuk di sini, lalu tulis alasan (minimal 5 karakter)...',
+                alignLabelWithHint: true,
+                contentPadding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: Color(0xFFDCE8E0)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: Color(0xFFDCE8E0), width: 1.2),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: Color(0xFF167D68), width: 1.8),
                 ),
               ),
             ),
