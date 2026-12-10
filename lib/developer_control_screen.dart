@@ -452,124 +452,335 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
 class AccountAppealsScreen extends StatefulWidget {
   const AccountAppealsScreen({super.key, required this.user});
   final User user;
-  @override State<AccountAppealsScreen> createState() => _AccountAppealsScreenState();
+  @override
+  State<AccountAppealsScreen> createState() => _AccountAppealsScreenState();
 }
 
 class _AccountAppealsScreenState extends State<AccountAppealsScreen> {
-  List<Map<String,dynamic>> _rows=[];
-  bool _loading=true, _working=false;
+  List<Map<String, dynamic>> _rows = [];
+  bool _loading = true;
+  bool _working = false;
   String? _error;
-  @override void initState(){super.initState();_load();}
-  Future<void> _load() async {
-    setState(()=>_loading=true);
-    try {
-      final rows=await Supabase.instance.client.from('account_appeals')
-        .select('id,user_id,message,status,review_note,created_at')
-        .order('created_at',ascending:false);
-      if(mounted)setState(()=>_rows=List<Map<String,dynamic>>.from(rows));
-    } catch(e){if(mounted)setState(()=>_error=e.toString());}
-    finally{if(mounted)setState(()=>_loading=false);}
+  String? _reviewingId;
+  String? _decision;
+  String? _formError;
+  final TextEditingController _noteController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
-  Future<void> _review(Map<String,dynamic> row,String decision) async {
-    final note=TextEditingController();
-    String? validationError;
-    final confirmed=await showDialog<bool>(
-      context:context,
-      barrierDismissible:false,
-      builder:(ctx)=>StatefulBuilder(builder:(ctx,setDialogState)=>AlertDialog(
-        title:Text(decision=='approved'?'Setujui banding?':'Tolak banding?'),
-        content:Column(
-          mainAxisSize:MainAxisSize.min,
-          crossAxisAlignment:CrossAxisAlignment.start,
-          children:[
-            const Text('Tambahkan catatan keputusan (minimal 5 karakter).'),
-            const SizedBox(height:10),
-            TextField(
-              controller:note,
-              autofocus:true,
-              minLines:2,
-              maxLines:4,
-              decoration:InputDecoration(
-                labelText:'Catatan keputusan',
-                hintText:decision=='approved'?'Contoh: Banding diterima. Akun dipulihkan.':'Jelaskan alasan banding ditolak.',
-                border:const OutlineInputBorder(),
-                errorText:validationError,
-              ),
-            ),
-          ],
-        ),
-        actions:[
-          TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Batal')),
-          FilledButton(
-            onPressed:(){
-              if(note.text.trim().length<5){
-                setDialogState(()=>validationError='Catatan wajib diisi minimal 5 karakter.');
-                return;
-              }
-              Navigator.pop(ctx,true);
-            },
-            child:const Text('Kirim keputusan'),
-          ),
-        ],
-      )),
-    );
-    if(confirmed!=true){note.dispose();return;}
-    if(!mounted){note.dispose();return;}
-    setState(()=>_working=true);
-    try{
-      final session=Supabase.instance.client.auth.currentSession;
-      if(session==null)throw Exception('Sesi Developer tidak ditemukan. Silakan login ulang.');
-      final res=await Supabase.instance.client.functions.invoke(
-        'developer-account-ban',
-        body:{
-          'action':'appeal_review',
-          'appealId':row['id'].toString(),
-          'decision':decision,
-          'reviewNote':note.text.trim(),
-        },
-        headers:{'Authorization':'Bearer ${session.accessToken}'},
-      );
-      if(res.status<200||res.status>=300){
-        final data=res.data;
-        final message=data is Map ? data['error']?.toString() : null;
-        throw Exception(message??'Server menolak keputusan (HTTP ${res.status}).');
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    try {
+      final rows = await Supabase.instance.client
+          .from('account_appeals')
+          .select('id,user_id,message,status,review_note,created_at')
+          .order('created_at', ascending: false);
+      if (mounted) {
+        setState(() => _rows = List<Map<String, dynamic>>.from(rows));
       }
-      if(!mounted)return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content:Text(decision=='approved'
-          ?'Banding disetujui. Akun berhasil dipulihkan.'
-          :'Banding ditolak. Akun tetap diblokir.')),
-      );
-      await _load();
-    }catch(e){
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content:Text('Keputusan gagal: ${e.toString().replaceFirst('Exception: ','')}')),
-      );
-    }finally{
-      note.dispose();
-      if(mounted)setState(()=>_working=false);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
-  @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Account Appeal Center'),actions:[IconButton(onPressed:_loading?null:_load,icon:const Icon(Icons.refresh))]),
-    body:_loading?const Center(child:CircularProgressIndicator()):_error!=null?Center(child:Text(_error!)):ListView(
-      padding:const EdgeInsets.all(16),children:[
-        const Text('Hanya Developer yang dapat menyetujui atau menolak pengajuan. Keputusan akan dicatat dan akun hanya dipulihkan jika banding disetujui.',style:TextStyle(color:Color(0xFF65756C),height:1.5)),
-        const SizedBox(height:14),
-        if(_rows.isEmpty)const Center(child:Padding(padding:EdgeInsets.all(30),child:Text('Belum ada pengajuan banding.'))),
-        for(final row in _rows) Card(
-          child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('User ID: ${row['user_id']}',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:12)),
-            const SizedBox(height:5),Text(row['message'].toString()),
-            const SizedBox(height:8),Text('Status: ${row['status']}',style:const TextStyle(fontWeight:FontWeight.w800,color:Color(0xFF167D68))),
-            if(row['review_note']!=null)Text('Catatan: ${row['review_note']}'),
-            if(row['status']=='pending')Row(children:[
-              Expanded(child:OutlinedButton(onPressed:_working?null:()=>_review(row,'rejected'),child:const Text('Tolak'))),
-              const SizedBox(width:8),
-              Expanded(child:FilledButton(onPressed:_working?null:()=>_review(row,'approved'),child:const Text('Setujui & pulihkan'))),
-            ])
-          ])),
-        )
-      ]),
-  );
+
+  void _startReview(Map<String, dynamic> row, String decision) {
+    if (_working) return;
+    setState(() {
+      _reviewingId = row['id'].toString();
+      _decision = decision;
+      _formError = null;
+      _noteController.clear();
+    });
+  }
+
+  void _cancelReview() {
+    if (_working) return;
+    setState(() {
+      _reviewingId = null;
+      _decision = null;
+      _formError = null;
+      _noteController.clear();
+    });
+  }
+
+  Future<void> _submitReview(Map<String, dynamic> row) async {
+    if (_working) return;
+    final note = _noteController.text.trim();
+    if (note.length < 5) {
+      setState(() => _formError = 'Catatan wajib diisi minimal 5 karakter.');
+      return;
+    }
+    if (note.length > 2000) {
+      setState(() => _formError = 'Catatan maksimal 2.000 karakter.');
+      return;
+    }
+
+    final decision = _decision;
+    if (decision != 'approved' && decision != 'rejected') {
+      setState(() => _formError = 'Pilih keputusan terlebih dahulu.');
+      return;
+    }
+
+    setState(() {
+      _working = true;
+      _formError = null;
+    });
+
+    try {
+      final client = Supabase.instance.client;
+      final session = client.auth.currentSession;
+      if (session == null) {
+        throw Exception('Sesi Developer tidak ditemukan. Silakan login ulang.');
+      }
+
+      final response = await client.functions.invoke(
+        'developer-account-ban',
+        body: <String, dynamic>{
+          'action': 'appeal_review',
+          'appealId': row['id'].toString(),
+          'decision': decision,
+          'reviewNote': note,
+        },
+        headers: <String, String>{
+          'Authorization': 'Bearer ${session.accessToken}',
+        },
+      );
+
+      if (response.status < 200 || response.status >= 300) {
+        final data = response.data;
+        final message = data is Map ? data['error']?.toString() : null;
+        throw Exception(message ?? 'Server menolak keputusan (HTTP ${response.status}).');
+      }
+      if (response.data is Map && response.data['success'] != true) {
+        throw Exception('Server belum mengonfirmasi penyimpanan keputusan.');
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _reviewingId = null;
+        _decision = null;
+        _noteController.clear();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(decision == 'approved'
+              ? 'Banding disetujui. Permintaan pemulihan akun dikirim.'
+              : 'Banding ditolak. Akun tetap diblokir.'),
+        ),
+      );
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _formError = 'Keputusan gagal: ${e.toString().replaceFirst('Exception: ', '')}';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  Widget _reviewPanel(Map<String, dynamic> row) {
+    final approving = _decision == 'approved';
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3F8F5),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: const Color(0xFFD6E6DC)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            approving ? 'Konfirmasi persetujuan banding' : 'Konfirmasi penolakan banding',
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            approving
+                ? 'Jika dikirim, status banding menjadi disetujui dan sistem akan mencoba memulihkan akun.'
+                : 'Jika dikirim, status banding menjadi ditolak dan akun tetap diblokir.',
+            style: const TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF65756C)),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _noteController,
+            enabled: !_working,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: 2000,
+            decoration: InputDecoration(
+              labelText: 'Catatan keputusan',
+              hintText: 'Tulis alasan keputusan (minimal 5 karakter)',
+              errorText: _formError,
+              border: const OutlineInputBorder(),
+              filled: true,
+              fillColor: Colors.white,
+            ),
+          ),
+          if (_formError != null && !_formError!.startsWith('Catatan') && !_formError!.startsWith('Keputusan gagal'))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(_formError!, style: const TextStyle(color: Color(0xFFB33A32), fontSize: 12)),
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _working ? null : _cancelReview,
+                  child: const Text('Batal'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _working ? null : () => _submitReview(row),
+                  child: _working
+                      ? const SizedBox(
+                          width: 17,
+                          height: 17,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Text('Kirim keputusan'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _appealCard(Map<String, dynamic> row) {
+    final id = row['id'].toString();
+    final pending = row['status'] == 'pending';
+    final reviewing = _reviewingId == id;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE1EAE4)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('User ID: ${row['user_id']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            const SizedBox(height: 8),
+            Text(row['message']?.toString() ?? '-'),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Text('Status: ', style: TextStyle(fontWeight: FontWeight.w700)),
+                Text(
+                  row['status']?.toString() ?? 'unknown',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: pending ? const Color(0xFFB7791F) : const Color(0xFF167D68),
+                  ),
+                ),
+              ],
+            ),
+            if (row['review_note'] != null) ...[
+              const SizedBox(height: 6),
+              Text('Catatan: ${row['review_note']}'),
+            ],
+            if (pending && !reviewing) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _working ? null : () => _startReview(row, 'rejected'),
+                      child: const Text('Tolak'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _working ? null : () => _startReview(row, 'approved'),
+                      child: const Text('Setujui & pulihkan'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (reviewing) _reviewPanel(row),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Account Appeal Center'),
+        actions: [
+          IconButton(
+            tooltip: 'Muat ulang',
+            onPressed: _loading || _working ? null : _load,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_error!, textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton(onPressed: _load, child: const Text('Coba lagi')),
+                      ],
+                    ),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    const Text(
+                      'Hanya Developer yang dapat menyetujui atau menolak pengajuan. Tekan salah satu tombol untuk membuka formulir keputusan langsung di kartu banding.',
+                      style: TextStyle(color: Color(0xFF65756C), height: 1.5),
+                    ),
+                    const SizedBox(height: 14),
+                    if (_rows.isEmpty)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(30),
+                          child: Text('Belum ada pengajuan banding.'),
+                        ),
+                      ),
+                    for (final row in _rows) _appealCard(row),
+                  ],
+                ),
+    );
+  }
 }
