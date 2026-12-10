@@ -1134,7 +1134,7 @@ class HomeScreen extends StatelessWidget {
             : 'Anggota';
     final isAdmin = role == 'pengurus' || role == 'pembina';
     final localHour = DateTime.now().hour;
-    final nightCycle = isAdmin && (localHour >= 18 || localHour < 6);
+    final nightCycle = localHour >= 18 || localHour < 6;
 
     final haunted = isHauntedNightActive(DateTime.now());
     final dental = DateTime.now().isBefore(DateTime(2026, 12, 1));
@@ -1369,7 +1369,7 @@ class HomeScreen extends StatelessWidget {
                         _MenuCard(icon: Icons.qr_code_scanner_rounded, title: 'Check-in kegiatan', subtitle: 'Scan QR untuk presensi', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QrCheckinScreen(role: role)))),
                         _MenuCard(icon: Icons.analytics_rounded, title: 'Statistik & laporan', subtitle: 'Kehadiran, kas & PDF', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrganizationInsightsScreen()))),
                         _MenuCard(icon: Icons.admin_panel_settings_rounded, title: 'Pusat Pengurus', subtitle: 'Kelola kegiatan & anggota', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManagementHubScreen(role: role)))),
-                        _MenuCard(icon: Icons.brightness_6_rounded, title: 'Siklus Siang & Malam', subtitle: 'Tema otomatis berdasarkan WIB', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdminEventControlsScreen(role: role, userId: user.id)))),
+                        
                         if (user.id == developerAccountId)
                           _MenuCard(icon: Icons.celebration_rounded, title: 'Admin Abuse Event', subtitle: 'Kontrol live event Developer', color: const Color(0xFFFFF0E4), iconColor: const Color(0xFFE97824), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdminEventControlsScreen(role: role, userId: user.id)))),
 
@@ -1384,6 +1384,8 @@ class HomeScreen extends StatelessWidget {
                     },
                   ),
                 ],
+                const SizedBox(height: 20),
+                _MenuCard(icon: Icons.brightness_6_rounded, title: 'Siklus Siang & Malam', subtitle: 'Tema otomatis untuk semua anggota', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdminEventControlsScreen(role: role, userId: user.id)))),
                 const SizedBox(height: 28),
                 _SectionHeading(title: 'Informasi organisasi', subtitle: 'Pengumuman dan kabar terbaru Marawis.'),
                 const SizedBox(height: 14),
