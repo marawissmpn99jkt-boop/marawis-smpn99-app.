@@ -63,7 +63,8 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
         _users = users;
         _activeBans = bans;
         if (_selectedUser != null) {
-          _selectedUser = users.where((u) => u['id'] == _selectedUser!['id']).firstOrNull;
+          final matches = users.where((u) => u['id'] == _selectedUser!['id']);
+          _selectedUser = matches.isEmpty ? null : matches.first;
         }
       });
     } catch (error) {
