@@ -25,7 +25,6 @@ import 'qr_checkin_screen.dart';
 import 'member_cards_screen.dart';
 import 'haunted_night.dart';
 import 'haunted_event_hub.dart';
-import 'dental_event.dart';
 
 const supabaseUrl = 'https://yatbnzczricrwrqhzsqr.supabase.co';
 const supabasePublishableKey = 'sb_publishable_Uz6EYSbI3Nhj28uP3lEFsw_nCbEYMHS';
@@ -1115,7 +1114,7 @@ class HomeScreen extends StatelessWidget {
     final isAdmin = role == 'pengurus' || role == 'pembina';
 
     final haunted = isHauntedNightActive(DateTime.now());
-    final dental = isDentalEventActive(DateTime.now());
+    const dental = false;
     const panel = Color(0xFF102B3C);
     const gold = Color(0xFF75DCE5);
     return Scaffold(
@@ -1814,7 +1813,7 @@ class _SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
-    final dental = isDentalEventActive(DateTime.now());
+    const dental = false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1846,7 +1845,7 @@ class _MenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
-    final dental = isDentalEventActive(DateTime.now());
+    const dental = false;
     return Material(
       color: haunted ? const Color(0xFF102B3C) : dental ? const Color(0xFFFBFEFE) : Colors.white,
       borderRadius: BorderRadius.circular(19),
