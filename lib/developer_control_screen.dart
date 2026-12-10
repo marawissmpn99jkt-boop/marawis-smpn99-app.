@@ -22,6 +22,7 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
   String _query = '';
   String? _actionStatus;
   bool _confirmingAction = false;
+  String _selectedBanReason = '';
 
   @override
   void initState() {
@@ -91,7 +92,8 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
     setState(() {
       _selectedUser = user;
       _reasonController.clear();
-      _actionStatus = 'Akun dipilih. Isi alasan, lalu tekan tombol blokir.';
+      _selectedBanReason = '';
+      _actionStatus = 'Akun dipilih. Pilih alasan, lalu tekan tombol blokir.';
       _confirmingAction = false;
     });
   }
@@ -105,9 +107,9 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
     if (_working) return;
 
     final isBan = action == 'ban';
-    final reason = _reasonController.text.trim();
+    final reason = _selectedBanReason.trim();
     if (isBan && reason.length < 5) {
-      setState(() => _actionStatus = 'GAGAL: alasan wajib minimal 5 karakter.');
+      setState(() => _actionStatus = 'GAGAL: pilih alasan pemblokiran terlebih dahulu.');
       return;
     }
 
@@ -163,6 +165,7 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
             : 'BERHASIL: server menerima pemulihan akun.';
       });
       _reasonController.clear();
+      _selectedBanReason = '';
       await _load();
     } catch (error) {
       if (!mounted) return;
@@ -285,44 +288,48 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
               style: TextStyle(color: Color(0xFF718078), fontSize: 12, height: 1.45),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _reasonController,
-              enabled: true,
-              readOnly: false,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
-              minLines: 3,
-              maxLines: 5,
-              maxLength: 1000,
-              textAlignVertical: TextAlignVertical.top,
-              cursorColor: const Color(0xFF167D68),
-              style: const TextStyle(color: Color(0xFF20352C), fontSize: 14),
-              onTap: () {
-                if (_confirmingAction) {
-                  setState(() {
-                    _confirmingAction = false;
-                    _actionStatus = 'Silakan isi alasan pemblokiran terlebih dahulu.';
-                  });
-                }
+            const Text('Pilih alasan pemblokiran', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            PopupMenuButton<String>(
+              initialValue: _selectedBanReason.isEmpty ? null : _selectedBanReason,
+              onSelected: (value) {
+                setState(() {
+                  _selectedBanReason = value;
+                  _confirmingAction = false;
+                  _actionStatus = 'Alasan dipilih. Tekan Blokir akun untuk melanjutkan.';
+                });
               },
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: const Color(0xFFF8FBF9),
-                labelText: 'Alasan pemblokiran',
-                hintText: 'Ketuk di sini, lalu tulis alasan (minimal 5 karakter)...',
-                alignLabelWithHint: true,
-                contentPadding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                border: OutlineInputBorder(
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'Pelanggaran berat terhadap aturan komunitas.', child: Text('Pelanggaran aturan komunitas')),
+                PopupMenuItem(value: 'Melakukan perundungan atau pelecehan terhadap pengguna lain.', child: Text('Perundungan atau pelecehan')),
+                PopupMenuItem(value: 'Mengirim spam atau mengganggu pengguna secara berulang.', child: Text('Spam atau gangguan berulang')),
+                PopupMenuItem(value: 'Menyalahgunakan akun atau fitur aplikasi.', child: Text('Penyalahgunaan akun atau fitur')),
+                PopupMenuItem(value: 'Membagikan konten yang tidak pantas.', child: Text('Konten tidak pantas')),
+              ],
+              child: Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 62),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FBF9),
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFFDCE8E0)),
+                  border: Border.all(color: const Color(0xFF167D68), width: 1.3),
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFFDCE8E0), width: 1.2),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFF167D68), width: 1.8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _selectedBanReason.isEmpty ? 'Ketuk untuk memilih alasan...' : _selectedBanReason,
+                        style: TextStyle(
+                          color: _selectedBanReason.isEmpty ? const Color(0xFF718078) : const Color(0xFF20352C),
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_drop_down_circle_outlined, color: Color(0xFF167D68)),
+                  ],
                 ),
               ),
             ),
