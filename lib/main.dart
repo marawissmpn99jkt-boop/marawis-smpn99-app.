@@ -27,6 +27,7 @@ import 'haunted_night.dart';
 import 'haunted_event_hub.dart';
 import 'developer_control_screen.dart';
 import 'member_extras_screen.dart';
+import 'admin_event_controls_screen.dart';
 
 const supabaseUrl = 'https://yatbnzczricrwrqhzsqr.supabase.co';
 const supabasePublishableKey = 'sb_publishable_Uz6EYSbI3Nhj28uP3lEFsw_nCbEYMHS';
@@ -1366,6 +1367,10 @@ class HomeScreen extends StatelessWidget {
                         _MenuCard(icon: Icons.qr_code_scanner_rounded, title: 'Check-in kegiatan', subtitle: 'Scan QR untuk presensi', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QrCheckinScreen(role: role)))),
                         _MenuCard(icon: Icons.analytics_rounded, title: 'Statistik & laporan', subtitle: 'Kehadiran, kas & PDF', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrganizationInsightsScreen()))),
                         _MenuCard(icon: Icons.admin_panel_settings_rounded, title: 'Pusat Pengurus', subtitle: 'Kelola kegiatan & anggota', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManagementHubScreen(role: role)))),
+                        _MenuCard(icon: Icons.brightness_6_rounded, title: 'Siklus Siang & Malam', subtitle: 'Tema otomatis berdasarkan WIB', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdminEventControlsScreen(role: role, userId: user.id)))),
+                        if (user.id == developerAccountId)
+                          _MenuCard(icon: Icons.celebration_rounded, title: 'Admin Abuse Event', subtitle: 'Kontrol live event Developer', color: const Color(0xFFFFF0E4), iconColor: const Color(0xFFE97824), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdminEventControlsScreen(role: role, userId: user.id)))),
+
                       ];
                       final columns = constraints.maxWidth >= 760 ? 2 : 1;
                       final cardWidth = (constraints.maxWidth - (columns - 1) * 12) / columns;
