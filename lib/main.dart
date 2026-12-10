@@ -1928,94 +1928,102 @@ class _MenuCard extends StatelessWidget {
 }
 
 
-class BannedAccountScreen extends StatelessWidget {
+class BannedAccountScreen extends StatefulWidget {
   const BannedAccountScreen({super.key, required this.reason});
-
   final String reason;
+  @override
+  State<BannedAccountScreen> createState() => _BannedAccountScreenState();
+}
+
+class _BannedAccountScreenState extends State<BannedAccountScreen> {
+  final _message = TextEditingController();
+  bool _loading = true, _sending = false;
+  Map<String, dynamic>? _appeal;
+  String? _error;
+
+  @override
+  void initState() { super.initState(); _loadAppeal(); }
+  @override
+  void dispose() { _message.dispose(); super.dispose(); }
+
+  Future<void> _loadAppeal() async {
+    try {
+      final row = await Supabase.instance.client.from('account_appeals')
+        .select('id,message,status,review_note,created_at,reviewed_at')
+        .eq('user_id', Supabase.instance.client.auth.currentUser!.id)
+        .order('created_at', ascending: false).limit(1).maybeSingle();
+      if (!mounted) return;
+      setState(() { _appeal = row; _error = null; });
+    } catch (e) { if (mounted) setState(() => _error = e.toString()); }
+    finally { if (mounted) setState(() => _loading = false); }
+  }
+
+  Future<void> _submitAppeal() async {
+    final text = _message.text.trim();
+    if (text.length < 10) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Jelaskan pengajuan minimal 10 karakter.')));
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      await Supabase.instance.client.from('account_appeals').insert({
+        'user_id': Supabase.instance.client.auth.currentUser!.id,
+        'message': text,
+      });
+      _message.clear();
+      await _loadAppeal();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pengajuan peninjauan berhasil dikirim ke Developer.')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Pengajuan gagal: $e')));
+    } finally { if (mounted) setState(() => _sending = false); }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final pending = _appeal?['status'] == 'pending';
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8F7),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Container(
-                padding: const EdgeInsets.all(26),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: const Color(0xFFF0D9D6)),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x10000000), blurRadius: 24, offset: Offset(0, 8)),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 70,
-                      height: 70,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFFFE9E7),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.block_rounded, color: Color(0xFFB33A32), size: 34),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'AKUN ANDA TELAH DIKELUARKAN',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF9F302A)),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Akun Anda telah dikeluarkan dari Website Marawis oleh Alfryza Vito Yuliansa. Jika ingin kembali, silakan hubungi Pengurus dan sampaikan surat pernyataan kesalahan.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF52645A), height: 1.6, fontSize: 13),
-                    ),
-                    if (reason.trim().isNotEmpty) ...[
-                      const SizedBox(height: 18),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(15),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF7F5),
-                          borderRadius: BorderRadius.circular(15),
-                          border: Border.all(color: const Color(0xFFF3E0DD)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('ALASAN PEMBLOKIRAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8, color: Color(0xFF9F514A))),
-                            const SizedBox(height: 6),
-                            Text(reason, style: const TextStyle(color: Color(0xFF5D514F), height: 1.5, fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 22),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () async {
-                          await Supabase.instance.client.auth.signOut();
-                        },
-                        icon: const Icon(Icons.logout_rounded),
-                        label: const Text('Keluar akun'),
-                        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF9F302A)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      body: SafeArea(child: Center(child: SingleChildScrollView(
+        padding: const EdgeInsets.all(22),
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFF0D9D6))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Icon(Icons.gpp_bad_rounded, color: Color(0xFFB33A32), size: 54),
+            const SizedBox(height: 14),
+            const Text('AKUN ANDA TELAH DIBLOKIR', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF9F302A))),
+            const SizedBox(height: 10),
+            const Text('Akun ini tidak dapat mengakses fitur Marawis selama pemblokiran aktif. Jika merasa keputusan ini keliru, Anda dapat mengajukan peninjauan kepada Developer.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF52645A), height: 1.5, fontSize: 13)),
+            const SizedBox(height: 18),
+            const Text('ALASAN PEMBLOKIRAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF9F514A))),
+            const SizedBox(height: 6),
+            Text(widget.reason, style: const TextStyle(color: Color(0xFF5D514F), height: 1.5)),
+            const Divider(height: 28),
+            if (_loading) const Center(child: CircularProgressIndicator())
+            else if (_error != null) Text('Status banding belum dapat dimuat: $_error')
+            else if (_appeal != null) ...[
+              Text('STATUS PENGAJUAN: ${(_appeal!['status'] ?? '').toString().toUpperCase()}', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF167D68))),
+              const SizedBox(height: 8),
+              Text(_appeal!['message'].toString(), style: const TextStyle(height: 1.4)),
+              if ((_appeal!['review_note'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text('Catatan Developer: ${_appeal!['review_note']}', style: const TextStyle(color: Color(0xFF52645A))),
+              ],
+              if (pending) const Padding(padding: EdgeInsets.only(top: 10), child: Text('Pengajuan sedang menunggu pemeriksaan Developer. Akun tetap diblokir selama proses ini.', style: TextStyle(fontSize: 12, color: Color(0xFF8A641B)))),
+              if (!pending && _appeal!['status'] == 'rejected') const Padding(padding: EdgeInsets.only(top: 10), child: Text('Pengajuan ditolak. Pemblokiran tetap aktif.', style: TextStyle(fontSize: 12, color: Color(0xFFB33A32)))),
+            ] else ...[
+              const Text('AJUKAN PENINJAUAN', style: TextStyle(fontWeight: FontWeight.w900)),
+              const SizedBox(height: 8),
+              TextField(controller: _message, minLines: 3, maxLines: 6, decoration: const InputDecoration(hintText: 'Jelaskan mengapa akun Anda perlu ditinjau kembali...', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: _sending ? null : _submitAppeal, child: Text(_sending ? 'Mengirim...' : 'Ajukan Peninjauan')),
+            ],
+            const SizedBox(height: 14),
+            OutlinedButton.icon(onPressed: _loadAppeal, icon: const Icon(Icons.refresh), label: const Text('Perbarui status')),
+            TextButton.icon(onPressed: () async { await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('Keluar akun')),
+          ]),
+        )),
+      ))),
     );
   }
 }
