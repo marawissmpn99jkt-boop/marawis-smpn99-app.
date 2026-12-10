@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   android:
-    name: Build Android App Bundle
+    name: Build Android APK and App Bundle
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -62,13 +62,18 @@ jobs:
       - name: Analyze app source
         run: flutter analyze --no-fatal-infos
 
+      - name: Build release APK
+        run: flutter build apk --release
+
       - name: Build release App Bundle
         run: flutter build appbundle --release
 
-      - name: Upload Android App Bundle
+      - name: Upload Android APK and App Bundle
         uses: actions/upload-artifact@v4
         with:
-          name: marawis-smpn99-android-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+          name: marawis-smpn99-android-installers
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
