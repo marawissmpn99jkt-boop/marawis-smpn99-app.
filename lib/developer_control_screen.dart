@@ -472,24 +472,83 @@ class _AccountAppealsScreenState extends State<AccountAppealsScreen> {
   }
   Future<void> _review(Map<String,dynamic> row,String decision) async {
     final note=TextEditingController();
-    final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-      title:Text(decision=='approved'?'Setujui banding?':'Tolak banding?'),
-      content:TextField(controller:note,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Catatan keputusan (wajib)',hintText:'Jelaskan keputusan Anda')),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Batal')),FilledButton(onPressed:()=>Navigator.pop(ctx,note.text.trim().length>=5),child:const Text('Kirim keputusan'))],
-    ));
+    String? validationError;
+    final confirmed=await showDialog<bool>(
+      context:context,
+      barrierDismissible:false,
+      builder:(ctx)=>StatefulBuilder(builder:(ctx,setDialogState)=>AlertDialog(
+        title:Text(decision=='approved'?'Setujui banding?':'Tolak banding?'),
+        content:Column(
+          mainAxisSize:MainAxisSize.min,
+          crossAxisAlignment:CrossAxisAlignment.start,
+          children:[
+            const Text('Tambahkan catatan keputusan (minimal 5 karakter).'),
+            const SizedBox(height:10),
+            TextField(
+              controller:note,
+              autofocus:true,
+              minLines:2,
+              maxLines:4,
+              decoration:InputDecoration(
+                labelText:'Catatan keputusan',
+                hintText:decision=='approved'?'Contoh: Banding diterima. Akun dipulihkan.':'Jelaskan alasan banding ditolak.',
+                border:const OutlineInputBorder(),
+                errorText:validationError,
+              ),
+            ),
+          ],
+        ),
+        actions:[
+          TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Batal')),
+          FilledButton(
+            onPressed:(){
+              if(note.text.trim().length<5){
+                setDialogState(()=>validationError='Catatan wajib diisi minimal 5 karakter.');
+                return;
+              }
+              Navigator.pop(ctx,true);
+            },
+            child:const Text('Kirim keputusan'),
+          ),
+        ],
+      )),
+    );
     if(confirmed!=true){note.dispose();return;}
+    if(!mounted){note.dispose();return;}
     setState(()=>_working=true);
     try{
       final session=Supabase.instance.client.auth.currentSession;
-      if(session==null)throw Exception('Sesi Developer tidak ditemukan.');
-      final res=await Supabase.instance.client.functions.invoke('developer-account-ban',
-        body:{'action':'appeal_review','appealId':row['id'],'decision':decision,'reviewNote':note.text.trim()},
-        headers:{'Authorization':'Bearer ${session.accessToken}'});
-      if(res.status<200||res.status>=300)throw Exception(res.data is Map?res.data['error']??'Gagal memproses banding':'Gagal memproses banding');
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Keputusan banding berhasil disimpan.')));
+      if(session==null)throw Exception('Sesi Developer tidak ditemukan. Silakan login ulang.');
+      final res=await Supabase.instance.client.functions.invoke(
+        'developer-account-ban',
+        body:{
+          'action':'appeal_review',
+          'appealId':row['id'].toString(),
+          'decision':decision,
+          'reviewNote':note.text.trim(),
+        },
+        headers:{'Authorization':'Bearer ${session.accessToken}'},
+      );
+      if(res.status<200||res.status>=300){
+        final data=res.data;
+        final message=data is Map ? data['error']?.toString() : null;
+        throw Exception(message??'Server menolak keputusan (HTTP ${res.status}).');
+      }
+      if(!mounted)return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content:Text(decision=='approved'
+          ?'Banding disetujui. Akun berhasil dipulihkan.'
+          :'Banding ditolak. Akun tetap diblokir.')),
+      );
       await _load();
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal: $e')));}
-    finally{note.dispose();if(mounted)setState(()=>_working=false);}
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content:Text('Keputusan gagal: ${e.toString().replaceFirst('Exception: ','')}')),
+      );
+    }finally{
+      note.dispose();
+      if(mounted)setState(()=>_working=false);
+    }
   }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Account Appeal Center'),actions:[IconButton(onPressed:_loading?null:_load,icon:const Icon(Icons.refresh))]),
