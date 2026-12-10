@@ -25,9 +25,11 @@ import 'qr_checkin_screen.dart';
 import 'member_cards_screen.dart';
 import 'haunted_night.dart';
 import 'haunted_event_hub.dart';
+import 'developer_control_screen.dart';
 
 const supabaseUrl = 'https://yatbnzczricrwrqhzsqr.supabase.co';
 const supabasePublishableKey = 'sb_publishable_Uz6EYSbI3Nhj28uP3lEFsw_nCbEYMHS';
+const developerAccountId = 'c3ac5841-dd68-433c-a30b-8f2532a629a0';
 const authRedirectUrl = 'marawissmpn99://login-callback/';
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -225,7 +227,21 @@ class _ProfileGateState extends State<_ProfileGate> {
   }
 
   Future<Map<String, dynamic>?> _loadProfile() async {
-    final response = await Supabase.instance.client
+    final client = Supabase.instance.client;
+    final activeBan = await client
+        .from('account_bans')
+        .select('reason, banned_at')
+        .eq('user_id', widget.user.id)
+        .eq('is_active', true)
+        .maybeSingle();
+    if (activeBan != null) {
+      return {
+        '_account_banned': true,
+        '_ban_reason': activeBan['reason']?.toString() ?? '',
+      };
+    }
+
+    final response = await client
         .from('profiles')
         .select('full_name, email, avatar_url, role')
         .eq('id', widget.user.id)
@@ -284,6 +300,9 @@ class _ProfileGateState extends State<_ProfileGate> {
           );
         }
         final profile = snapshot.data!;
+        if (profile['_account_banned'] == true) {
+          return BannedAccountScreen(reason: (profile['_ban_reason'] ?? '').toString());
+        }
         final role = (profile['role'] ?? 'anggota').toString();
         if (!['anggota', 'pengurus', 'pembina'].contains(role)) {
           return const Scaffold(
@@ -1336,6 +1355,19 @@ class HomeScreen extends StatelessWidget {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final cards = <Widget>[
+                      if (user.id == developerAccountId)
+                        _MenuCard(
+                          icon: Icons.admin_panel_settings_rounded,
+                          title: 'Developer Control',
+                          subtitle: 'Kelola pemblokiran akun',
+                          color: const Color(0xFFFFE9E7),
+                          iconColor: const Color(0xFFB33A32),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => DeveloperControlScreen(user: user),
+                            ),
+                          ),
+                        ),
                         _MenuCard(icon: Icons.qr_code_scanner_rounded, title: 'Check-in kegiatan', subtitle: 'Scan QR untuk presensi', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QrCheckinScreen(role: role)))),
                         _MenuCard(icon: Icons.analytics_rounded, title: 'Statistik & laporan', subtitle: 'Kehadiran, kas & PDF', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrganizationInsightsScreen()))),
                         _MenuCard(icon: Icons.admin_panel_settings_rounded, title: 'Pusat Pengurus', subtitle: 'Kelola kegiatan & anggota', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManagementHubScreen(role: role)))),
@@ -1902,6 +1934,98 @@ class _MenuCard extends StatelessWidget {
   }
 }
 
+
+class BannedAccountScreen extends StatelessWidget {
+  const BannedAccountScreen({super.key, required this.reason});
+
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7F8F7),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Container(
+                padding: const EdgeInsets.all(26),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: const Color(0xFFF0D9D6)),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x10000000), blurRadius: 24, offset: Offset(0, 8)),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 70,
+                      height: 70,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFFE9E7),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.block_rounded, color: Color(0xFFB33A32), size: 34),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'AKUN ANDA TELAH DIKELUARKAN',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF9F302A)),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Akun Anda telah dikeluarkan dari Website Marawis oleh Alfryza Vito Yuliansa. Jika ingin kembali, silakan hubungi Pengurus dan sampaikan surat pernyataan kesalahan.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF52645A), height: 1.6, fontSize: 13),
+                    ),
+                    if (reason.trim().isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF7F5),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(color: const Color(0xFFF3E0DD)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('ALASAN PEMBLOKIRAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8, color: Color(0xFF9F514A))),
+                            const SizedBox(height: 6),
+                            Text(reason, style: const TextStyle(color: Color(0xFF5D514F), height: 1.5, fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () async {
+                          await Supabase.instance.client.auth.signOut();
+                        },
+                        icon: const Icon(Icons.logout_rounded),
+                        label: const Text('Keluar akun'),
+                        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF9F302A)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class StaffWarningGate extends StatefulWidget {
   const StaffWarningGate({super.key,required this.user,required this.role,required this.profile});
