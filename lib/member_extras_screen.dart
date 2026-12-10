@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
@@ -51,7 +50,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
     if (photos.length != count) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Pilih tepat $count foto.'))); return; }
     final doc = pw.Document();
     final imgs = <pw.MemoryImage>[];
-    for (final p in photos) { imgs.add(pw.MemoryImage(await File(p.path).readAsBytes())); }
+    for (final p in photos) { imgs.add(pw.MemoryImage(await p.readAsBytes())); }
     doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: const pw.EdgeInsets.all(25), build: (_) => pw.Container(
       color: PdfColor.fromHex('#FFF2E5'), padding: const pw.EdgeInsets.all(18),
       child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
@@ -88,7 +87,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: choosePhotos, icon: const Icon(Icons.photo_library), label: Text('Pilih foto (${photos.length}/$count)'))),
           for (var i=0; i<photos.length; i++) ListTile(
-            contentPadding: EdgeInsets.zero, leading: Image.file(File(photos[i].path), width: 52, height: 52, fit: BoxFit.cover),
+            contentPadding: EdgeInsets.zero, leading: const CircleAvatar(child: Icon(Icons.photo_rounded)),
             title: Text('Foto ${i+1}'), subtitle: Text('${dates[i]?.day}/${dates[i]?.month}/${dates[i]?.year}'),
             trailing: IconButton(onPressed: () => chooseDate(i), icon: const Icon(Icons.calendar_month)),
           ),
