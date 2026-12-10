@@ -1956,7 +1956,7 @@ class _StaffWarningGateState extends State<StaffWarningGate>{
         const SizedBox(height:16),Text('Catatan absensi: ${letter!['absence_count']} kali Alpa.',style:const TextStyle(fontWeight:FontWeight.w700,color:Color(0xFF9A5B13))),
         const Divider(height:30),const Text('Surat ini diterbitkan oleh Ketua/Pembina Marawis. Silakan baca dan konfirmasi penerimaan surat ini.',style:TextStyle(color:Color(0xFF68786F),height:1.5,fontSize:12)),
         const SizedBox(height:18),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:saving?null:_acknowledge,icon:const Icon(Icons.check_circle_outline_rounded),label:Text(saving?'Menyimpan...':'Saya telah membaca SP'))),
-      ])
+      ]))
     ])))));
   }
 }
