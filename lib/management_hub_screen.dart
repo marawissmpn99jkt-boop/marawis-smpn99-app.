@@ -5,6 +5,7 @@ import 'members_screen.dart';
 import 'work_programs_screen.dart';
 import 'cash_screen.dart';
 import 'leadership_tools_screen.dart';
+import 'staff_discipline_screen.dart';
 
 class ManagementHubScreen extends StatelessWidget {
   const ManagementHubScreen({super.key,required this.role});
@@ -16,6 +17,7 @@ class ManagementHubScreen extends StatelessWidget {
       (icon:Icons.assignment_turned_in_rounded,title:'Program kerja & tugas',detail:'Pantau progres dan penanggung jawab',page:WorkProgramsScreen(role:role)),
       (icon:Icons.groups_rounded,title:'Direktori anggota',detail:'Lihat data dan profil anggota',page:MembersScreen(role:role)),
       (icon:Icons.fact_check_rounded,title:'Absensi & evaluasi',detail:'Pantau kehadiran anggota',page:AttendanceScreen(role:role)),
+      (icon:Icons.gavel_rounded,title:'Absensi Pengurus & SP',detail:'Rekap Alpa Pengurus dan terbitkan surat peringatan',page:StaffDisciplineScreen(role:role)),
       (icon:Icons.account_balance_wallet_rounded,title:'Keuangan organisasi',detail:'Pantau kas masuk dan keluar',page:CashScreen(role:role)),
     ];
     return Scaffold(appBar:AppBar(title:const Text('Pusat Pengurus & Pembina')),body:ListView(padding:const EdgeInsets.all(16),children:[
