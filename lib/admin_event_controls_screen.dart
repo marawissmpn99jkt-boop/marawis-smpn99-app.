@@ -59,7 +59,7 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
           ]),
         ),
         const SizedBox(height: 10),
-        if (!isAdmin) const Text('Kontrol siklus ini hanya tersedia untuk Pengurus dan Pembina.'),
+        const Text('Siklus tema berlaku untuk seluruh anggota yang login. Tampilan siang/malam mengikuti waktu WIB secara otomatis.'),
         if (developer) ...[
           const SizedBox(height: 20),
           const Text('DEVELOPER EXCLUSIVE', style: TextStyle(fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900, color: Color(0xFFB66A2C))),
