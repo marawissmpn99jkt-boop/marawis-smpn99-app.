@@ -1133,16 +1133,18 @@ class HomeScreen extends StatelessWidget {
             ? 'Pembina'
             : 'Anggota';
     final isAdmin = role == 'pengurus' || role == 'pembina';
+    final localHour = DateTime.now().hour;
+    final nightCycle = isAdmin && (localHour >= 18 || localHour < 6);
 
     final haunted = isHauntedNightActive(DateTime.now());
     final dental = DateTime.now().isBefore(DateTime(2026, 12, 1));
     const panel = Color(0xFF102B3C);
     const gold = Color(0xFF75DCE5);
     return Scaffold(
-      backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : const Color(0xFFF6F9F7),
+      backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : nightCycle ? const Color(0xFF12232B) : const Color(0xFFF6F9F7),
       appBar: AppBar(
-        backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : const Color(0xFFF6F9F7),
-        foregroundColor: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF195A68) : const Color(0xFF193B30),
+        backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : nightCycle ? const Color(0xFF12232B) : const Color(0xFFF6F9F7),
+        foregroundColor: haunted || nightCycle ? const Color(0xFFDDF0F4) : dental ? const Color(0xFF195A68) : const Color(0xFF193B30),
         elevation: 0,
         titleSpacing: 20,
         title: Row(
