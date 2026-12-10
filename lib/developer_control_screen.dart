@@ -97,42 +97,51 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
     if (selected == null || _working) return;
     final isBan = action == 'ban';
     final reason = _reasonController.text.trim();
+
     if (isBan && reason.length < 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tulis alasan pemblokiran minimal 5 karakter.')),
+        const SnackBar(
+          content: Text('Tulis alasan pemblokiran minimal 5 karakter.'),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
 
-    final name = (selected['full_name'] ?? selected['email'] ?? 'Akun').toString();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(isBan ? 'Blokir akun ini?' : 'Pulihkan akun ini?'),
-        content: Text(isBan
-            ? 'Akun ' + name + ' tidak dapat menggunakan fitur anggota setelah pemblokiran diterapkan.'
-            : 'Akses akun ' + name + ' akan dipulihkan.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(isBan ? 'Ya, blokir' : 'Ya, pulihkan'),
-          ),
-        ],
+    // Give immediate visible feedback so a tap never appears to do nothing.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(isBan ? 'Membuka konfirmasi pemblokiran...' : 'Membuka konfirmasi pemulihan...'),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
       ),
     );
-    if (confirmed != true || !mounted) return;
 
-    setState(() => _working = true);
     try {
-      final payload = <String, dynamic>{
-        'action': action,
-        'targetUserId': selected['id'].toString(),
-      };
-      if (isBan) payload['reason'] = reason;
+      final name = (selected['full_name'] ?? selected['email'] ?? 'Akun').toString();
+      final confirmed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(isBan ? 'Blokir akun ini?' : 'Pulihkan akun ini?'),
+          content: Text(isBan
+              ? 'Akun $name akan diblokir dari penggunaan aplikasi.'
+              : 'Akses akun $name akan dipulihkan.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(isBan ? 'Ya, blokir' : 'Ya, pulihkan'),
+            ),
+          ],
+        ),
+      );
+
+      if (confirmed != true || !mounted) return;
+      setState(() => _working = true);
 
       final client = Supabase.instance.client;
       final session = client.auth.currentSession;
@@ -140,8 +149,12 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
         throw Exception('Sesi login tidak ditemukan. Keluar lalu login kembali.');
       }
 
-      // Kirim access token secara eksplisit agar Edge Function dapat
-      // memverifikasi identitas Developer pada Android maupun Web.
+      final payload = <String, dynamic>{
+        'action': action,
+        'targetUserId': selected['id'].toString(),
+      };
+      if (isBan) payload['reason'] = reason;
+
       final response = await client.functions.invoke(
         'developer-account-ban',
         body: payload,
@@ -149,22 +162,32 @@ class _DeveloperControlScreenState extends State<DeveloperControlScreen> {
           'Authorization': 'Bearer ${session.accessToken}',
         },
       );
+
       if (response.status < 200 || response.status >= 300) {
         final data = response.data;
         final message = data is Map ? data['error']?.toString() : null;
-        throw Exception(message ?? 'Permintaan belum berhasil diproses.');
+        throw Exception(message ?? 'Server menolak permintaan (HTTP ${response.status}).');
       }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(isBan ? 'Akun berhasil diblokir.' : 'Akun berhasil dipulihkan.')),
+        SnackBar(
+          content: Text(isBan ? 'BERHASIL: Akun diblokir.' : 'BERHASIL: Akun dipulihkan.'),
+          backgroundColor: const Color(0xFF167D68),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       _reasonController.clear();
       await _load();
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+        SnackBar(
+          content: Text('GAGAL: ${error.toString().replaceFirst('Exception: ', '')}'),
+          backgroundColor: const Color(0xFFB33A32),
+          duration: const Duration(seconds: 6),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     } finally {
       if (mounted) setState(() => _working = false);
