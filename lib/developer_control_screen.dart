@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' as flutter;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DeveloperControlScreen extends StatefulWidget {
@@ -623,7 +624,7 @@ class _AccountAppealsScreenState extends State<AccountAppealsScreen> {
             style: const TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF65756C)),
           ),
           const SizedBox(height: 10),
-          TextField(
+          flutter.TextField(
             controller: _noteController,
             enabled: !_working,
             readOnly: false,
@@ -640,7 +641,7 @@ class _AccountAppealsScreenState extends State<AccountAppealsScreen> {
               height: 1.4,
             ),
             cursorColor: const Color(0xFF167D68),
-            decoration: InputDecoration(
+            decoration: flutter.InputDecoration(
               labelText: 'Catatan keputusan',
               hintText: 'Tulis alasan keputusan (minimal 5 karakter)',
               errorText: _formError,
@@ -648,17 +649,17 @@ class _AccountAppealsScreenState extends State<AccountAppealsScreen> {
               contentPadding: const EdgeInsets.all(12),
               filled: true,
               fillColor: Colors.white,
-              border: OutlineInputBorder(
+              border: flutter.OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF9AA8A0)),
+                borderSide: const flutter.BorderSide(color: Color(0xFF9AA8A0)),
               ),
-              enabledBorder: OutlineInputBorder(
+              enabledBorder: flutter.OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF9AA8A0)),
+                borderSide: const flutter.BorderSide(color: Color(0xFF9AA8A0)),
               ),
-              focusedBorder: OutlineInputBorder(
+              focusedBorder: flutter.OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF167D68), width: 2),
+                borderSide: const flutter.BorderSide(color: Color(0xFF167D68), width: 2),
               ),
             ),
           ),
