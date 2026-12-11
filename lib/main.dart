@@ -2038,7 +2038,7 @@ class _SectionHeading extends StatelessWidget {
       children: [
         Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF17677A) : null, letterSpacing: haunted ? 1.1 : dental ? .15 : 0)),
         const SizedBox(height: 4),
-        Text(subtitle, style: TextStyle(color: haunted ? const Color(0xFFBCAFC4) : dental ? const Color(0xFF6B929B) : const Color(0xFF7B8981), fontSize: 12)),
+        Text(subtitle, style: TextStyle(color: haunted ? const Color(0xFFBCAFC4) : dental ? const Color(0xFF6B929B) : Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
       ],
     );
   }
@@ -2086,7 +2086,7 @@ class _MenuCard extends StatelessWidget {
               Container(
                 width: 46,
                 height: 46,
-                decoration: BoxDecoration(color: dental ? const Color(0xFFE2F4F5) : color, borderRadius: BorderRadius.circular(15)),
+                decoration: BoxDecoration(color: dental ? const Color(0xFFE2F4F5) : isDark ? const Color(0xFF2B433B) : color, borderRadius: BorderRadius.circular(15)),
                 child: Icon(icon, color: dental ? const Color(0xFF16869A) : iconColor, size: 22),
               ),
               const SizedBox(width: 14),
