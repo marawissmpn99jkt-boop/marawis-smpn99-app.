@@ -141,10 +141,10 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
                   if (rows.isEmpty) return const Text('Belum ada testimoni.');
                   return Column(children: rows.map((r) => Container(
                     margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(11),
-                    decoration: BoxDecoration(color: const Color(0xFFF6F9F7), borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${r['member_name']} • ${r['event_name']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      Text((r['message'] ?? '').toString()), Text((r['impression'] ?? '').toString()),
+                      Text((r['message'] ?? '').toString(), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)), Text((r['impression'] ?? '').toString(), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       Row(children: [
                         Text((r['status'] ?? 'pending').toString().toUpperCase(), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                         const Spacer(),
