@@ -2247,29 +2247,50 @@ class StaffWarningGate extends StatefulWidget {
 }
 class _StaffWarningGateState extends State<StaffWarningGate>{
   Map<String,dynamic>? letter;
+  String? letterTable;
   bool loading=true, saving=false;
   String? error;
   @override void initState(){super.initState();_load();}
   Future<void> _load() async {
     try{
-      final table=widget.role == 'anggota' ? 'member_warning_letters' : 'staff_warning_letters';
-      final key=widget.role == 'anggota' ? 'member_id' : 'staff_id';
-      final row=await Supabase.instance.client.from(table)
+      final client=Supabase.instance.client;
+      // SP dapat diterbitkan melalui modul anggota maupun modul pengurus.
+      // Periksa kedua tabel untuk semua role agar tidak ada SP yang terlewat.
+      final memberRow=await client.from('member_warning_letters')
         .select('id,letter_number,title,body,absence_count,issued_at')
-        .eq(key,widget.user.id).isFilter('read_at',null).isFilter('revoked_at',null)
+        .eq('member_id',widget.user.id).isFilter('read_at',null).isFilter('revoked_at',null)
         .order('issued_at',ascending:false).limit(1).maybeSingle();
-      if(!mounted)return;setState(()=>letter=row);
+      final staffRow=await client.from('staff_warning_letters')
+        .select('id,letter_number,title,body,absence_count,issued_at')
+        .eq('staff_id',widget.user.id).isFilter('read_at',null).isFilter('revoked_at',null)
+        .order('issued_at',ascending:false).limit(1).maybeSingle();
+      Map<String,dynamic>? selected;
+      String? selectedTable;
+      if(memberRow!=null && staffRow!=null){
+        final memberDate=DateTime.tryParse(memberRow['issued_at']?.toString()??'')??DateTime(1970);
+        final staffDate=DateTime.tryParse(staffRow['issued_at']?.toString()??'')??DateTime(1970);
+        if(memberDate.isAfter(staffDate)){selected=memberRow;selectedTable='member_warning_letters';}
+        else{selected=staffRow;selectedTable='staff_warning_letters';}
+      }else if(memberRow!=null){selected=memberRow;selectedTable='member_warning_letters';}
+      else if(staffRow!=null){selected=staffRow;selectedTable='staff_warning_letters';}
+      if(!mounted)return;
+      setState(()=>{letter=selected,letterTable=selectedTable});
     }catch(e){if(!mounted)return;setState(()=>error='Surat belum dapat diperiksa: $e');}
     finally{if(mounted)setState(()=>loading=false);}
   }
   Future<void> _acknowledge() async {
-    if(letter==null)return;setState(()=>saving=true);
+    if(letter==null || letterTable==null)return;setState(()=>saving=true);
     try{
-      final table=widget.role == 'anggota' ? 'member_warning_letters' : 'staff_warning_letters';
-      await Supabase.instance.client.from(table).update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',letter!['id']).isFilter('read_at',null);
-      if(mounted)setState(()=>letter=null);
+      await Supabase.instance.client.from(letterTable!).update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',letter!['id']).isFilter('read_at',null);
+      if(mounted)setState(()=>{letter=null,letterTable=null});
+      await _loadNextIfAny();
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal mengonfirmasi: $e')));}
     finally{if(mounted)setState(()=>saving=false);}
+  }
+  Future<void> _loadNextIfAny() async {
+    if(!mounted)return;
+    setState(()=>loading=true);
+    await _load();
   }
   @override Widget build(BuildContext context){
     if(loading)return const Scaffold(body:Center(child:CircularProgressIndicator()));
