@@ -61,7 +61,7 @@ grant select, insert, update on public.event_testimonials to authenticated;
 grant usage, select on sequence public.event_testimonials_id_seq to authenticated;
 
 create table if not exists public.marawis_live_events (
-  id smallint primary key default 1 check (id = 1),
+  id integer primary key default 1 check (id = 1),
   is_active boolean not null default false,
   event_title text not null default '',
   event_message text not null default '',
@@ -79,17 +79,15 @@ alter table public.marawis_live_events enable row level security;
 drop policy if exists "Authenticated users read live event" on public.marawis_live_events;
 drop policy if exists "Developer inserts live event" on public.marawis_live_events;
 drop policy if exists "Developer updates live event" on public.marawis_live_events;
+drop policy if exists "Only developer controls live event" on public.marawis_live_events;
+drop policy if exists "Signed in users can view live event" on public.marawis_live_events;
 
-create policy "Authenticated users read live event"
+create policy "Signed in users can view live event"
 on public.marawis_live_events for select to authenticated
 using (true);
 
-create policy "Developer inserts live event"
-on public.marawis_live_events for insert to authenticated
-with check (auth.uid() = 'c3ac5841-dd68-433c-a30b-8f2532a629a0'::uuid);
-
-create policy "Developer updates live event"
-on public.marawis_live_events for update to authenticated
+create policy "Only developer controls live event"
+on public.marawis_live_events for all to authenticated
 using (auth.uid() = 'c3ac5841-dd68-433c-a30b-8f2532a629a0'::uuid)
 with check (auth.uid() = 'c3ac5841-dd68-433c-a30b-8f2532a629a0'::uuid);
 
