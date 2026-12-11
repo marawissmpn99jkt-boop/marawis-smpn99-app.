@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'developer_control_screen.dart';
 import 'admin_event_controls_screen.dart';
+import 'founder_module_screen.dart';
 
 class FounderAuthorityScreen extends StatelessWidget {
   const FounderAuthorityScreen({super.key, required this.user});
@@ -26,18 +27,10 @@ class FounderAuthorityScreen extends StatelessWidget {
     );
   }
 
-  void _showModule(BuildContext context, String title, String description) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(description),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Tutup'),
-          ),
-        ],
+  void _openModule(BuildContext context, String key, String title) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => FounderModuleScreen(user: user, moduleKey: key, title: title),
       ),
     );
   }
@@ -45,18 +38,18 @@ class FounderAuthorityScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final modules = <_FounderModule>[
-      _FounderModule(Icons.security_rounded, 'Security Command', 'Pemantauan keamanan dan kontrol akses.', 'Pusat keamanan lanjutan perlu dihubungkan ke audit backend sebelum kontrolnya diaktifkan.'),
-      _FounderModule(Icons.history_rounded, 'Time Machine', 'Riwayat perubahan dan pemulihan konfigurasi.', 'Riwayat perubahan akan ditampilkan setelah pencatatan versi dan snapshot database tersedia.'),
-      _FounderModule(Icons.science_rounded, 'Feature Laboratory', 'Uji fitur sebelum dirilis ke anggota.', 'Laboratorium fitur disiapkan sebagai modul eksperimen terpisah agar percobaan tidak mengubah data produksi.'),
-      _FounderModule(Icons.insights_rounded, 'System Observatory', 'Pantau aktivitas dan kesehatan layanan.', 'Panel metrik membutuhkan sumber telemetry dan pemeriksaan database.'),
-      _FounderModule(Icons.campaign_rounded, 'Founder Broadcast', 'Pengumuman prioritas dari Founder.', 'Broadcast khusus akan memakai tabel dan kebijakan server tersendiri.'),
-      _FounderModule(Icons.inventory_2_rounded, 'Developer Inventory', 'Koleksi badge, tema, dan item eksklusif.', 'Inventaris Founder akan menyimpan item pada profil khusus, bukan sekadar dekorasi lokal.'),
-      _FounderModule(Icons.auto_awesome_rounded, 'Secret Room', 'Akses modul eksperimental Founder.', 'Ruang rahasia disiapkan untuk fitur uji coba yang hanya dapat dibuka oleh akun Founder.'),
-      _FounderModule(Icons.public_rounded, 'Founder World', 'Ruang virtual identitas Founder.', 'Area virtual akan dibangun sebagai pengalaman interaktif tersendiri.'),
-      _FounderModule(Icons.history_edu_rounded, 'Founder Time Capsule', 'Arsip pesan dan perjalanan setiap generasi.', 'Arsip akan menyimpan catatan yang dapat dibaca lintas periode kepengurusan.'),
-      _FounderModule(Icons.system_update_alt_rounded, 'Version & Rollback', 'Pantau rilis dan pemulihan versi aplikasi.', 'Rollback harus terhubung ke proses rilis GitHub dan backup yang tervalidasi.'),
-      _FounderModule(Icons.backup_rounded, 'System Recovery', 'Status backup dan pemulihan data.', 'Pemulihan data hanya akan diaktifkan setelah backup terjadwal dan prosedur restore diuji.'),
-      _FounderModule(Icons.terminal_rounded, 'Developer Console', 'Log teknis, API, dan error aplikasi.', 'Konsol membutuhkan log terpusat; rahasia server tidak akan ditampilkan di aplikasi.'),
+      _FounderModule(Icons.security_rounded, 'security', 'Security Command', 'Audit keamanan dan aktivitas akses.'),
+      _FounderModule(Icons.history_rounded, 'time_machine', 'Time Machine', 'Riwayat perubahan sistem.'),
+      _FounderModule(Icons.science_rounded, 'feature_lab', 'Feature Laboratory', 'Sandbox eksperimen fitur.'),
+      _FounderModule(Icons.insights_rounded, 'observatory', 'System Observatory', 'Statistik dan kesehatan database.'),
+      _FounderModule(Icons.campaign_rounded, 'broadcast', 'Founder Broadcast', 'Kirim pengumuman prioritas.'),
+      _FounderModule(Icons.inventory_2_rounded, 'inventory', 'Developer Inventory', 'Koleksi item eksklusif Founder.'),
+      _FounderModule(Icons.auto_awesome_rounded, 'secret_room', 'Secret Room', 'Ruang privat eksperimen Founder.'),
+      _FounderModule(Icons.public_rounded, 'founder_world', 'Founder World', 'Ruang identitas dan perjalanan Founder.'),
+      _FounderModule(Icons.history_edu_rounded, 'time_capsule', 'Founder Time Capsule', 'Arsip pesan lintas generasi.'),
+      _FounderModule(Icons.system_update_alt_rounded, 'version_rollback', 'Version & Rollback', 'Pemantauan rilis aplikasi.'),
+      _FounderModule(Icons.backup_rounded, 'system_recovery', 'System Recovery', 'Pemeriksaan koneksi dan recovery.'),
+      _FounderModule(Icons.terminal_rounded, 'developer_console', 'Developer Console', 'Diagnostik teknis read-only.'),
     ];
 
     return Scaffold(
@@ -150,7 +143,7 @@ class FounderAuthorityScreen extends StatelessWidget {
                 icon: module.icon,
                 title: module.title,
                 subtitle: module.subtitle,
-                onTap: () => _showModule(context, module.title, module.description),
+                onTap: () => _openModule(context, module.key, module.title),
               );
             },
           ),
@@ -163,7 +156,7 @@ class FounderAuthorityScreen extends StatelessWidget {
               children: [
                 Icon(Icons.shield_outlined, color: _gold),
                 SizedBox(width: 10),
-                Expanded(child: Text('Kontrol yang belum terhubung ke backend ditampilkan sebagai modul persiapan dan tidak berpura-pura aktif. Tindakan sensitif wajib diverifikasi server dan dicatat.', style: TextStyle(color: Colors.white70, height: 1.4, fontSize: 12))),
+                Expanded(child: Text('Modul Founder kini terhubung ke fungsi yang tersedia. Operasi berisiko seperti restore database dan rollback otomatis tetap dikunci sampai backup dan workflow pemulihan tervalidasi.', style: TextStyle(color: Colors.white70, height: 1.4, fontSize: 12))),
               ],
             ),
           ),
@@ -174,11 +167,11 @@ class FounderAuthorityScreen extends StatelessWidget {
 }
 
 class _FounderModule {
-  const _FounderModule(this.icon, this.title, this.subtitle, this.description);
+  const _FounderModule(this.icon, this.key, this.title, this.subtitle);
   final IconData icon;
+  final String key;
   final String title;
   final String subtitle;
-  final String description;
 }
 
 class _FounderAction extends StatelessWidget {
