@@ -339,7 +339,7 @@ class _ProfileGateState extends State<_ProfileGate> {
         if (staffRole != null) {
           return StaffAccessScreen(user: widget.user, role: staffRole);
         }
-        if (role == 'pengurus' || role == 'anggota') return StaffWarningGate(user: widget.user, role: role, profile: profile);
+        if (role == 'pengurus' || role == 'pembina' || role == 'anggota') return StaffWarningGate(user: widget.user, role: role, profile: profile);
         return HomeScreen(user: widget.user, role: role, profile: profile);
       },
     );
