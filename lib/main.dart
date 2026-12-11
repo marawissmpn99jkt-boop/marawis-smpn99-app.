@@ -1134,7 +1134,7 @@ class _LiveEventBannerState extends State<_LiveEventBanner>
     return AnimatedBuilder(
       animation: motion,
       builder: (context, child) {
-        final shift = key == 'rainbow' ? motion.value : 0.0;
+        final shift = key == 'rainbow_mode' ? motion.value : 0.0;
         final glow = key == 'spotlight' ? 0.84 + motion.value * 0.16 : 1.0;
         return Container(
           margin: const EdgeInsets.only(top: 12),
