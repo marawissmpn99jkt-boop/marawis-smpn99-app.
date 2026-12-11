@@ -381,6 +381,7 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
   }
 
   Widget _publicAnnouncementsSection() {
+    final theme = Theme.of(context);
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _publicAnnouncements,
       builder: (context, snapshot) {
@@ -394,9 +395,9 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
           return Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.cardColor,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE4ECE7)),
+              border: Border.all(color: theme.dividerColor),
             ),
             child: const Text('Informasi publik belum dapat dimuat. Silakan coba lagi nanti.'),
           );
@@ -419,24 +420,24 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(17),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE3ECE6)),
+              border: Border.all(color: theme.dividerColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  const Icon(Icons.campaign_rounded, color: Color(0xFF167D68), size: 19),
+                  Icon(Icons.campaign_rounded, color: theme.colorScheme.primary, size: 19),
                   const SizedBox(width: 8),
-                  const Text('INFORMASI PUBLIK', style: TextStyle(color: Color(0xFF167D68), fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w900)),
+                  Text('INFORMASI PUBLIK', style: TextStyle(color: theme.colorScheme.primary, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w900)),
                   const Spacer(),
-                  Text(_publicDateLabel(item['created_at']), style: const TextStyle(color: Color(0xFF87948D), fontSize: 10)),
+                  Text(_publicDateLabel(item['created_at']), style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 10)),
                 ]),
                 const SizedBox(height: 12),
-                Text(item['title']?.toString() ?? '', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF193B30))),
+                Text(item['title']?.toString() ?? '', style: theme.textTheme.titleMedium?.copyWith(fontSize: 17, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 7),
-                Text(item['body']?.toString() ?? '', style: const TextStyle(color: Color(0xFF586B61), height: 1.5, fontSize: 13)),
+                Text(item['body']?.toString() ?? '', style: theme.textTheme.bodyMedium?.copyWith(height: 1.5, fontSize: 13)),
                 if ((item['media_url'] ?? '').toString().isNotEmpty) ...[
                   const SizedBox(height: 12),
                   ClipRRect(
@@ -445,11 +446,11 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
                         ? Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),
-                            color: const Color(0xFFF0F6F2),
+                            color: theme.colorScheme.surfaceContainerHighest,
                             child: Row(children: [
-                              const Icon(Icons.play_circle_outline_rounded, color: Color(0xFF167D68)),
+                              Icon(Icons.play_circle_outline_rounded, color: theme.colorScheme.primary),
                               const SizedBox(width: 8),
-                              const Expanded(child: Text('Media video tersedia pada pengumuman ini.')),
+                              Expanded(child: Text('Media video tersedia pada pengumuman ini.', style: TextStyle(color: theme.colorScheme.onSurface))),
                             ]),
                           )
                         : Image.network(
@@ -476,6 +477,8 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     if (isHauntedNightActive(DateTime.now())) {
       return HauntedNightLanding(onLogin: () => _openLogin(context));
     }
@@ -495,8 +498,8 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
           children: [
             CircleAvatar(
               radius: 18,
-              backgroundColor: Color(0xFFE3F2EC),
-              child: Icon(Icons.music_note_rounded, color: Color(0xFF167D68)),
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              child: Icon(Icons.music_note_rounded, color: theme.colorScheme.primary),
             ),
             SizedBox(width: 10),
             Text('Marawis SMPN 99'),
@@ -577,17 +580,17 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 26),
-                const Text('Informasi Marawis untuk semua', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF1B3029))),
+                Text('Informasi Marawis untuk semua', style: theme.textTheme.titleLarge?.copyWith(fontSize: 21, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 7),
-                const Text('Pengumuman yang ditujukan untuk publik bisa dibaca tanpa login.', style: TextStyle(color: Color(0xFF74837B), height: 1.5, fontSize: 13)),
+                Text('Pengumuman yang ditujukan untuk publik bisa dibaca tanpa login.', style: theme.textTheme.bodyMedium?.copyWith(height: 1.5, fontSize: 13)),
                 const SizedBox(height: 15),
                 _publicAnnouncementsSection(),
                 const SizedBox(height: 16),
-                const Text('Semua kebutuhan Marawis, dalam satu tempat',
-                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF1B3029))),
+                Text('Semua kebutuhan Marawis, dalam satu tempat',
+                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 21, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 7),
-                const Text('Pilih menu setelah masuk untuk melihat data dan aktivitas organisasi.',
-                  style: TextStyle(color: Color(0xFF74837B), height: 1.5, fontSize: 13)),
+                Text('Pilih menu setelah masuk untuk melihat data dan aktivitas organisasi.',
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.5, fontSize: 13)),
                 const SizedBox(height: 16),
                 LayoutBuilder(
                   builder: (context, constraints) {
@@ -605,7 +608,7 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
                       itemBuilder: (context, index) {
                         final item = features[index];
                         return Material(
-                          color: Colors.white,
+                          color: theme.cardColor,
                           borderRadius: BorderRadius.circular(20),
                           child: InkWell(
                             onTap: () => _openLogin(context),
@@ -614,15 +617,15 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: const Color(0xFFE6ECE8)),
+                                border: Border.all(color: theme.dividerColor),
                               ),
                               child: Row(
                                 children: [
                                   Container(
                                     width: 46,
                                     height: 46,
-                                    decoration: BoxDecoration(color: item.tint, borderRadius: BorderRadius.circular(15)),
-                                    child: Icon(item.icon, color: const Color(0xFF167D68)),
+                                    decoration: BoxDecoration(color: dark ? theme.colorScheme.surfaceContainerHighest : item.tint, borderRadius: BorderRadius.circular(15)),
+                                    child: Icon(item.icon, color: theme.colorScheme.primary),
                                   ),
                                   const SizedBox(width: 13),
                                   Expanded(
@@ -630,13 +633,13 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                                        Text(item.title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, fontSize: 14)),
                                         const SizedBox(height: 5),
-                                        Text(item.detail, style: const TextStyle(color: Color(0xFF7B8982), fontSize: 11)),
+                                        Text(item.detail, style: theme.textTheme.bodySmall?.copyWith(fontSize: 11)),
                                       ],
                                     ),
                                   ),
-                                  const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFF9AA69F)),
+                                  Icon(Icons.arrow_forward_ios_rounded, size: 14, color: theme.colorScheme.onSurfaceVariant),
                                 ],
                               ),
                             ),
@@ -650,12 +653,12 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF4EF),
+                    color: theme.colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.shield_outlined, color: Color(0xFF167D68), size: 25),
+                      Icon(Icons.shield_outlined, color: theme.colorScheme.primary, size: 25),
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
