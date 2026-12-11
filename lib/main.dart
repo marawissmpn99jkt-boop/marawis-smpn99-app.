@@ -983,7 +983,7 @@ class _StaffAccessScreenState extends State<StaffAccessScreen> {
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (_) => HomeScreen(
+          builder: (_) => StaffWarningGate(
             user: widget.user,
             role: verifiedRole,
             profile: profile,
