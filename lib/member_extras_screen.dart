@@ -586,13 +586,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen>
                         children: [
                           _sectionTitle('Status testimoni saya'),
                           FutureBuilder<List<Map<String, dynamic>>>(
-                            future: Supabase.instance.client
-                                .from('event_testimonials')
-                                .select('id,event_name,status,created_at')
-                                .eq('user_id', widget.userId)
-                                .order('created_at', ascending: false)
-                                .limit(10)
-                                .then((rows) => List<Map<String, dynamic>>.from(rows)),
+                            future: _myTestimonialsFuture,
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return const Padding(
@@ -640,13 +634,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen>
                         children: [
                           _sectionTitle('Testimoni yang dipublikasikan'),
                           FutureBuilder<List<Map<String, dynamic>>>(
-                            future: Supabase.instance.client
-                                .from('event_testimonials')
-                                .select('member_name,event_name,message,impression,created_at')
-                                .eq('status', 'approved')
-                                .order('created_at', ascending: false)
-                                .limit(20)
-                                .then((rows) => List<Map<String, dynamic>>.from(rows)),
+                            future: _approvedTestimonialsFuture,
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return const Padding(
