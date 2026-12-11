@@ -2274,7 +2274,7 @@ class _StaffWarningGateState extends State<StaffWarningGate>{
       }else if(memberRow!=null){selected=memberRow;selectedTable='member_warning_letters';}
       else if(staffRow!=null){selected=staffRow;selectedTable='staff_warning_letters';}
       if(!mounted)return;
-      setState(()=>{letter=selected,letterTable=selectedTable});
+      setState(() { letter=selected; letterTable=selectedTable; });
     }catch(e){if(!mounted)return;setState(()=>error='Surat belum dapat diperiksa: $e');}
     finally{if(mounted)setState(()=>loading=false);}
   }
@@ -2282,7 +2282,7 @@ class _StaffWarningGateState extends State<StaffWarningGate>{
     if(letter==null || letterTable==null)return;setState(()=>saving=true);
     try{
       await Supabase.instance.client.from(letterTable!).update({'read_at':DateTime.now().toUtc().toIso8601String()}).eq('id',letter!['id']).isFilter('read_at',null);
-      if(mounted)setState(()=>{letter=null,letterTable=null});
+      if(mounted)setState(() { letter=null; letterTable=null; });
       await _loadNextIfAny();
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal mengonfirmasi: $e')));}
     finally{if(mounted)setState(()=>saving=false);}
