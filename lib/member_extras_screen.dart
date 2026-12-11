@@ -38,7 +38,49 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen>
   bool sending = false;
   bool exporting = false;
 
-  bool get admin => widget.role == 'pengurus' || widget.role == 'pembina';
+  bool get admin => const ['pengurus', 'pembina']
+      .contains(widget.role.trim().toLowerCase());
+
+  late Future<List<Map<String, dynamic>>> _myTestimonialsFuture;
+  late Future<List<Map<String, dynamic>>> _approvedTestimonialsFuture;
+  Future<List<Map<String, dynamic>>>? _moderationFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshTestimonials();
+  }
+
+  Future<List<Map<String, dynamic>>> _testimonialQuery(Future<dynamic> query) async {
+    final rows = await query;
+    return List<Map<String, dynamic>>.from(rows as List);
+  }
+
+  void _refreshTestimonials() {
+    final client = Supabase.instance.client;
+    _myTestimonialsFuture = _testimonialQuery(
+      client.from('event_testimonials')
+          .select('id,event_name,status,created_at')
+          .eq('user_id', widget.userId)
+          .order('created_at', ascending: false)
+          .limit(10),
+    );
+    _approvedTestimonialsFuture = _testimonialQuery(
+      client.from('event_testimonials')
+          .select('member_name,event_name,message,impression,created_at')
+          .eq('status', 'approved')
+          .order('created_at', ascending: false)
+          .limit(20),
+    );
+    _moderationFuture = admin
+        ? _testimonialQuery(
+            client.from('event_testimonials')
+                .select('id,user_id,member_name,event_name,message,impression,status,created_at')
+                .order('created_at', ascending: false)
+                .limit(40),
+          )
+        : null;
+  }
 
   @override
   void dispose() {
@@ -87,7 +129,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen>
       message.clear();
       impression.clear();
       if (!mounted) return;
-      setState(() {});
+      setState(_refreshTestimonials);
       _notice('Testimoni berhasil dikirim dan menunggu persetujuan Pengurus/Pembina.');
     } catch (e) {
       _notice('Testimoni gagal dikirim: $e');
@@ -110,7 +152,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen>
       if (updated == null) {
         throw Exception('Data tidak berubah. Periksa hak akses Pengurus/Pembina.');
       }
-      if (mounted) setState(() {});
+      if (mounted) setState(_refreshTestimonials);
       _notice(status == 'approved'
           ? 'Testimoni disetujui dan dipublikasikan.'
           : 'Testimoni ditolak.');
@@ -652,12 +694,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen>
                           children: [
                             _sectionTitle('Moderasi testimoni'),
                             FutureBuilder<List<Map<String, dynamic>>>(
-                              future: Supabase.instance.client
-                                  .from('event_testimonials')
-                                  .select()
-                                  .order('created_at', ascending: false)
-                                  .limit(40)
-                                  .then((rows) => List<Map<String, dynamic>>.from(rows)),
+                              future: _moderationFuture!,
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
                                   return const Padding(
