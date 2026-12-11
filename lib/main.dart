@@ -26,6 +26,7 @@ import 'member_cards_screen.dart';
 import 'haunted_night.dart';
 import 'haunted_event_hub.dart';
 import 'developer_control_screen.dart';
+import 'founder_authority_screen.dart';
 import 'member_extras_screen.dart';
 import 'admin_event_controls_screen.dart';
 
@@ -1307,11 +1308,14 @@ class HomeScreen extends StatelessWidget {
             'Anggota')
         .toString();
     final avatarUrl = (profile['avatar_url'] ?? metadata['avatar_url'])?.toString();
-    final roleLabel = role == 'pengurus'
-        ? 'Pengurus'
-        : role == 'pembina'
-            ? 'Pembina'
-            : 'Anggota';
+    final isFounder = user.id == developerAccountId;
+    final roleLabel = isFounder
+        ? 'Founder'
+        : role == 'pengurus'
+            ? 'Pengurus'
+            : role == 'pembina'
+                ? 'Pembina'
+                : 'Anggota';
     final isAdmin = role == 'pengurus' || role == 'pembina';
     final jakartaNow = DateTime.now().toUtc().add(const Duration(hours: 7));
     final jakartaHour = jakartaNow.hour;
@@ -1446,6 +1450,48 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (isFounder) ...[
+                  const SizedBox(height: 14),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => FounderAuthorityScreen(user: user)),
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF29251D), Color(0xFF594629), Color(0xFF252334)],
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0xFFD6AD55).withValues(alpha: .75)),
+                          boxShadow: const [BoxShadow(color: Color(0x1FD6AD55), blurRadius: 18, offset: Offset(0, 7))],
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.workspace_premium_rounded, color: Color(0xFFE2BD68), size: 29),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('FOUNDER AUTHORITY', style: TextStyle(color: Color(0xFFE2BD68), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.3)),
+                                  SizedBox(height: 3),
+                                  Text('Buka Founder Command Center', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+                                  SizedBox(height: 2),
+                                  Text('Identitas eksklusif dan pusat kendali Developer', style: TextStyle(color: Colors.white70, fontSize: 10)),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFE2BD68), size: 16),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 if (isAdmin) ...[
                   const SizedBox(height: 12),
                   Container(
