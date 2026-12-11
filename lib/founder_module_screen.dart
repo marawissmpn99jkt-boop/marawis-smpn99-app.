@@ -31,7 +31,7 @@ class _FounderModuleScreenState extends State<FounderModuleScreen> {
   }
 
   Future<void> _load() async {
-    setState(()=>{loading=true,error=null});
+    setState(() { loading = true; error = null; });
     try{
       rows.clear();stats.clear();
       final k=widget.moduleKey;
