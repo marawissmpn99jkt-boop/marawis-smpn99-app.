@@ -91,7 +91,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
           const Text('Auto-Template Marawis', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
           const Text('Susun dokumentasi berdesain oranye dan ekspor ke PDF siap cetak.'),
           const SizedBox(height: 14), TextField(controller: reportTitle, decoration: const InputDecoration(labelText: 'Judul laporan / nama kegiatan', hintText: 'Contoh: Mabit Marawis 2026')), const SizedBox(height: 12), const Text('Jumlah foto', style: TextStyle(fontWeight: FontWeight.bold)),
-          Wrap(spacing: 7, children: [2,3,4,5].map((n) => ChoiceChip(label: Text('$n foto'), selected: count==n, onSelected: (_) => setState(() { count=n; photos.clear(); dates.clear(); })).toList()),
+          Wrap(spacing: 7, children: [2,3,4,5].map((n) => ChoiceChip(label: Text('$n foto'), selected: count==n, onSelected: (_) => setState(() { count=n; photos.clear(); dates.clear(); }))).toList()),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: choosePhotos, icon: const Icon(Icons.photo_library), label: Text('Pilih foto (${photos.length}/$count)'))),
           for (var i=0; i<photos.length; i++) ListTile(
