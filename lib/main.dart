@@ -1067,7 +1067,7 @@ class _StaffAccessScreenState extends State<StaffAccessScreen> {
 }
 
 class _LiveEventBanner extends StatefulWidget {
-  const _LiveEventBanner({super.key});
+  const _LiveEventBanner();
   @override
   State<_LiveEventBanner> createState() => _LiveEventBannerState();
 }
