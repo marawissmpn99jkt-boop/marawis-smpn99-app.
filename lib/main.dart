@@ -1552,9 +1552,6 @@ class HomeScreen extends StatelessWidget {
                         _MenuCard(icon: Icons.analytics_rounded, title: 'Statistik & laporan', subtitle: 'Kehadiran, kas & PDF', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrganizationInsightsScreen()))),
                         _MenuCard(icon: Icons.admin_panel_settings_rounded, title: 'Pusat Pengurus', subtitle: 'Kelola kegiatan & anggota', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManagementHubScreen(role: role)))),
                         
-                        if (user.id == developerAccountId)
-                          _MenuCard(icon: Icons.celebration_rounded, title: 'Admin Abuse Event', subtitle: 'Kontrol live event Developer', color: const Color(0xFFFFF0E4), iconColor: const Color(0xFFE97824), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdminEventControlsScreen(role: role, userId: user.id)))),
-
                       ];
                       final columns = constraints.maxWidth >= 760 ? 2 : 1;
                       final cardWidth = (constraints.maxWidth - (columns - 1) * 12) / columns;
@@ -1564,6 +1561,24 @@ class HomeScreen extends StatelessWidget {
                         children: [for (final card in cards) SizedBox(width: cardWidth, height: 82, child: card)],
                       );
                     },
+                  ),
+                ],
+                if (user.id == developerAccountId) ...[
+                  const SizedBox(height: 20),
+                  _MenuCard(
+                    icon: Icons.celebration_rounded,
+                    title: 'Admin Abuse Event',
+                    subtitle: 'Kontrol live event khusus Developer',
+                    color: const Color(0xFFFFF0E4),
+                    iconColor: const Color(0xFFE97824),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => AdminEventControlsScreen(
+                          role: role,
+                          userId: user.id,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 20),
