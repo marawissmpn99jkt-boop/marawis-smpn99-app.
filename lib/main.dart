@@ -35,65 +35,65 @@ const developerAccountId = 'c3ac5841-dd68-433c-a30b-8f2532a629a0';
 const authRedirectUrl = 'marawissmpn99://login-callback/';
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
-ThemeData buildMarawisTheme(bool haunted) {
+ThemeData buildMarawisTheme(bool dark) {
   const primary = Color(0xFF167D68);
-  const ink = Color(0xFF193B30);
-  const canvas = Color(0xFFF6F9F7);
+  final canvas = dark ? const Color(0xFF101B1A) : const Color(0xFFF6F9F7);
+  final surface = dark ? const Color(0xFF1B2926) : Colors.white;
+  final ink = dark ? const Color(0xFFE5F0EB) : const Color(0xFF193B30);
+  final muted = dark ? const Color(0xFFB0C2B9) : const Color(0xFF52665B);
+  final border = dark ? const Color(0xFF30423C) : const Color(0xFFE6EEE9);
   final scheme = ColorScheme.fromSeed(
     seedColor: primary,
-    brightness: Brightness.light,
-    surface: Colors.white,
+    brightness: dark ? Brightness.dark : Brightness.light,
+    surface: surface,
+  ).copyWith(
+    primary: dark ? const Color(0xFF72CDB0) : primary,
+    onPrimary: dark ? const Color(0xFF09251D) : Colors.white,
+    secondary: const Color(0xFF68B99C),
+    surface: surface,
+    onSurface: ink,
   );
   return ThemeData(
     useMaterial3: true,
-    colorScheme: scheme.copyWith(
-      primary: primary,
-      onPrimary: Colors.white,
-      secondary: const Color(0xFF68B99C),
-      surface: Colors.white,
-    ),
+    brightness: dark ? Brightness.dark : Brightness.light,
+    colorScheme: scheme,
     scaffoldBackgroundColor: canvas,
     canvasColor: canvas,
-    cardColor: Colors.white,
-    dividerColor: const Color(0xFFE6EEE9),
+    cardColor: surface,
+    dividerColor: border,
     splashColor: const Color(0x14167D68),
     highlightColor: const Color(0x0A167D68),
     focusColor: const Color(0x14167D68),
     visualDensity: VisualDensity.adaptivePlatformDensity,
-    listTileTheme: const ListTileThemeData(
-      iconColor: Color(0xFF527568),
+    listTileTheme: ListTileThemeData(
+      iconColor: dark ? const Color(0xFF9ABBAE) : const Color(0xFF527568),
       textColor: ink,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       minVerticalPadding: 10,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
     ),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: canvas,
       foregroundColor: ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(
-        color: ink,
-        fontSize: 19,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.35,
-      ),
+      titleTextStyle: TextStyle(color: ink, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.35),
     ),
-    textTheme: const TextTheme(
+    textTheme: TextTheme(
       headlineLarge: TextStyle(color: ink, fontWeight: FontWeight.w900, letterSpacing: -1.1),
       headlineMedium: TextStyle(color: ink, fontWeight: FontWeight.w900, letterSpacing: -0.7),
       titleLarge: TextStyle(color: ink, fontWeight: FontWeight.w800),
       titleMedium: TextStyle(color: ink, fontWeight: FontWeight.w700),
-      bodyLarge: TextStyle(color: Color(0xFF344A40), height: 1.45),
-      bodyMedium: TextStyle(color: Color(0xFF52665B), height: 1.45),
-      bodySmall: TextStyle(color: Color(0xFF7B8981), height: 1.4),
+      bodyLarge: TextStyle(color: muted, height: 1.45),
+      bodyMedium: TextStyle(color: muted, height: 1.45),
+      bodySmall: TextStyle(color: dark ? const Color(0xFF91A69C) : const Color(0xFF7B8981), height: 1.4),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: primary,
-        foregroundColor: Colors.white,
+        backgroundColor: dark ? const Color(0xFF72CDB0) : primary,
+        foregroundColor: dark ? const Color(0xFF09251D) : Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -102,47 +102,37 @@ ThemeData buildMarawisTheme(bool haunted) {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: primary,
-        side: const BorderSide(color: Color(0xFFD5E6DE)),
+        foregroundColor: scheme.primary,
+        side: BorderSide(color: border),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0xFFF8FBF9),
+      fillColor: dark ? const Color(0xFF22332F) : const Color(0xFFF8FBF9),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE1EBE5)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE1EBE5)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: primary, width: 1.6),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: border)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: border)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: scheme.primary, width: 1.6)),
+      labelStyle: TextStyle(color: muted),
+      hintStyle: TextStyle(color: muted),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: const Color(0xFF193B30),
+      backgroundColor: dark ? const Color(0xFF263A34) : const Color(0xFF193B30),
       contentTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
     ),
-    dividerTheme: const DividerThemeData(color: Color(0xFFE6EEE9), thickness: 1, space: 1),
+    dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
     popupMenuTheme: PopupMenuThemeData(
-      color: Colors.white,
+      color: surface,
       elevation: 8,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE6EEE9)),
-      ),
-      textStyle: const TextStyle(color: ink, fontWeight: FontWeight.w600),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: border)),
+      textStyle: TextStyle(color: ink, fontWeight: FontWeight.w600),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: primary),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
   );
 }
 
@@ -175,16 +165,46 @@ Future<void> main() async {
   runApp(const MarawisApp());
 }
 
-class MarawisApp extends StatelessWidget {
+class MarawisApp extends StatefulWidget {
   const MarawisApp({super.key});
 
   @override
+  State<MarawisApp> createState() => _MarawisAppState();
+}
+
+class _MarawisAppState extends State<MarawisApp> {
+  Timer? _themeClock;
+
+  bool get _isNight {
+    final jakarta = DateTime.now().toUtc().add(const Duration(hours: 7));
+    return jakarta.hour >= 18 || jakarta.hour < 6;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Re-check every minute so an app left open changes theme at 06:00/18:00 WIB.
+    _themeClock = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _themeClock?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final dark = _isNight;
     return MaterialApp(
       navigatorKey: _rootNavigatorKey,
       title: 'Marawis Smpn99',
       debugShowCheckedModeBanner: false,
       theme: buildMarawisTheme(false),
+      darkTheme: buildMarawisTheme(true),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) => HauntedNightExperience(
         navigatorKey: _rootNavigatorKey,
         child: child ?? const SizedBox.shrink(),
@@ -1436,7 +1456,7 @@ class HomeScreen extends StatelessWidget {
                 _SectionHeading(title: 'Informasi organisasi', subtitle: 'Pengumuman dan kabar terbaru Marawis.'),
                 const SizedBox(height: 14),
                 Material(
-                  color: haunted ? panel : Colors.white,
+                  color: haunted ? panel : nightCycle ? const Color(0xFF1B2926) : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AnnouncementsScreen(role: role))),
@@ -1817,7 +1837,7 @@ class _LatestAnnouncementBannerState
               Text(
                 (item['title'] ?? 'Pengumuman').toString(),
                 style: const TextStyle(
-                  color: Color(0xFF193B30),
+                  color: nightCycle ? const Color(0xFFE5F0EB) : const Color(0xFF193B30),
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                 ),
@@ -1828,7 +1848,7 @@ class _LatestAnnouncementBannerState
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: Color(0xFF52665B),
+                  color: nightCycle ? const Color(0xFFB0C2B9) : const Color(0xFF52665B),
                   fontSize: 12,
                   height: 1.5,
                 ),
@@ -1929,7 +1949,7 @@ class _MenuCard extends StatelessWidget {
     final haunted = isHauntedNightActive(DateTime.now());
     final dental = DateTime.now().isBefore(DateTime(2026, 12, 1));
     return Material(
-      color: haunted ? const Color(0xFF102B3C) : dental ? const Color(0xFFFBFEFE) : Colors.white,
+      color: haunted ? const Color(0xFF102B3C) : dental ? const Color(0xFFFBFEFE) : nightCycle ? const Color(0xFF1B2926) : Colors.white,
       borderRadius: BorderRadius.circular(19),
       child: InkWell(
         onTap: onTap,
@@ -1958,10 +1978,10 @@ class _MenuCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF195A68) : const Color(0xFF193B30))),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF195A68) : nightCycle ? const Color(0xFFE5F0EB) : const Color(0xFF193B30))),
                     const SizedBox(height: 4),
                     Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : dental ? const Color(0xFF72929A) : const Color(0xFF7B8981), fontSize: 10)),
+                      style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : dental ? const Color(0xFF72929A) : nightCycle ? const Color(0xFF9BAFA6) : const Color(0xFF7B8981), fontSize: 10)),
                   ],
                 ),
               ),
