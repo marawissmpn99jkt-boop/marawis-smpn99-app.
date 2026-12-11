@@ -70,7 +70,7 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
           if (message.text.isEmpty) {
             message.text = (row['event_message'] ?? '').toString();
           }
-          final savedEffect = (row['effect_key'] ?? 'spotlight').toString();
+          final savedEffect = (row['effect_key'] ?? 'giant_mode').toString();
           if (const ['giant_mode', 'gravity_mode', 'rainbow_mode', 'meteor_shower']
               .contains(savedEffect)) {
             effect = savedEffect;
@@ -285,7 +285,15 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLive = active?['is_active'] == true;
+    if (!developer) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Akses Ditolak')),
+        body: const Center(child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text('Admin Abuse hanya dapat dibuka oleh akun Founder/Developer.', textAlign: TextAlign.center),
+        )),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Admin Abuse Event')),
       body: ListView(
