@@ -1091,42 +1091,155 @@ class _LiveEventBanner extends StatefulWidget {
   @override
   State<_LiveEventBanner> createState() => _LiveEventBannerState();
 }
-class _LiveEventBannerState extends State<_LiveEventBanner> {
+
+class _LiveEventBannerState extends State<_LiveEventBanner>
+    with SingleTickerProviderStateMixin {
   Map<String, dynamic>? event;
   Timer? timer;
+  late final AnimationController motion = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  )..repeat(reverse: true);
+
   @override
-  void initState() { super.initState(); _load(); timer = Timer.periodic(const Duration(seconds: 10), (_) => _load()); }
+  void initState() {
+    super.initState();
+    _load();
+    timer = Timer.periodic(const Duration(seconds: 10), (_) => _load());
+  }
+
   @override
-  void dispose() { timer?.cancel(); super.dispose(); }
+  void dispose() {
+    timer?.cancel();
+    motion.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     try {
-      final row = await Supabase.instance.client.from('marawis_live_events')
-          .select('is_active,event_title,event_message,effect_key').eq('id', 1).maybeSingle();
+      final row = await Supabase.instance.client
+          .from('marawis_live_events')
+          .select('is_active,event_title,event_message,effect_key')
+          .eq('id', 1)
+          .maybeSingle();
       if (mounted) setState(() => event = row);
-    } catch (_) {}
+    } catch (_) {
+      // Keep the last known event visible during a temporary connection issue.
+    }
   }
+
   @override
   Widget build(BuildContext context) {
     final live = event;
-    if (live == null || live['is_active'] != true) return const SizedBox.shrink();
+    if (live == null || live['is_active'] != true) {
+      return const SizedBox.shrink();
+    }
+
     final key = (live['effect_key'] ?? 'spotlight').toString();
-    final label = switch (key) { 'rainbow' => 'RAINBOW MODE', 'xp_party' => 'XP PARTY', 'ma_rwi_giant' => 'MA’RWI RAKSASA', _ => 'SPOTLIGHT EVENT' };
-    final colors = key == 'rainbow' ? const [Color(0xFF6B4CCB), Color(0xFFDA559B)]
-        : key == 'xp_party' ? const [Color(0xFFB66B16), Color(0xFFE9A52C)]
-        : key == 'ma_rwi_giant' ? const [Color(0xFF176B58), Color(0xFF35A887)]
-        : const [Color(0xFF173A55), Color(0xFF287BA0)];
-    return Container(margin: const EdgeInsets.only(top: 12), padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(gradient: LinearGradient(colors: colors), borderRadius: BorderRadius.circular(18)),
-      child: Row(children: [
-        const Icon(Icons.celebration_rounded, color: Colors.white, size: 28), const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('LIVE • $label', style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
-          const SizedBox(height: 4),
-          Text((live['event_title'] ?? 'Admin Abuse Event').toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
-          const SizedBox(height: 3),
-          Text((live['event_message'] ?? '').toString(), style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
-        ])),
-      ]));
+    final label = switch (key) {
+      'rainbow' => 'RAINBOW MODE',
+      'xp_party' => 'XP PARTY • VISUAL EVENT',
+      'ma_rwi_giant' => 'MA’RWI EVENT',
+      _ => 'SPOTLIGHT EVENT',
+    };
+    final colors = key == 'rainbow'
+        ? const [Color(0xFF6B4CCB), Color(0xFFDA559B), Color(0xFF2786C7)]
+        : key == 'xp_party'
+            ? const [Color(0xFF9C4E15), Color(0xFFE9A52C), Color(0xFFB96A22)]
+            : key == 'ma_rwi_giant'
+                ? const [Color(0xFF176B58), Color(0xFF35A887)]
+                : const [Color(0xFF173A55), Color(0xFF287BA0)];
+
+    return AnimatedBuilder(
+      animation: motion,
+      builder: (context, child) {
+        final shift = key == 'rainbow' ? motion.value : 0.0;
+        final glow = key == 'spotlight' ? 0.84 + motion.value * 0.16 : 1.0;
+        return Container(
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(-1 + shift, -1),
+              end: Alignment(1 - shift, 1),
+              colors: colors,
+            ),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: colors.first.withValues(alpha: 0.18 * glow),
+                blurRadius: 18 + motion.value * 5,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              if (key == 'ma_rwi_giant')
+                Transform.scale(
+                  scale: 1.0 + motion.value * 0.07,
+                  child: Image.asset(
+                    'assets/images/marwi.webp',
+                    width: 54,
+                    height: 54,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.celebration_rounded,
+                      color: Colors.white,
+                      size: 34,
+                    ),
+                  ),
+                )
+              else
+                Icon(
+                  key == 'xp_party'
+                      ? Icons.stars_rounded
+                      : key == 'rainbow'
+                          ? Icons.palette_rounded
+                          : Icons.light_mode_rounded,
+                  color: Colors.white,
+                  size: 30,
+                ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'LIVE • $label',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      (live['event_title'] ?? 'Admin Abuse Event').toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 17,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      (live['event_message'] ?? '').toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -1787,8 +1900,9 @@ class _LatestAnnouncementBannerState
     if (item == null) return const SizedBox.shrink();
 
     final timestamp = item['updated_at'] ?? item['created_at'];
+    final theme = Theme.of(context);
     return Material(
-      color: const Color(0xFFEAF5EF),
+      color: theme.colorScheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: () => Navigator.of(context).push(
@@ -1802,7 +1916,7 @@ class _LatestAnnouncementBannerState
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFCFE5D8)),
+            border: Border.all(color: theme.dividerColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
