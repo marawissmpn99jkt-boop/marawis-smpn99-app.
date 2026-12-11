@@ -1133,8 +1133,9 @@ class HomeScreen extends StatelessWidget {
             ? 'Pembina'
             : 'Anggota';
     final isAdmin = role == 'pengurus' || role == 'pembina';
-    final localHour = DateTime.now().hour;
-    final nightCycle = localHour >= 18 || localHour < 6;
+    final jakartaNow = DateTime.now().toUtc().add(const Duration(hours: 7));
+    final jakartaHour = jakartaNow.hour;
+    final nightCycle = jakartaHour >= 18 || jakartaHour < 6;
 
     final haunted = isHauntedNightActive(DateTime.now());
     final dental = DateTime.now().isBefore(DateTime(2026, 12, 1));
@@ -1199,6 +1200,51 @@ class HomeScreen extends StatelessWidget {
               children: [
                 _LatestEmergencyBanner(role: role),
                 _LatestAnnouncementBanner(role: role),
+                StreamBuilder<List<Map<String, dynamic>>>(
+                  stream: Supabase.instance.client
+                      .from('marawis_live_events')
+                      .stream(primaryKey: ['id'])
+                      .eq('id', 1),
+                  builder: (context, snapshot) {
+                    final rows = snapshot.data ?? const <Map<String, dynamic>>[];
+                    if (rows.isEmpty || rows.first['is_active'] != true) return const SizedBox.shrink();
+                    final live = rows.first;
+                    final effectKey = (live['effect_key'] ?? 'spotlight').toString();
+                    final effectLabel = switch (effectKey) {
+                      'rainbow' => 'RAINBOW MODE',
+                      'xp_party' => 'XP PARTY',
+                      'ma_rwi_giant' => 'MA’RWI RAKSASA',
+                      _ => 'SPOTLIGHT EVENT',
+                    };
+                    return Container(
+                      margin: const EdgeInsets.only(top: 12),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: effectKey == 'rainbow'
+                              ? const [Color(0xFF6B4CCB), Color(0xFFDA559B)]
+                              : effectKey == 'xp_party'
+                                  ? const [Color(0xFFB66B16), Color(0xFFE9A52C)]
+                                  : effectKey == 'ma_rwi_giant'
+                                      ? const [Color(0xFF176B58), Color(0xFF35A887)]
+                                      : const [Color(0xFF173A55), Color(0xFF287BA0)],
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(children: [
+                        const Icon(Icons.celebration_rounded, color: Colors.white, size: 28),
+                        const SizedBox(width: 12),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('LIVE • $effectLabel', style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                          const SizedBox(height: 4),
+                          Text((live['event_title'] ?? 'Admin Abuse Event').toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
+                          const SizedBox(height: 3),
+                          Text((live['event_message'] ?? '').toString(), style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
+                        ])),
+                      ]),
+                    );
+                  },
+                ),
                 if (haunted) ...[
                   const SizedBox(height: 12),
                   _HauntedDashboardHero(
