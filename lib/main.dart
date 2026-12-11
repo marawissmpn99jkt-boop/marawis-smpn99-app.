@@ -28,7 +28,6 @@ import 'haunted_event_hub.dart';
 import 'developer_control_screen.dart';
 import 'founder_authority_screen.dart';
 import 'member_extras_screen.dart';
-import 'admin_event_controls_screen.dart';
 
 const supabaseUrl = 'https://yatbnzczricrwrqhzsqr.supabase.co';
 const supabasePublishableKey = 'sb_publishable_Uz6EYSbI3Nhj28uP3lEFsw_nCbEYMHS';
@@ -174,38 +173,15 @@ class MarawisApp extends StatefulWidget {
 }
 
 class _MarawisAppState extends State<MarawisApp> {
-  Timer? _themeClock;
-
-  bool get _isNight {
-    final jakarta = DateTime.now().toUtc().add(const Duration(hours: 7));
-    return jakarta.hour >= 18 || jakarta.hour < 6;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    // Re-check every minute so an app left open changes theme at 06:00/18:00 WIB.
-    _themeClock = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _themeClock?.cancel();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final dark = _isNight;
     return MaterialApp(
       navigatorKey: _rootNavigatorKey,
       title: 'Marawis Smpn99',
       debugShowCheckedModeBanner: false,
       theme: buildMarawisTheme(false),
-      darkTheme: buildMarawisTheme(true),
-      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      darkTheme: buildMarawisTheme(false),
+      themeMode: ThemeMode.light,
       builder: (context, child) => HauntedNightExperience(
         navigatorKey: _rootNavigatorKey,
         child: child ?? const SizedBox.shrink(),
@@ -1141,18 +1117,19 @@ class _LiveEventBannerState extends State<_LiveEventBanner>
 
     final key = (live['effect_key'] ?? 'spotlight').toString();
     final label = switch (key) {
-      'rainbow' => 'RAINBOW MODE',
-      'xp_party' => 'XP PARTY • VISUAL EVENT',
-      'ma_rwi_giant' => 'MA’RWI EVENT',
-      _ => 'SPOTLIGHT EVENT',
+      'giant_mode' => 'GIANT MODE',
+      'gravity_mode' => 'GRAVITY MODE',
+      'rainbow_mode' => 'RAINBOW MODE',
+      'meteor_shower' => 'METEOR SHOWER',
+      _ => 'ADMIN ABUSE EVENT',
     };
-    final colors = key == 'rainbow'
+    final colors = key == 'rainbow_mode'
         ? const [Color(0xFF6B4CCB), Color(0xFFDA559B), Color(0xFF2786C7)]
-        : key == 'xp_party'
-            ? const [Color(0xFF9C4E15), Color(0xFFE9A52C), Color(0xFFB96A22)]
-            : key == 'ma_rwi_giant'
-                ? const [Color(0xFF176B58), Color(0xFF35A887)]
-                : const [Color(0xFF173A55), Color(0xFF287BA0)];
+        : key == 'meteor_shower'
+            ? const [Color(0xFF101B3D), Color(0xFF344B78), Color(0xFF8B4A70)]
+            : key == 'gravity_mode'
+                ? const [Color(0xFF183D56), Color(0xFF286F83)]
+                : const [Color(0xFF176B58), Color(0xFF35A887)];
 
     return AnimatedBuilder(
       animation: motion,
@@ -1177,66 +1154,49 @@ class _LiveEventBannerState extends State<_LiveEventBanner>
               ),
             ],
           ),
-          child: Row(
+          child: Stack(
             children: [
-              if (key == 'ma_rwi_giant')
-                Transform.scale(
-                  scale: 1.0 + motion.value * 0.07,
-                  child: Image.asset(
-                    'assets/images/marwi.webp',
-                    width: 54,
-                    height: 54,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.celebration_rounded,
-                      color: Colors.white,
-                      size: 34,
+              if (key == 'meteor_shower')
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: CustomPaint(painter: _MeteorShowerPainter(progress: motion.value)),
                     ),
                   ),
-                )
-              else
-                Icon(
-                  key == 'xp_party'
-                      ? Icons.stars_rounded
-                      : key == 'rainbow'
-                          ? Icons.palette_rounded
-                          : Icons.light_mode_rounded,
-                  color: Colors.white,
-                  size: 30,
                 ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'LIVE • $label',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      (live['event_title'] ?? 'Admin Abuse Event').toString(),
-                      style: const TextStyle(
+              Transform.rotate(
+                angle: key == 'gravity_mode' ? (motion.value - .5) * .16 : 0,
+                child: Transform.scale(
+                  scale: key == 'giant_mode' ? 1.0 + motion.value * .22 : 1.0,
+                  child: Row(
+                    children: [
+                      Icon(
+                        key == 'giant_mode'
+                            ? Icons.open_in_full_rounded
+                            : key == 'gravity_mode'
+                                ? Icons.public_rounded
+                                : key == 'rainbow_mode'
+                                    ? Icons.palette_rounded
+                                    : Icons.auto_awesome_rounded,
                         color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 17,
+                        size: key == 'giant_mode' ? 38 : 30,
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      (live['event_message'] ?? '').toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        height: 1.4,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('LIVE • $label', style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                            const SizedBox(height: 4),
+                            Text((live['event_title'] ?? 'Admin Abuse Event').toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)),
+                            const SizedBox(height: 3),
+                            Text((live['event_message'] ?? '').toString(), style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -1245,6 +1205,28 @@ class _LiveEventBannerState extends State<_LiveEventBanner>
       },
     );
   }
+}
+
+class _MeteorShowerPainter extends CustomPainter {
+  const _MeteorShowerPainter({required this.progress});
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFFFE6B3).withValues(alpha: .78)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 7; i++) {
+      final x = (size.width * ((i * .173 + .08) % 1));
+      final y = ((progress + i * .19) % 1) * size.height;
+      canvas.drawLine(Offset(x, y), Offset(x - 17, y + 24), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MeteorShowerPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class HomeScreen extends StatelessWidget {
@@ -1317,19 +1299,15 @@ class HomeScreen extends StatelessWidget {
                 ? 'Pembina'
                 : 'Anggota';
     final isAdmin = role == 'pengurus' || role == 'pembina';
-    final jakartaNow = DateTime.now().toUtc().add(const Duration(hours: 7));
-    final jakartaHour = jakartaNow.hour;
-    final nightCycle = jakartaHour >= 18 || jakartaHour < 6;
-
     final haunted = isHauntedNightActive(DateTime.now());
     final dental = DateTime.now().isBefore(DateTime(2026, 12, 1));
     const panel = Color(0xFF102B3C);
     const gold = Color(0xFF75DCE5);
     return Scaffold(
-      backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : nightCycle ? const Color(0xFF12232B) : const Color(0xFFF6F9F7),
+      backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : const Color(0xFFF6F9F7),
       appBar: AppBar(
-        backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : nightCycle ? const Color(0xFF12232B) : const Color(0xFFF6F9F7),
-        foregroundColor: haunted || nightCycle ? const Color(0xFFDDF0F4) : dental ? const Color(0xFF195A68) : const Color(0xFF193B30),
+        backgroundColor: haunted ? const Color(0xFF071522) : dental ? const Color(0xFFF0F8FA) : const Color(0xFFF6F9F7),
+        foregroundColor: haunted ? const Color(0xFFDDF0F4) : dental ? const Color(0xFF195A68) : const Color(0xFF193B30),
         elevation: 0,
         titleSpacing: 20,
         title: Row(
@@ -1609,31 +1587,11 @@ class HomeScreen extends StatelessWidget {
                     },
                   ),
                 ],
-                if (user.id == developerAccountId) ...[
-                  const SizedBox(height: 20),
-                  _MenuCard(
-                    icon: Icons.celebration_rounded,
-                    title: 'Admin Abuse Event',
-                    subtitle: 'Kontrol live event khusus Developer',
-                    color: const Color(0xFFFFF0E4),
-                    iconColor: const Color(0xFFE97824),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => AdminEventControlsScreen(
-                          role: role,
-                          userId: user.id,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 20),
-                _MenuCard(icon: Icons.brightness_6_rounded, title: 'Siklus Siang & Malam', subtitle: 'Tema otomatis untuk semua anggota', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdminEventControlsScreen(role: role, userId: user.id)))),
                 const SizedBox(height: 28),
                 _SectionHeading(title: 'Informasi organisasi', subtitle: 'Pengumuman dan kabar terbaru Marawis.'),
                 const SizedBox(height: 14),
                 Material(
-                  color: haunted ? panel : nightCycle ? const Color(0xFF1B2926) : Colors.white,
+                  color: haunted ? panel : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AnnouncementsScreen(role: role))),
