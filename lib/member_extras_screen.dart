@@ -81,16 +81,16 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
     await Printing.layoutPdf(onLayout: (_) async => doc.save(), name: 'Laporan_Marawis.pdf');
   }
 
-  Widget panel(Widget child) => Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE1EAE4))), child: child);
+  Widget panel(Widget child) => Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(20), border: Border.all(color: Theme.of(context).dividerColor)), child: child);
   @override Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Karya & Testimoni')),
     body: Column(children: [
-      Material(color: Colors.white, child: TabBar(controller: tabs, labelColor: const Color(0xFF167D68), tabs: const [Tab(icon: Icon(Icons.auto_awesome), text: 'Auto-Template'), Tab(icon: Icon(Icons.rate_review), text: 'Testimoni')])),
+      Material(color: Theme.of(context).colorScheme.surface, child: TabBar(controller: tabs, labelColor: Theme.of(context).colorScheme.primary, unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant, tabs: const [Tab(icon: Icon(Icons.auto_awesome), text: 'Auto-Template'), Tab(icon: Icon(Icons.rate_review), text: 'Testimoni')])),
       Expanded(child: TabBarView(controller: tabs, children: [
         ListView(padding: const EdgeInsets.all(16), children: [panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Auto-Template Marawis', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
           const Text('Susun dokumentasi berdesain oranye dan ekspor ke PDF siap cetak.'),
-          const SizedBox(height: 14), TextField(controller: reportTitle, decoration: const InputDecoration(labelText: 'Judul laporan / nama kegiatan', hintText: 'Contoh: Mabit Marawis 2026')), const SizedBox(height: 12), const Text('Jumlah foto', style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 14), TextField(enabled: true, readOnly: false, style: TextStyle(color: Theme.of(context).colorScheme.onSurface), controller: reportTitle, decoration: const InputDecoration(labelText: 'Judul laporan / nama kegiatan', hintText: 'Contoh: Mabit Marawis 2026')), const SizedBox(height: 12), const Text('Jumlah foto', style: TextStyle(fontWeight: FontWeight.bold)),
           Wrap(spacing: 7, children: [2,3,4,5].map((n) => ChoiceChip(label: Text('$n foto'), selected: count==n, onSelected: (_) => setState(() { count=n; photos.clear(); dates.clear(); }))).toList()),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: choosePhotos, icon: const Icon(Icons.photo_library), label: Text('Pilih foto (${photos.length}/$count)'))),
@@ -105,10 +105,10 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
         ListView(padding: const EdgeInsets.all(16), children: [
           panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Ceritakan pengalamanmu', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 12), TextField(controller: event, decoration: const InputDecoration(labelText: 'Nama acara')),
-            const SizedBox(height: 9), TextField(controller: message, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'Pesan untuk Marawis')),
-            const SizedBox(height: 9), TextField(controller: impression, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'Kesan setelah acara')),
-            const SizedBox(height: 12), SizedBox(width: double.infinity, child: FilledButton(onPressed: busy ? null : send, child: Text(busy ? 'Mengirim...' : 'Kirim testimoni'))),
+            const SizedBox(height: 12), TextField(enabled: true, readOnly: false, style: TextStyle(color: Theme.of(context).colorScheme.onSurface), controller: event, decoration: const InputDecoration(labelText: 'Nama acara')),
+            const SizedBox(height: 9), TextField(enabled: true, readOnly: false, style: TextStyle(color: Theme.of(context).colorScheme.onSurface), controller: message, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'Pesan untuk Marawis')),
+            const SizedBox(height: 9), TextField(enabled: true, readOnly: false, style: TextStyle(color: Theme.of(context).colorScheme.onSurface), controller: impression, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'Kesan setelah acara')),
+            const SizedBox(height: 12), SizedBox(width: double.infinity, child: FilledButton(onPressed: send, child: Text(busy ? 'Mengirim...' : 'Kirim testimoni'))),
           ])),
           const SizedBox(height: 16),
           panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
