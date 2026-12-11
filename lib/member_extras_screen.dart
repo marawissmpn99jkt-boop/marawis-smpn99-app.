@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -13,13 +14,14 @@ class MemberExtrasScreen extends StatefulWidget {
 class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTickerProviderStateMixin {
   late final tabs = TabController(length: 2, vsync: this);
   final event = TextEditingController(), message = TextEditingController(), impression = TextEditingController();
+  final reportTitle = TextEditingController();
   final picker = ImagePicker();
   final photos = <XFile>[];
   final dates = <DateTime?>[];
   int count = 2;
   bool busy = false;
   bool get admin => widget.role == 'pengurus' || widget.role == 'pembina';
-  @override void dispose() { tabs.dispose(); event.dispose(); message.dispose(); impression.dispose(); super.dispose(); }
+  @override void dispose() { tabs.dispose(); event.dispose(); message.dispose(); impression.dispose(); reportTitle.dispose(); super.dispose(); }
 
   Future<void> send() async {
     if ([event.text, message.text, impression.text].any((s) => s.trim().isEmpty) || busy) {
@@ -49,14 +51,20 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
   Future<void> exportPdf() async {
     if (photos.length != count) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Pilih tepat $count foto.'))); return; }
     final doc = pw.Document();
+    final mascotData = await rootBundle.load('assets/images/marwi.webp');
+    final mascot = pw.MemoryImage(mascotData.buffer.asUint8List());
     final imgs = <pw.MemoryImage>[];
     for (final p in photos) { imgs.add(pw.MemoryImage(await p.readAsBytes())); }
     doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: const pw.EdgeInsets.all(25), build: (_) => pw.Container(
       color: PdfColor.fromHex('#FFF2E5'), padding: const pw.EdgeInsets.all(18),
       child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-        pw.Container(color: PdfColor.fromHex('#E97824'), padding: const pw.EdgeInsets.all(18), child: pw.Column(children: [
-          pw.Text('MARAWIS SMPN 99 JAKARTA', style: pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold, fontSize: 13)),
-          pw.SizedBox(height: 5), pw.Text('DOKUMENTASI KEGIATAN', style: pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold, fontSize: 20)),
+        pw.Container(color: PdfColor.fromHex('#E97824'), padding: const pw.EdgeInsets.all(18), child: pw.Row(children: [
+          pw.SizedBox(width: 48, height: 48, child: pw.Image(mascot, fit: pw.BoxFit.contain)),
+          pw.SizedBox(width: 12),
+          pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Text('MARAWIS SMPN 99 JAKARTA', style: pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold, fontSize: 13)),
+            pw.SizedBox(height: 5), pw.Text(reportTitle.text.trim().isEmpty ? 'DOKUMENTASI KEGIATAN' : reportTitle.text.trim().toUpperCase(), style: pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold, fontSize: 17)),
+          ])),
         ])),
         pw.SizedBox(height: 12),
         for (var i=0; i<imgs.length; i++) pw.Expanded(child: pw.Container(
@@ -82,7 +90,7 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
         ListView(padding: const EdgeInsets.all(16), children: [panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Auto-Template Marawis', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
           const Text('Susun dokumentasi berdesain oranye dan ekspor ke PDF siap cetak.'),
-          const SizedBox(height: 14), const Text('Jumlah foto', style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 14), TextField(controller: reportTitle, decoration: const InputDecoration(labelText: 'Judul laporan / nama kegiatan', hintText: 'Contoh: Mabit Marawis 2026')), const SizedBox(height: 12), const Text('Jumlah foto', style: TextStyle(fontWeight: FontWeight.bold)),
           Wrap(spacing: 7, children: [2,3,4,5].map((n) => ChoiceChip(label: Text('$n foto'), selected: count==n, onSelected: (_) => setState(() { count=n; photos.clear(); dates.clear(); })).toList()),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: choosePhotos, icon: const Icon(Icons.photo_library), label: Text('Pilih foto (${photos.length}/$count)'))),
@@ -101,6 +109,25 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen> with SingleTick
             const SizedBox(height: 9), TextField(controller: message, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'Pesan untuk Marawis')),
             const SizedBox(height: 9), TextField(controller: impression, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'Kesan setelah acara')),
             const SizedBox(height: 12), SizedBox(width: double.infinity, child: FilledButton(onPressed: busy ? null : send, child: Text(busy ? 'Mengirim...' : 'Kirim testimoni'))),
+          ])),
+          const SizedBox(height: 16),
+          panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Testimoni yang dipublikasikan', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: Supabase.instance.client.from('event_testimonials').select('member_name,event_name,message,impression,created_at').eq('status', 'approved').order('created_at', ascending: false).limit(20).then((v) => List<Map<String, dynamic>>.from(v)),
+              builder: (context, snap) {
+                if (snap.connectionState == ConnectionState.waiting) return const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()));
+                if (snap.hasError) return Text('Testimoni belum dapat dimuat: ${snap.error}');
+                final rows = snap.data ?? [];
+                if (rows.isEmpty) return const Text('Belum ada testimoni yang dipublikasikan.');
+                return Column(children: rows.map((r) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(child: Icon(Icons.format_quote_rounded)),
+                  title: Text('${r['member_name']} • ${r['event_name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  subtitle: Text('${r['message']}\nKesan: ${r['impression']}'),
+                )).toList());
+              },
+            ),
           ])),
           if (admin) ...[
             const SizedBox(height: 16), panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
