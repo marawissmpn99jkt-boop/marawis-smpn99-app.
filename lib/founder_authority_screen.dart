@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'developer_control_screen.dart';
+import 'admin_event_controls_screen.dart';
 
 class FounderAuthorityScreen extends StatelessWidget {
   const FounderAuthorityScreen({super.key, required this.user});
@@ -14,6 +15,14 @@ class FounderAuthorityScreen extends StatelessWidget {
   void _openDeveloperControl(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => DeveloperControlScreen(user: user)),
+    );
+  }
+
+  void _openAdminAbuse(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AdminEventControlsScreen(role: 'developer', userId: user.id),
+      ),
     );
   }
 
@@ -106,6 +115,14 @@ class FounderAuthorityScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
           const Text('SYSTEM AUTHORITY', style: TextStyle(color: _gold, fontSize: 11, letterSpacing: 1.7, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 10),
+          _FounderAction(
+            icon: Icons.bolt_rounded,
+            title: 'Admin Abuse Event',
+            subtitle: 'Giant · Gravity · Rainbow · Meteor Shower',
+            onTap: () => _openAdminAbuse(context),
+            highlighted: true,
+          ),
           const SizedBox(height: 10),
           _FounderAction(
             icon: Icons.admin_panel_settings_rounded,
