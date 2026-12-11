@@ -1836,8 +1836,8 @@ class _LatestAnnouncementBannerState
               const SizedBox(height: 10),
               Text(
                 (item['title'] ?? 'Pengumuman').toString(),
-                style: const TextStyle(
-                  color: nightCycle ? const Color(0xFFE5F0EB) : const Color(0xFF193B30),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                 ),
@@ -1847,8 +1847,8 @@ class _LatestAnnouncementBannerState
                 (item['body'] ?? '').toString(),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: nightCycle ? const Color(0xFFB0C2B9) : const Color(0xFF52665B),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 12,
                   height: 1.5,
                 ),
@@ -1948,8 +1948,9 @@ class _MenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final haunted = isHauntedNightActive(DateTime.now());
     final dental = DateTime.now().isBefore(DateTime(2026, 12, 1));
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: haunted ? const Color(0xFF102B3C) : dental ? const Color(0xFFFBFEFE) : nightCycle ? const Color(0xFF1B2926) : Colors.white,
+      color: haunted ? const Color(0xFF102B3C) : dental ? const Color(0xFFFBFEFE) : Theme.of(context).cardColor,
       borderRadius: BorderRadius.circular(19),
       child: InkWell(
         onTap: onTap,
@@ -1958,7 +1959,7 @@ class _MenuCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(19),
-            border: Border.all(color: haunted ? const Color(0xFF28586C) : dental ? const Color(0xFFD7E9EC) : const Color(0xFFE4ECE7)),
+            border: Border.all(color: haunted ? const Color(0xFF28586C) : dental ? const Color(0xFFD7E9EC) : Theme.of(context).dividerColor),
             boxShadow: haunted ? const [] : dental ? const [BoxShadow(color: Color(0x1016869A), blurRadius: 17, offset: Offset(0, 5))] : const [
               BoxShadow(color: Color(0x070F513F), blurRadius: 15, offset: Offset(0, 5)),
             ],
@@ -1978,10 +1979,10 @@ class _MenuCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF195A68) : nightCycle ? const Color(0xFFE5F0EB) : const Color(0xFF193B30))),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: haunted ? const Color(0xFFDDF7FA) : dental ? const Color(0xFF195A68) : Theme.of(context).colorScheme.onSurface)),
                     const SizedBox(height: 4),
                     Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : dental ? const Color(0xFF72929A) : nightCycle ? const Color(0xFF9BAFA6) : const Color(0xFF7B8981), fontSize: 10)),
+                      style: TextStyle(color: haunted ? const Color(0xFFB5CED7) : dental ? const Color(0xFF72929A) : Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
                   ],
                 ),
               ),
@@ -1990,7 +1991,7 @@ class _MenuCard extends StatelessWidget {
                 width: 29,
                 height: 29,
                 decoration: BoxDecoration(
-                  color: haunted ? const Color(0xFF16475A) : dental ? const Color(0xFFE7F5F6) : const Color(0xFFF0F6F2),
+                  color: haunted ? const Color(0xFF16475A) : dental ? const Color(0xFFE7F5F6) : (isDark ? const Color(0xFF30443D) : const Color(0xFFF0F6F2)),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.arrow_forward_rounded, size: 15,
