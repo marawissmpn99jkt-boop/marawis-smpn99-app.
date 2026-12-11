@@ -377,7 +377,16 @@ class _MemberExtrasScreenState extends State<MemberExtrasScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Karya & Testimoni')),
+      appBar: AppBar(
+        title: const Text('Karya & Testimoni'),
+        actions: [
+          IconButton(
+            tooltip: 'Muat ulang testimoni',
+            onPressed: () => setState(_refreshTestimonials),
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Material(
