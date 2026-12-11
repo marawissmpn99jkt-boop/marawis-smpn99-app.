@@ -28,6 +28,7 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
   bool loading = true;
   Map<String, dynamic>? active;
   String? loadError;
+  bool initializedFromServer = false;
   Timer? timer;
 
   bool get developer => widget.userId == marawisDeveloperId;
@@ -67,7 +68,7 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
         active = row;
         loadError = null;
         loading = false;
-        if (row != null && row['is_active'] == true) {
+        if (!initializedFromServer && row != null && row['is_active'] == true) {
           if (title.text.isEmpty) {
             title.text = (row['event_title'] ?? '').toString();
           }
@@ -80,6 +81,7 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
             effect = savedEffect;
           }
         }
+        initializedFromServer = true;
       });
     } catch (error) {
       if (!mounted) return;
