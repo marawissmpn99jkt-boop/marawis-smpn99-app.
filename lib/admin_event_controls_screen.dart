@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -23,13 +21,12 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
   final title = TextEditingController();
   final message = TextEditingController();
 
-  String effect = 'spotlight';
+  String effect = 'giant_mode';
   bool busy = false;
   bool loading = true;
   Map<String, dynamic>? active;
   String? loadError;
   bool initializedFromServer = false;
-  Timer? timer;
 
   bool get developer => widget.userId == marawisDeveloperId;
 
@@ -37,12 +34,10 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
   void initState() {
     super.initState();
     _load();
-    timer = Timer.periodic(const Duration(seconds: 15), (_) => _load());
   }
 
   @override
   void dispose() {
-    timer?.cancel();
     title.dispose();
     message.dispose();
     super.dispose();
@@ -76,7 +71,7 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
             message.text = (row['event_message'] ?? '').toString();
           }
           final savedEffect = (row['effect_key'] ?? 'spotlight').toString();
-          if (const ['spotlight', 'rainbow', 'xp_party', 'ma_rwi_giant']
+          if (const ['giant_mode', 'gravity_mode', 'rainbow_mode', 'meteor_shower']
               .contains(savedEffect)) {
             effect = savedEffect;
           }
@@ -128,65 +123,6 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
-  }
-
-  Widget _cycleCard(BuildContext context, bool night) {
-    final theme = Theme.of(context);
-    final color = night
-        ? const Color(0xFF1B3543)
-        : const Color(0xFFE8F4ED);
-    final foreground = night
-        ? const Color(0xFFE0EFF8)
-        : const Color(0xFF193B30);
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(
-          color: night
-              ? const Color(0xFF345567)
-              : const Color(0xFFD6E8DC),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            night ? Icons.nightlight_round : Icons.wb_sunny_rounded,
-            size: 34,
-            color: night
-                ? const Color(0xFFB8D8FF)
-                : const Color(0xFFE49A32),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  night ? 'Mode Malam' : 'Mode Siang',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: foreground,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 18,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  night
-                      ? 'Dark Mode otomatis · 18.00–05.59 WIB'
-                      : 'Light Mode otomatis · 06.00–17.59 WIB',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: foreground.withValues(alpha: 0.78),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.autorenew_rounded, color: foreground),
-        ],
-      ),
-    );
   }
 
   Widget _developerPanel(BuildContext context) {
@@ -303,22 +239,10 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Tema visual event'),
             items: const [
-              DropdownMenuItem(
-                value: 'spotlight',
-                child: Text('Spotlight — sorotan event'),
-              ),
-              DropdownMenuItem(
-                value: 'rainbow',
-                child: Text('Rainbow — warna pelangi'),
-              ),
-              DropdownMenuItem(
-                value: 'xp_party',
-                child: Text('XP Party — tema perayaan'),
-              ),
-              DropdownMenuItem(
-                value: 'ma_rwi_giant',
-                child: Text('Ma’rwi — maskot event'),
-              ),
+              DropdownMenuItem(value: 'giant_mode', child: Text('Giant Mode — tampilan raksasa')),
+              DropdownMenuItem(value: 'gravity_mode', child: Text('Gravity Mode — efek gravitasi')),
+              DropdownMenuItem(value: 'rainbow_mode', child: Text('Rainbow Mode — warna dinamis')),
+              DropdownMenuItem(value: 'meteor_shower', child: Text('Meteor Shower — hujan meteor visual')),
             ],
             onChanged: busy
                 ? null
@@ -361,45 +285,23 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final jakartaNow = DateTime.now().toUtc().add(const Duration(hours: 7));
-    final night = jakartaNow.hour >= 18 || jakartaNow.hour < 6;
-    final theme = Theme.of(context);
-
+    final isLive = active?['is_active'] == true;
     return Scaffold(
-      appBar: AppBar(title: const Text('Siklus & Live Event')),
+      appBar: AppBar(title: const Text('Admin Abuse Event')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _cycleCard(context, night),
-          const SizedBox(height: 10),
-          Text(
-            'Tema berlaku otomatis untuk seluruh tampilan aplikasi dan mengikuti zona waktu Asia/Jakarta (WIB). Desain siang tetap sama; saat malam warna antarmuka berubah menjadi gelap.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          if (developer) ...[
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                const Icon(Icons.lock_rounded, size: 16),
-                const SizedBox(width: 7),
-                Text(
-                  'DEVELOPER EXCLUSIVE',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.2,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ],
+          if (loading && active == null)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(child: CircularProgressIndicator()),
             ),
-            const SizedBox(height: 9),
-            if (loading && active == null)
-              const Padding(
-                padding: EdgeInsets.all(12),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            _developerPanel(context),
-          ],
+          _developerPanel(context),
+          const SizedBox(height: 12),
+          Text(
+            'Empat mode visual akan disinkronkan ke dashboard seluruh anggota. Kontrol aktivasi tetap khusus Founder/Developer.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
       ),
     );
