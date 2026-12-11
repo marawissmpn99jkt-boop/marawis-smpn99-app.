@@ -43,8 +43,8 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
     } finally { if (mounted) setState(() => busy=false); }
   }
   @override Widget build(BuildContext context) {
-    final isAdmin=widget.role=='pengurus'||widget.role=='pembina';
-    final night=DateTime.now().hour>=18 || DateTime.now().hour<6;
+    final jakartaNow = DateTime.now().toUtc().add(const Duration(hours: 7));
+    final night = jakartaNow.hour >= 18 || jakartaNow.hour < 6;
     return Scaffold(
       appBar: AppBar(title: const Text('Siklus & Live Event')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
@@ -59,7 +59,7 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
           ]),
         ),
         const SizedBox(height: 10),
-        const Text('Siklus tema berlaku untuk seluruh anggota yang login. Tampilan siang/malam mengikuti waktu WIB secara otomatis.'),
+        const Text('Siklus tema berlaku untuk seluruh anggota yang login. Tampilan mengikuti zona waktu Asia/Jakarta (WIB).'),
         if (developer) ...[
           const SizedBox(height: 20),
           const Text('DEVELOPER EXCLUSIVE', style: TextStyle(fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900, color: Color(0xFFB66A2C))),
@@ -83,9 +83,6 @@ class _AdminEventControlsScreenState extends State<AdminEventControlsScreen> {
             SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy?null:()=>_publish(true),icon:const Icon(Icons.celebration_rounded),label:Text(busy?'Menyimpan...':'AKTIFKAN EVENT'))),
             SizedBox(width:double.infinity,child:OutlinedButton.icon(onPressed:busy?null:()=>_publish(false),icon:const Icon(Icons.stop_circle_outlined),label:const Text('HENTIKAN LIVE EVENT'))),
           ])),
-        ] else if (isAdmin) ...[
-          const SizedBox(height: 18),
-          const ListTile(leading: Icon(Icons.lock_outline_rounded), title: Text('Admin Abuse Event'), subtitle: Text('Panel ini hanya dapat dibuka oleh Developer.')),
         ],
       ]),
     );
