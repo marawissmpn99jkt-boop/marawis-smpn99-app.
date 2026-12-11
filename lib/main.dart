@@ -407,9 +407,9 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
           return Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.cardColor,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE4ECE7)),
+              border: Border.all(color: theme.dividerColor),
             ),
             child: const Text('Belum ada pengumuman publik terbaru.'),
           );
@@ -656,23 +656,23 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
                     color: theme.colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(Icons.shield_outlined, color: theme.colorScheme.primary, size: 25),
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Akses data organisasi dilindungi. Silakan masuk menggunakan akun Google yang terdaftar.',
-                          style: TextStyle(color: Color(0xFF345B4D), fontSize: 12, height: 1.5),
+                          style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 12, height: 1.5),
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 28),
-                const Center(
+                Center(
                   child: Text('MARAWIS SMPN 99 JAKARTA • 2026/2027',
-                    style: TextStyle(color: Color(0xFF9AA69F), fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
@@ -795,10 +795,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F6),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F8F6),
+        backgroundColor: theme.scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         title: const Text('Akses Marawis'),
       ),
@@ -864,9 +865,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: theme.cardColor,
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0xFFE5ECE7)),
+                      border: Border.all(color: theme.dividerColor),
                       boxShadow: const [
                         BoxShadow(color: Color(0x080F513F), blurRadius: 22,
                           offset: Offset(0, 8)),
@@ -875,13 +876,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('Pilih jenis akses',
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900,
-                            color: Color(0xFF193B30), letterSpacing: -.3)),
+                        Text('Pilih jenis akses',
+                          style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -.3)),
                         const SizedBox(height: 7),
-                        const Text(
+                        Text(
                           'Gunakan akun Google yang sudah terdaftar. Pengurus dan Pembina juga memerlukan verifikasi password kedua.',
-                          style: TextStyle(color: Color(0xFF78877F), fontSize: 12, height: 1.55),
+                          style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12, height: 1.55),
                         ),
                         const SizedBox(height: 22),
                         _loginChoice(
@@ -917,7 +917,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Icon(Icons.verified_user_outlined, size: 14, color: Color(0xFF8A9990)),
                       SizedBox(width: 7),
                       Text('Akses aman untuk anggota terdaftar',
-                        style: TextStyle(color: Color(0xFF8A9990), fontSize: 10,
+                        style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 10,
                           fontWeight: FontWeight.w600)),
                     ],
                   ),
