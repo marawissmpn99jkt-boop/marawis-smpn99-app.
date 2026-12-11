@@ -35,7 +35,16 @@ class _FounderModuleScreenState extends State<FounderModuleScreen> {
     try{
       rows.clear();stats.clear();
       final k=widget.moduleKey;
-      if(['security','time_machine','developer_console'].contains(k)){
+      if(k=='security'){
+        rows.addAll(await _get('audit_logs','id,actor_id,action,target_table,target_id,details,created_at',limit:60));
+        final bans=await db.from('account_bans').select('user_id,is_active').limit(1000);
+        final appeals=await db.from('account_appeals').select('id,status').limit(1000);
+        stats.addAll({
+          'Blokir aktif':List<Map<String,dynamic>>.from(bans).where((x)=>x['is_active']==true).length,
+          'Total banding':List<Map<String,dynamic>>.from(appeals).length,
+          'Banding menunggu':List<Map<String,dynamic>>.from(appeals).where((x)=>x['status']=='pending').length,
+        });
+      }else if(['time_machine','developer_console'].contains(k)){
         rows.addAll(await _get('audit_logs','id,actor_id,action,target_table,target_id,details,created_at',limit:60));
       }else if(k=='broadcast'){
         rows.addAll(await _get('announcements','id,title,body,audience,is_published,created_at',limit:25));
@@ -108,6 +117,18 @@ class _FounderModuleScreenState extends State<FounderModuleScreen> {
     SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:saving?null:(capsule?_saveCapsule:_broadcast),icon:Icon(capsule?Icons.save_rounded:Icons.campaign_rounded),label:Text(saving?'Menyimpan...':capsule?'SIMPAN TIME CAPSULE':'TERBITKAN BROADCAST'),style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:bg))),
   ]));
 
+  Widget _broadcastList(){
+    if(rows.isEmpty)return _box(const Text('Belum ada broadcast terbaru.',style:TextStyle(color:Colors.white60)));
+    return Column(children:rows.map((r)=>Padding(padding:const EdgeInsets.only(bottom:8),child:_box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text((r['title']??'').toString(),style:const TextStyle(color:gold,fontWeight:FontWeight.w900)),
+      const SizedBox(height:5),
+      Text((r['body']??'').toString(),maxLines:4,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white70,height:1.4)),
+      const SizedBox(height:7),
+      Text('Audience: '+(r['audience']??'-').toString()+' • '+((r['is_published']==true)?'Published':'Draft'),style:const TextStyle(color:Colors.white38,fontSize:10)),
+      Text((r['created_at']??'').toString(),style:const TextStyle(color:Colors.white38,fontSize:9)),
+    ])))).toList());
+  }
+
   Widget _capsules()=>rows.isEmpty?_box(const Text('Belum ada pesan tersimpan.',style:TextStyle(color:Colors.white60))):Column(children:rows.map((r)=>Padding(padding:const EdgeInsets.only(bottom:8),child:_box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text((r['title']??'').toString(),style:const TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:15)),const SizedBox(height:7),Text((r['message']??'').toString(),style:const TextStyle(color:Colors.white,height:1.5)),const SizedBox(height:8),Text((r['created_at']??'').toString(),style:const TextStyle(color:Colors.white38,fontSize:10))])))).toList());
 
   Widget _inventory(){
@@ -146,11 +167,11 @@ class _FounderModuleScreenState extends State<FounderModuleScreen> {
 
   Widget _content(){
     switch(widget.moduleKey){
-      case 'security': return Column(children:[_box(_head('Security Command','Riwayat audit aktivitas administratif dan kontrol keamanan.')),_audit()]);
+      case 'security': return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_box(_head('Security Command','Ringkasan keamanan dan riwayat aktivitas administratif.')),_stats(),_audit()]);
       case 'time_machine': return Column(children:[_box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_head('Time Machine','Jelajahi riwayat perubahan yang tercatat.'),const Text('Audit log bukan backup database sehingga tidak menyediakan restore otomatis.',style:TextStyle(color:Colors.white70,height:1.4))])),_audit()]);
       case 'feature_lab': return _lab();
       case 'observatory': return Column(children:[_box(_head('System Observatory','Ringkasan data inti database Marawis.')),_stats()]);
-      case 'broadcast': return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_composer(false),const SizedBox(height:18),_head('Broadcast terbaru',''),_audit()]);
+      case 'broadcast': return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_composer(false),const SizedBox(height:18),_head('Broadcast terbaru',''),_broadcastList()]);
       case 'inventory': return Column(children:[_box(_head('Developer Inventory','Koleksi identitas dan item Founder.')),_inventory()]);
       case 'secret_room': return Column(children:[_box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_head('Founder Vault','Ruang privat untuk akses dan informasi pengembang.'),const Text('Akses modul dibatasi identitas akun Founder tetap, bukan label role yang dapat diedit.',style:TextStyle(color:Colors.white70,height:1.5)),const SizedBox(height:12),const Text('EXPERIMENTAL ACCESS',style:TextStyle(color:gold,fontWeight:FontWeight.w900,letterSpacing:1.2,fontSize:10))])),_box(const Text('• Feature Laboratory\n• System Observatory\n• Developer Console\n• Founder Time Capsule',style:TextStyle(color:Colors.white70,height:1.8)))]);
       case 'founder_world': return Column(children:[_box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_head('Founder World','Ruang identitas dan perjalanan Founder.'),const Text('BUILD • LEAD • INSPIRE',style:TextStyle(color:gold,fontWeight:FontWeight.w900,letterSpacing:1.3))])),_stats()]);
