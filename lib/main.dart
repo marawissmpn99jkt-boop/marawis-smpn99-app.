@@ -325,7 +325,7 @@ class _ProfileGateState extends State<_ProfileGate> {
         if (profile['_account_banned'] == true) {
           return BannedAccountScreen(reason: (profile['_ban_reason'] ?? '').toString());
         }
-        final role = (profile['role'] ?? 'anggota').toString();
+        final role = (profile['role'] ?? 'anggota').toString().trim().toLowerCase();
         if (!['anggota', 'pengurus', 'pembina'].contains(role)) {
           return const Scaffold(
             body: Center(child: Text('Role akun tidak dikenali. Hubungi admin.')),
