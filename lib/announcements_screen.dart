@@ -487,13 +487,14 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                 else
                   ...items.map((item) {
                     final published = item['is_published'] == true;
+                    final isAchievement = item['title'].toString().startsWith('🎉 Pencapaian:');
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(17),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: const Color(0xFFE5EEE8)),
+                        border: Border.all(color: isAchievement ? const Color(0xFFE8D49A) : const Color(0xFFE5EEE8)),
                         boxShadow: const [BoxShadow(color: Color(0x080E4939), blurRadius: 14, offset: Offset(0, 4))],
                       ),
                       child: Column(
@@ -501,10 +502,10 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                         children: [
                           Row(
                             children: [
-                              Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.campaign_rounded, color: Color(0xFF167D68))),
+                              Container(width: 42, height: 42, decoration: BoxDecoration(color: isAchievement ? const Color(0xFFFFF4D8) : const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(15)), child: Icon(isAchievement ? Icons.workspace_premium_rounded : Icons.campaign_rounded, color: isAchievement ? const Color(0xFFB78A32) : const Color(0xFF167D68))),
                               const SizedBox(width: 11),
                               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(_audienceLabel(item['audience'].toString()), style: const TextStyle(color: Color(0xFF167D68), fontSize: 11, fontWeight: FontWeight.w900)),
+                                Text(isAchievement ? 'PENCAPAIAN ANGGOTA' : _audienceLabel(item['audience'].toString()), style: TextStyle(color: isAchievement ? const Color(0xFFB78A32) : const Color(0xFF167D68), fontSize: 11, fontWeight: FontWeight.w900)),
                                 const SizedBox(height: 3),
                                 Text(_dateLabel(item['created_at']), style: const TextStyle(color: Color(0xFF87938C), fontSize: 10)),
                               ])),
