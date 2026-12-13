@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:pdf/pdf.dart' as pdf;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -105,19 +106,20 @@ class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
   }
   @override Widget build(BuildContext context){
     final q=search.text.toLowerCase().trim();
-    return Scaffold(appBar:AppBar(title:const Text('Certificate Center'),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),
+    return Scaffold(appBar:AppBar(automaticallyImplyLeading:false,leading:Navigator.of(context).canPop()?IconButton(onPressed:()=>Navigator.of(context).maybePop(),icon:const Icon(Icons.arrow_back_rounded)):null,title:const Text('Certificate Center'),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),
       floatingActionButton:admin?FloatingActionButton.extended(onPressed:issuing?null:_issue,icon:issuing?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.add),label:Text(issuing?'Memuat...':'Terbitkan')):null,
       body:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(ctx,s){
         if(s.connectionState!=ConnectionState.done)return const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(),SizedBox(height:12),Text('Memuat arsip sertifikat...')]));
         if(s.hasError)return Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.cloud_off_rounded,size:42),const SizedBox(height:10),const Text('Arsip sertifikat tidak dapat dimuat.'),Text(s.error.toString(),textAlign:TextAlign.center,style:const TextStyle(fontSize:11)),const SizedBox(height:12),FilledButton.icon(onPressed:_refresh,icon:const Icon(Icons.refresh),label:const Text('Coba lagi'))])));
         final items=(s.data??[]).where((c)=>(c['recipient_name'].toString()+' '+c['certificate_title'].toString()+' '+c['certificate_number'].toString()).toLowerCase().contains(q)).toList();
-        return RefreshIndicator(onRefresh:()async=>_refresh(),child:ListView(padding:const EdgeInsets.all(18),children:[
+        return SafeArea(child:SingleChildScrollView(physics:const ClampingScrollPhysics(),padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF145B49),Color(0xFF21866D)]),borderRadius:BorderRadius.circular(22)),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(Icons.workspace_premium,color:Color(0xFFFFD982),size:34),SizedBox(height:10),Text('Apresiasi untuk setiap kontribusi.',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.w900)),Text('Arsip sertifikat dan pencapaian keluarga Marawis.',style:TextStyle(color:Colors.white70,fontSize:12))])),
-          const SizedBox(height:15),TextField(controller:search,onChanged:(_)=>setState((){}),decoration:InputDecoration(hintText:'Cari nama / pencapaian / nomor',prefixIcon:const Icon(Icons.search),suffixIcon:IconButton(onPressed:()=>_verify(search.text),icon:const Icon(Icons.verified_outlined)))),
+          const SizedBox(height:15),
+          CupertinoTextField(controller:search,onChanged:(_)=>setState((){}),placeholder:'Cari nama / pencapaian / nomor',padding:const EdgeInsets.symmetric(horizontal:14,vertical:15),prefix:const Padding(padding:EdgeInsets.only(left:12),child:Icon(CupertinoIcons.search,color:Color(0xFF52665B))),suffix:CupertinoButton(padding:const EdgeInsets.symmetric(horizontal:10),onPressed:()=>_verify(search.text),child:const Icon(CupertinoIcons.checkmark_seal,color:Color(0xFF167D68))),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFD8E3DD)))),
           const SizedBox(height:16),Text('Sertifikat diterbitkan · '+items.length.toString(),style:const TextStyle(fontWeight:FontWeight.w900,fontSize:17)),
-          if(items.isEmpty)const Padding(padding:EdgeInsets.all(28),child:Text('Belum ada sertifikat yang cocok.',textAlign:TextAlign.center)),
+          if(items.isEmpty)Container(margin:const EdgeInsets.only(top:14),padding:const EdgeInsets.all(24),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFE2EBE5))),child:const Column(children:[Icon(Icons.workspace_premium_outlined,size:38,color:Color(0xFF8AA397)),SizedBox(height:10),Text('Belum ada sertifikat yang cocok.',textAlign:TextAlign.center)])),
           ...items.map((c)=>Card(color:Colors.white,child:ListTile(leading:const CircleAvatar(backgroundColor:Color(0xFFFFF4D8),child:Icon(Icons.workspace_premium,color:Color(0xFFB78A32))),title:Text(c['certificate_title'].toString(),style:const TextStyle(fontWeight:FontWeight.w800)),subtitle:Text(c['recipient_name'].toString()+'\n'+c['certificate_number'].toString()),isThreeLine:true,trailing:IconButton(onPressed:()=>_printCertificate(c),icon:const Icon(Icons.download_rounded)),onTap:()=>showDialog<void>(context:context,builder:(_)=>Dialog(child:Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[_CertificatePreview(certificate:c),QrImageView(data:'MARAWIS-CERT:'+c['certificate_number'].toString(),size:110),const Text('Masukkan nomor pada Certificate Center untuk memeriksa status.',textAlign:TextAlign.center,style:TextStyle(fontSize:10))])))))))
-        ]));
+        ])));
       }));
   }
 }
@@ -164,7 +166,7 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
   );
   @override Widget build(BuildContext context)=>Scaffold(
     backgroundColor:const Color(0xFFF6F9F7),
-    appBar:AppBar(title:const Text('Terbitkan Sertifikat'),backgroundColor:const Color(0xFFF6F9F7),surfaceTintColor:Colors.transparent),
+    appBar:AppBar(automaticallyImplyLeading:false,leading:IconButton(onPressed:()=>Navigator.of(context).maybePop(),icon:const Icon(Icons.arrow_back_rounded)),title:const Text('Terbitkan Sertifikat'),backgroundColor:const Color(0xFFF6F9F7),surfaceTintColor:Colors.transparent),
     body:SafeArea(child:SingleChildScrollView(
       padding:const EdgeInsets.fromLTRB(20,18,20,32),
       child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:620),child:Column(
@@ -183,17 +185,13 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
             onChanged:(v)=>setState(()=>person=v),
           ),
           const SizedBox(height:14),
-          SizedBox(height:64,child:TextField(
-            controller:title,maxLength:100,minLines:1,maxLines:1,expands:false,
-            scrollPadding:const EdgeInsets.only(bottom:180),
-            decoration:_decoration('Judul pencapaian','Contoh: Anggota Teraktif').copyWith(counterText:''),
-          )),
-          const SizedBox(height:14),
-          SizedBox(height:132,child:TextField(
-            controller:description,maxLength:500,minLines:3,maxLines:4,expands:false,
-            scrollPadding:const EdgeInsets.only(bottom:180),
-            decoration:_decoration('Keterangan','Tuliskan alasan atau deskripsi penghargaan'),
-          )),
+          const Text('Judul pencapaian',style:TextStyle(fontWeight:FontWeight.w700,color:Color(0xFF193B30))),
+          const SizedBox(height:7),
+          CupertinoTextField(controller:title,maxLength:100,placeholder:'Contoh: Anggota Teraktif',padding:const EdgeInsets.symmetric(horizontal:16,vertical:16),style:const TextStyle(color:Color(0xFF193B30),fontSize:16),placeholderStyle:const TextStyle(color:Color(0xFF8A9991)),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFD8E3DD)))),
+          const SizedBox(height:16),
+          const Text('Keterangan',style:TextStyle(fontWeight:FontWeight.w700,color:Color(0xFF193B30))),
+          const SizedBox(height:7),
+          CupertinoTextField(controller:description,maxLength:500,minLines:3,maxLines:5,placeholder:'Tuliskan alasan atau deskripsi penghargaan',padding:const EdgeInsets.symmetric(horizontal:16,vertical:14),style:const TextStyle(color:Color(0xFF193B30),fontSize:16),placeholderStyle:const TextStyle(color:Color(0xFF8A9991)),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFD8E3DD)))),
           const SizedBox(height:20),
           SizedBox(height:54,child:FilledButton.icon(
             onPressed:loading||error!=null||person==null||title.text.trim().isEmpty?null:_submit,
