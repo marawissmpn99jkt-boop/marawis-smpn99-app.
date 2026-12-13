@@ -56,7 +56,53 @@ class DivisionsScreen extends StatelessWidget {
       ])),
       const SizedBox(height: 16),
       for (var i=0;i<data.length;i++) _DivisionCard(d:data[i], index:i),
-      const Text('Catatan: nama singkat seperti Dias dan Fatir ditampilkan sesuai data yang diberikan.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+      const SizedBox(height: 8),
+      const _DivisionRules(),
+      const SizedBox(height: 10),
+      const Text('Catatan: bagian ketentuan ini merupakan ringkasan pembagian tugas divisi, dibaca bersama SKHMM dan ketentuan organisasi yang berlaku. Nama singkat seperti Dias dan Fatir ditampilkan sesuai data yang diberikan.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+    ]),
+  );
+}
+
+
+class _DivisionRules extends StatelessWidget {
+  const _DivisionRules();
+
+  static const rules = <(String, String, Color)>[
+    ('Ketentuan DPM', 'DPM menilai kualitas, manfaat, dampak, efektivitas, dan kelayakan usulan. Rekomendasi DPM berupa Layak, Layak dengan revisi, atau Tidak layak. DPM menjalankan fungsi pertimbangan dan tidak menggantikan kewenangan penetapan keputusan akhir sesuai SKHMM.', Color(0xFF078A68)),
+    ('Ketentuan KPM', 'KPM memeriksa kesesuaian usulan dengan Kebijakan Internal Marawis dan SKHMM, mengawasi pelaksanaan kebijakan yang disahkan, serta memberikan status Sesuai, Perlu Penyesuaian, atau Bertentangan. KPM berfokus pada kepatuhan terhadap aturan.', Color(0xFF1761B7)),
+    ('Ketentuan DPPKEHMM', 'DPPKEHMM menjalankan dan mengembangkan kegiatan operasional melalui bidang perkembangan, program, kedisiplinan, evaluasi, humas, dan media. DPPKEHMM dapat memantau serta melaporkan kedisiplinan, tetapi tidak mengambil alih kewenangan penegakan aturan KPM. DPPKEHMM tidak menetapkan atau mengubah kebijakan yang menjadi kewenangan Ketua, DPM, atau KPM dan bertanggung jawab kepada Ketua Marawis.', Color(0xFF172A49)),
+    ('Ketentuan Marawis IT Company', 'Marawis IT Company mengembangkan dan memelihara website, aplikasi, infrastruktur, keamanan, dokumentasi, serta dukungan teknis Marawis. Pengembangan fitur dilakukan berdasarkan kebijakan dan keputusan organisasi, menjaga privasi dan data anggota, serta berkoordinasi dengan divisi yang membutuhkan dukungan digital. Marawis IT Company tidak mengambil alih kewenangan penetapan kebijakan organisasi.', Color(0xFF1761B7)),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Theme.of(context).cardColor,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: Theme.of(context).dividerColor),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('KETENTUAN & BATAS KEWENANGAN DIVISI', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5)),
+      const SizedBox(height: 5),
+      const Text('Ringkasan ketentuan untuk dibaca seluruh anggota dan pengurus.', style: TextStyle(fontSize: 12, color: Colors.grey)),
+      const SizedBox(height: 10),
+      for (final rule in rules)
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          decoration: BoxDecoration(
+            color: rule.$3.withOpacity(.055),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: rule.$3.withOpacity(.18)),
+          ),
+          child: ExpansionTile(
+            tilePadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
+            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            title: Text(rule.$1, style: TextStyle(color: rule.$3, fontSize: 13, fontWeight: FontWeight.w900)),
+            children: [Text(rule.$2, style: const TextStyle(fontSize: 12.5, height: 1.55))],
+          ),
+        ),
     ]),
   );
 }
