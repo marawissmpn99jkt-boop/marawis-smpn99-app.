@@ -130,13 +130,13 @@ class _IssueCertificatePage extends StatefulWidget{
 }
 class _IssueCertificatePageState extends State<_IssueCertificatePage>{
   final db=Supabase.instance.client;
-  final title=TextEditingController(),description=TextEditingController(),memberSearch=TextEditingController();
+  final title=TextEditingController(),description=TextEditingController();
   List<Map<String,dynamic>> people=[];
   String? person,error;
   bool loading=true;
-  @override void initState(){super.initState();title.addListener(_refreshForm);memberSearch.addListener(_refreshForm);_loadPeople();}
+  @override void initState(){super.initState();title.addListener(_refreshForm);_loadPeople();}
   void _refreshForm(){if(mounted)setState((){});}
-  @override void dispose(){title.removeListener(_refreshForm);memberSearch.removeListener(_refreshForm);title.dispose();description.dispose();memberSearch.dispose();super.dispose();}
+  @override void dispose(){title.removeListener(_refreshForm);title.dispose();description.dispose();super.dispose();}
   Future<void> _loadPeople()async{
     if(mounted)setState(()=>loading=true);
     error=null;
@@ -148,17 +148,90 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
     }catch(e){if(mounted)error='Gagal mengambil daftar anggota: $e';}
     if(mounted)setState(()=>loading=false);
   }
-  List<Map<String,dynamic>> get filteredPeople {
-    final q=memberSearch.text.trim().toLowerCase();
-    final matches=people.where((p)=>(p['full_name']??'').toString().toLowerCase().contains(q)).toList();
-    matches.sort((a,b){
-      final an=(a['full_name']??'').toString().toLowerCase();
-      final bn=(b['full_name']??'').toString().toLowerCase();
-      final aStarts=q.isNotEmpty&&an.startsWith(q), bStarts=q.isNotEmpty&&bn.startsWith(q);
-      if(aStarts!=bStarts)return aStarts?-1:1;
-      return an.compareTo(bn);
-    });
-    return matches;
+  Future<void> _choosePerson() async {
+    if (loading || people.isEmpty) return;
+    final chosen = await showDialog<Map<String,dynamic>>(
+      context: context,
+      builder: (dialogContext) {
+        String query = '';
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final q = query.trim().toLowerCase();
+            final matches = people.where((p) =>
+              (p['full_name'] ?? '').toString().toLowerCase().contains(q)
+            ).toList()
+              ..sort((a,b) {
+                final an = (a['full_name'] ?? '').toString().toLowerCase();
+                final bn = (b['full_name'] ?? '').toString().toLowerCase();
+                final as = q.isNotEmpty && an.startsWith(q);
+                final bs = q.isNotEmpty && bn.startsWith(q);
+                if (as != bs) return as ? -1 : 1;
+                return an.compareTo(bn);
+              });
+            return AlertDialog(
+              title: const Text('Pilih anggota'),
+              content: SizedBox(
+                width: 520,
+                height: MediaQuery.of(context).size.height * 0.58,
+                child: Column(
+                  children: [
+                    TextField(
+                      autofocus: true,
+                      onChanged: (value) => setDialogState(() => query = value),
+                      decoration: InputDecoration(
+                        hintText: 'Cari nama anggota, contoh: R',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: query.isEmpty ? null : IconButton(
+                          tooltip: 'Hapus pencarian',
+                          onPressed: () => setDialogState(() => query = ''),
+                          icon: const Icon(Icons.close),
+                        ),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('${matches.length} nama ditemukan',
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF829087))),
+                    ),
+                    const SizedBox(height: 6),
+                    Expanded(
+                      child: matches.isEmpty
+                        ? const Center(child: Text('Nama tidak ditemukan. Coba kata kunci lain.'))
+                        : ListView.separated(
+                            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                            itemCount: matches.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final member = matches[index];
+                              final memberId = member['id'].toString();
+                              final name = (member['full_name'] ?? 'Anggota').toString();
+                              return ListTile(
+                                leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+                                title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.of(dialogContext).pop(member),
+                              );
+                            },
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Batal'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (!mounted || chosen == null) return;
+    setState(() => person = chosen['id'].toString());
   }
   void _submit(){
     if(person==null||title.text.trim().isEmpty)return;
@@ -194,52 +267,48 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
           if(!loading&&error!=null)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:Column(children:[const Icon(Icons.cloud_off_rounded,size:36,color:Color(0xFFB7791F)),const SizedBox(height:8),Text(error!,textAlign:TextAlign.center),const SizedBox(height:10),OutlinedButton.icon(onPressed:_loadPeople,icon:const Icon(Icons.refresh),label:const Text('Coba lagi'))])),
           const Text('Pilih penerima sertifikat',style:TextStyle(fontWeight:FontWeight.w700,color:Color(0xFF193B30))),
           const SizedBox(height:7),
-          if(!loading&&error==null) ...[
-            CupertinoTextField(
-              controller:memberSearch,
-              placeholder:'Ketik nama anggota, contoh: R',
-              prefix:const Padding(padding:EdgeInsets.only(left:12),child:Icon(CupertinoIcons.search,color:Color(0xFF52665B))),
-              suffix:memberSearch.text.isEmpty?null:CupertinoButton(padding:const EdgeInsets.symmetric(horizontal:10),onPressed:()=>memberSearch.clear(),child:const Icon(CupertinoIcons.clear_circled_solid,color:Color(0xFF829087))),
-              padding:const EdgeInsets.symmetric(horizontal:14,vertical:15),
-              style:const TextStyle(color:Color(0xFF193B30),fontSize:15),
-              placeholderStyle:const TextStyle(color:Color(0xFF8A9991)),
-              decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFD8E3DD))),
+          if(loading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Row(children: [
+                SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)),
+                SizedBox(width:10),
+                Text('Mengambil daftar anggota...')
+              ]),
+            )
+          else if(error==null) ...[
+            OutlinedButton.icon(
+              onPressed: _choosePerson,
+              icon: const Icon(Icons.person_search_rounded),
+              label: Text(person == null ? 'Cari dan pilih anggota' : 'Ganti anggota'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                alignment: Alignment.centerLeft,
+                foregroundColor: const Color(0xFF145B49),
+                side: const BorderSide(color: Color(0xFFD8E3DD)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
             ),
-            const SizedBox(height:8),
-            if(person!=null)
+            if(person!=null) ...[
+              const SizedBox(height:8),
               Builder(builder:(context){
                 final chosen=people.firstWhere((p)=>p['id'].toString()==person,orElse:()=>{});
-                return Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:12,vertical:10),decoration:BoxDecoration(color:const Color(0xFFE8F5EF),borderRadius:BorderRadius.circular(12),border:Border.all(color:const Color(0xFFB9DCCB))),child:Row(children:[
-                  const Icon(Icons.check_circle,color:Color(0xFF167D68),size:19),const SizedBox(width:8),Expanded(child:Text('Dipilih: '+(chosen['full_name']??'Anggota').toString(),style:const TextStyle(color:Color(0xFF145B49),fontWeight:FontWeight.w800))),TextButton(onPressed:()=>setState(()=>person=null),child:const Text('Ganti')),
-                ]));
+                return Container(
+                  padding:const EdgeInsets.symmetric(horizontal:12,vertical:12),
+                  decoration:BoxDecoration(color:const Color(0xFFE8F5EF),borderRadius:BorderRadius.circular(12),border:Border.all(color:const Color(0xFFB9DCCB))),
+                  child:Row(children:[
+                    const Icon(Icons.check_circle,color:Color(0xFF167D68),size:20),
+                    const SizedBox(width:8),
+                    Expanded(child:Text((chosen['full_name']??'Anggota').toString(),style:const TextStyle(color:Color(0xFF145B49),fontWeight:FontWeight.w800))),
+                    TextButton(onPressed:()=>setState(()=>person=null),child:const Text('Hapus')),
+                  ]),
+                );
               }),
-            Container(
-              constraints:const BoxConstraints(maxHeight:260),
-              decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFD8E3DD))),
-              child:filteredPeople.isEmpty
-                ?const Padding(padding:EdgeInsets.all(18),child:Text('Nama anggota tidak ditemukan. Coba kata kunci lain.',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF829087))))
-                :ListView.separated(
-                  shrinkWrap:true,
-                  itemCount:filteredPeople.length,
-                  separatorBuilder:(_,__)=>const Divider(height:1,color:Color(0xFFE8EEE9)),
-                  itemBuilder:(context,index){
-                    final p=filteredPeople[index];
-                    final id=p['id'].toString();
-                    final name=(p['full_name']??'Anggota').toString();
-                    final selected=id==person;
-                    return ListTile(
-                      dense:true,
-                      selected:selected,
-                      selectedTileColor:const Color(0xFFE8F5EF),
-                      leading:CircleAvatar(radius:16,backgroundColor:selected?const Color(0xFF167D68):const Color(0xFFEAF1ED),child:Icon(selected?Icons.check:Icons.person_outline,size:18,color:selected?Colors.white:const Color(0xFF527568))),
-                      title:Text(name,style:TextStyle(fontWeight:selected?FontWeight.w800:FontWeight.w600,color:const Color(0xFF193B30))),
-                      trailing:selected?const Icon(Icons.check_circle,color:Color(0xFF167D68)):null,
-                      onTap:()=>setState(()=>person=id),
-                    );
-                  },
-                ),
+            ],
+            Padding(
+              padding:const EdgeInsets.only(top:6),
+              child:Text(people.length.toString()+' profil tersedia · ketuk tombol untuk mencari',style:const TextStyle(fontSize:11,color:Color(0xFF829087))),
             ),
-            Padding(padding:const EdgeInsets.only(top:6),child:Text(filteredPeople.length.toString()+' nama cocok dari '+people.length.toString()+' profil',style:const TextStyle(fontSize:11,color:Color(0xFF829087)))),
           ],
           const SizedBox(height:14),
           const Text('Judul pencapaian',style:TextStyle(fontWeight:FontWeight.w700,color:Color(0xFF193B30))),
