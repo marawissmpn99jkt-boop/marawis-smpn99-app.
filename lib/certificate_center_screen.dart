@@ -86,7 +86,7 @@ class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
       }).select().single();
       final announcement=await db.from('announcements').insert({
         'title':'🎉 Pencapaian: '+recipient,
-        'body':'Selamat kepada '+recipient+' atas pencapaian "'+result['title']+'". '+((result['description']??'').isEmpty?'Sertifikat penghargaan resmi telah diterbitkan oleh Pusat Marawis.':result['description']!)+' Nomor sertifikat: '+number+'.',
+        'body':'Selamat kepada '+recipient+' atas pencapaian "'+result['title']!+'". '+((result['description']??'').isEmpty?'Sertifikat penghargaan resmi telah diterbitkan oleh Pusat Marawis.':result['description']!)+' Nomor sertifikat: '+number+'.',
         'audience':'all',
         'is_published':true,
         'created_by':user.id,
