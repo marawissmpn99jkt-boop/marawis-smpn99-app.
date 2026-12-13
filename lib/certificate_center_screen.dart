@@ -155,30 +155,54 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
       'description':description.text.trim(),
     });
   }
+  InputDecoration _decoration(String label,String hint)=>InputDecoration(
+    labelText:label,hintText:hint,filled:true,fillColor:Colors.white,
+    isDense:true,contentPadding:const EdgeInsets.symmetric(horizontal:16,vertical:16),
+    border:OutlineInputBorder(borderRadius:BorderRadius.circular(14),borderSide:const BorderSide(color:Color(0xFFD8E3DD))),
+    enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(14),borderSide:const BorderSide(color:Color(0xFFD8E3DD))),
+    focusedBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(14),borderSide:const BorderSide(color:Color(0xFF167D68),width:1.6)),
+  );
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Terbitkan Sertifikat')),
-    body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
-      const Text('Data penerbitan',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900)),
-      const SizedBox(height:6),
-      const Text('Pilih penerima dan isi informasi penghargaan sebelum menerbitkan.'),
-      const SizedBox(height:22),
-      if(loading)const Card(child:Padding(padding:EdgeInsets.all(24),child:Column(children:[CircularProgressIndicator(),SizedBox(height:12),Text('Mengambil daftar anggota...')]))),
-      if(!loading&&error!=null)Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(children:[const Icon(Icons.cloud_off_rounded,size:38),const SizedBox(height:8),Text(error!,textAlign:TextAlign.center),const SizedBox(height:10),OutlinedButton.icon(onPressed:_loadPeople,icon:const Icon(Icons.refresh),label:const Text('Coba lagi'))]))),
-      if(!loading&&error==null)DropdownButtonFormField<String>(
-        value:person,isExpanded:true,decoration:const InputDecoration(labelText:'Penerima sertifikat',border:OutlineInputBorder()),
-        items:people.map((p)=>DropdownMenuItem<String>(value:p['id'].toString(),child:Text((p['full_name']??'Anggota').toString()))).toList(),
-        onChanged:(v)=>setState(()=>person=v),
-      ),
-      const SizedBox(height:16),
-      TextField(controller:title,maxLength:100,onChanged:(_)=>setState((){}),decoration:const InputDecoration(labelText:'Judul pencapaian',hintText:'Contoh: Anggota Teraktif',border:OutlineInputBorder())),
-      const SizedBox(height:14),
-      TextField(controller:description,maxLength:500,minLines:3,maxLines:5,decoration:const InputDecoration(labelText:'Keterangan',hintText:'Tuliskan alasan atau deskripsi penghargaan',border:OutlineInputBorder())),
-      const SizedBox(height:24),
-      SizedBox(height:52,child:FilledButton.icon(
-        onPressed:loading||error!=null||person==null||title.text.trim().isEmpty?null:_submit,
-        icon:const Icon(Icons.workspace_premium),label:const Text('Terbitkan Sertifikat'),
-      )),
-    ])),
+    backgroundColor:const Color(0xFFF6F9F7),
+    appBar:AppBar(title:const Text('Terbitkan Sertifikat'),backgroundColor:const Color(0xFFF6F9F7),surfaceTintColor:Colors.transparent),
+    body:SafeArea(child:SingleChildScrollView(
+      padding:const EdgeInsets.fromLTRB(20,18,20,32),
+      child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:620),child:Column(
+        crossAxisAlignment:CrossAxisAlignment.stretch,
+        children:[
+          Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFFE2EBE5))),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text('Data penerbitan',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:Color(0xFF193B30))),
+            SizedBox(height:6),Text('Pilih penerima dan isi informasi penghargaan sebelum menerbitkan.',style:TextStyle(height:1.45,color:Color(0xFF52665B))),
+          ])),
+          const SizedBox(height:16),
+          if(loading)Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:const Row(children:[SizedBox(width:22,height:22,child:CircularProgressIndicator(strokeWidth:2)),SizedBox(width:12),Expanded(child:Text('Mengambil daftar anggota...'))])),
+          if(!loading&&error!=null)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:Column(children:[const Icon(Icons.cloud_off_rounded,size:36,color:Color(0xFFB7791F)),const SizedBox(height:8),Text(error!,textAlign:TextAlign.center),const SizedBox(height:10),OutlinedButton.icon(onPressed:_loadPeople,icon:const Icon(Icons.refresh),label:const Text('Coba lagi'))])),
+          if(!loading&&error==null)DropdownButtonFormField<String>(
+            value:person,isExpanded:true,decoration:_decoration('Penerima sertifikat','Pilih nama anggota'),
+            items:people.map((p)=>DropdownMenuItem<String>(value:p['id'].toString(),child:Text((p['full_name']??'Anggota').toString()))).toList(),
+            onChanged:(v)=>setState(()=>person=v),
+          ),
+          const SizedBox(height:14),
+          SizedBox(height:64,child:TextField(
+            controller:title,maxLength:100,minLines:1,maxLines:1,expands:false,
+            scrollPadding:const EdgeInsets.only(bottom:180),
+            decoration:_decoration('Judul pencapaian','Contoh: Anggota Teraktif').copyWith(counterText:''),
+          )),
+          const SizedBox(height:14),
+          SizedBox(height:132,child:TextField(
+            controller:description,maxLength:500,minLines:3,maxLines:4,expands:false,
+            scrollPadding:const EdgeInsets.only(bottom:180),
+            decoration:_decoration('Keterangan','Tuliskan alasan atau deskripsi penghargaan'),
+          )),
+          const SizedBox(height:20),
+          SizedBox(height:54,child:FilledButton.icon(
+            onPressed:loading||error!=null||person==null||title.text.trim().isEmpty?null:_submit,
+            icon:const Icon(Icons.workspace_premium),label:const Text('Terbitkan Sertifikat'),
+            style:FilledButton.styleFrom(backgroundColor:const Color(0xFF167D68),foregroundColor:Colors.white),
+          )),
+        ],
+      ))),
+    )),
   );
 }
 
