@@ -141,10 +141,17 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
     if(mounted)setState(()=>loading=true);
     error=null;
     try{
-      final rows=await db.from('profiles').select('id,full_name').order('full_name').limit(500).timeout(const Duration(seconds:12));
+      // Read selectable recipients from the app's member directory.
+      // This is the same source used by the member directory screen.
+      final rows=await db.from('members')
+          .select('id,display_name,membership_status')
+          .order('display_name')
+          .limit(500)
+          .timeout(const Duration(seconds:15));
       if(!mounted)return;
       people=List<Map<String,dynamic>>.from(rows);
-      if(people.isEmpty)error='Data anggota belum tersedia untuk akun ini.';
+      people=people.where((p)=>(p['display_name']??'').toString().trim().isNotEmpty).toList();
+      if(people.isEmpty)error='Belum ada anggota yang tersedia di direktori Marawis.';
     }catch(e){if(mounted)error='Gagal mengambil daftar anggota: $e';}
     if(mounted)setState(()=>loading=false);
   }
@@ -178,7 +185,7 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
     final selected=people.firstWhere((p)=>p['id'].toString()==person);
     Navigator.of(context).pop(<String,String>{
       'recipient_id':person!,
-      'recipient_name':(selected['full_name']??'Anggota Marawis').toString(),
+      'recipient_name':(selected['display_name']??'Anggota Marawis').toString(),
       'title':title.text.trim(),
       'description':description.text.trim(),
     });
@@ -290,13 +297,13 @@ class _MemberPickerPageState extends State<_MemberPickerPage> {
   @override
   Widget build(BuildContext context) {
     final q = search.text.trim().toLowerCase();
-    final matches = widget.people.where((p) {
-      final name = (p['full_name'] ?? '').toString().trim().toLowerCase();
+    final matches = widget.people.where((member) {
+      final name = (member['display_name'] ?? '').toString().trim().toLowerCase();
       return name.contains(q);
     }).toList()
       ..sort((a, b) {
-        final an = (a['full_name'] ?? '').toString().toLowerCase();
-        final bn = (b['full_name'] ?? '').toString().toLowerCase();
+        final an = (a['display_name'] ?? '').toString().toLowerCase();
+        final bn = (b['display_name'] ?? '').toString().toLowerCase();
         final aStarts = q.isNotEmpty && an.startsWith(q);
         final bStarts = q.isNotEmpty && bn.startsWith(q);
         if (aStarts != bStarts) return aStarts ? -1 : 1;
@@ -315,12 +322,14 @@ class _MemberPickerPageState extends State<_MemberPickerPage> {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
+        child: ListView.builder(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+          itemCount: matches.isEmpty ? 3 : matches.length + 2,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Container(
+                margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -335,61 +344,74 @@ class _MemberPickerPageState extends State<_MemberPickerPage> {
                     isDense: true,
                     hintText: 'Cari nama anggota, contoh: R',
                     prefixIcon: const Icon(Icons.search),
-                    suffixIcon: search.text.isEmpty ? null : IconButton(
-                      onPressed: () {
-                        search.clear();
-                        setState(() {});
-                      },
-                      icon: const Icon(Icons.close),
-                    ),
+                    suffixIcon: search.text.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: () {
+                              search.clear();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                '${matches.length} nama ditemukan',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF52665B),
+              );
+            }
+
+            if (index == 1) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  '${matches.length} nama ditemukan',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF52665B),
+                  ),
                 ),
+              );
+            }
+
+            if (matches.isEmpty) {
+              return Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Text(
+                  'Nama tidak ditemukan. Coba kata kunci lain.',
+                  textAlign: TextAlign.center,
+                ),
+              );
+            }
+
+            final member = matches[index - 2];
+            final name = (member['display_name'] ?? 'Anggota').toString();
+            final status = (member['membership_status'] ?? 'aktif').toString();
+
+            return Card(
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 7),
+              child: ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFE8F5EF),
+                  child: Icon(Icons.person_outline, color: Color(0xFF145B49)),
+                ),
+                title: Text(
+                  name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: status == 'aktif' ? null : Text('Status: $status'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).pop(member),
               ),
-              const SizedBox(height: 8),
-              if (matches.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Text(
-                    'Nama tidak ditemukan. Coba kata kunci lain.',
-                    textAlign: TextAlign.center,
-                  ),
-                )
-              else
-                for (final member in matches)
-                  Card(
-                    color: Colors.white,
-                    margin: const EdgeInsets.only(bottom: 7),
-                    child: ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Color(0xFFE8F5EF),
-                        child: Icon(Icons.person_outline, color: Color(0xFF145B49)),
-                      ),
-                      title: Text(
-                        (member['full_name'] ?? 'Anggota').toString(),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).pop(member),
-                    ),
-                  ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
