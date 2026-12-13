@@ -61,10 +61,8 @@ class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
     try{
       // Open the dialog immediately. Loading the member list must never leave
       // the FAB spinning without telling the user what is happening.
-      final result=await showDialog<Map<String,String>>(
-        context:context,
-        barrierDismissible:false,
-        builder:(_)=>const _IssueCertificateDialog(),
+      final result=await Navigator.of(context).push<Map<String,String>>(
+        MaterialPageRoute(builder:(_)=>const _IssueCertificatePage()),
       );
       if(result==null||!mounted)return;
       final user=db.auth.currentUser;
@@ -124,20 +122,21 @@ class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
   }
 }
 
-class _IssueCertificateDialog extends StatefulWidget{
-  const _IssueCertificateDialog();
-  @override State<_IssueCertificateDialog> createState()=>_IssueCertificateDialogState();
+class _IssueCertificatePage extends StatefulWidget{
+  const _IssueCertificatePage();
+  @override State<_IssueCertificatePage> createState()=>_IssueCertificatePageState();
 }
-class _IssueCertificateDialogState extends State<_IssueCertificateDialog>{
+class _IssueCertificatePageState extends State<_IssueCertificatePage>{
   final db=Supabase.instance.client;
   final title=TextEditingController(),description=TextEditingController();
   List<Map<String,dynamic>> people=[];
   String? person,error;
-  bool loading=true,saving=false;
+  bool loading=true;
   @override void initState(){super.initState();_loadPeople();}
   @override void dispose(){title.dispose();description.dispose();super.dispose();}
   Future<void> _loadPeople()async{
-    setState(()=>loading=true);error=null;
+    if(mounted)setState(()=>loading=true);
+    error=null;
     try{
       final rows=await db.from('profiles').select('id,full_name').order('full_name').limit(500).timeout(const Duration(seconds:12));
       if(!mounted)return;
@@ -146,38 +145,40 @@ class _IssueCertificateDialogState extends State<_IssueCertificateDialog>{
     }catch(e){if(mounted)error='Gagal mengambil daftar anggota: $e';}
     if(mounted)setState(()=>loading=false);
   }
-  @override Widget build(BuildContext context)=>AlertDialog(
-    title:const Text('Terbitkan sertifikat'),
-    content:SizedBox(width:420,child:SingleChildScrollView(child:Column(
-      mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,
-      children:[
-        if(loading)const Padding(padding:EdgeInsets.all(18),child:Column(children:[CircularProgressIndicator(),SizedBox(height:10),Text('Mengambil daftar anggota...')])),
-        if(!loading&&error!=null)Column(children:[Text(error!,style:const TextStyle(color:Colors.red)),const SizedBox(height:8),OutlinedButton.icon(onPressed:_loadPeople,icon:const Icon(Icons.refresh),label:const Text('Coba lagi'))]),
-        if(!loading&&error==null)DropdownButtonFormField<String>(
-          value:person,isExpanded:true,decoration:const InputDecoration(labelText:'Penerima'),
-          items:people.map((p)=>DropdownMenuItem<String>(value:p['id'].toString(),child:Text((p['full_name']??'Anggota').toString()))).toList(),
-          onChanged:(v)=>setState(()=>person=v),
-        ),
-        const SizedBox(height:8),
-        TextField(controller:title,maxLength:100,onChanged:(_)=>setState((){}),decoration:const InputDecoration(labelText:'Judul pencapaian')),
-        TextField(controller:description,maxLength:500,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Keterangan')),
-      ],
-    ))),
-    actions:[
-      TextButton(onPressed:saving?null:()=>Navigator.pop(context),child:const Text('Batal')),
-      FilledButton(
-        onPressed:loading||error!=null||person==null||title.text.trim().isEmpty||saving?null:(){
-          final selected=people.firstWhere((p)=>p['id'].toString()==person);
-          Navigator.pop(context,<String,String>{
-            'recipient_id':person!,
-            'recipient_name':(selected['full_name']??'Anggota Marawis').toString(),
-            'title':title.text.trim(),
-            'description':description.text.trim(),
-          });
-        },
-        child:const Text('Terbitkan'),
+  void _submit(){
+    if(person==null||title.text.trim().isEmpty)return;
+    final selected=people.firstWhere((p)=>p['id'].toString()==person);
+    Navigator.of(context).pop(<String,String>{
+      'recipient_id':person!,
+      'recipient_name':(selected['full_name']??'Anggota Marawis').toString(),
+      'title':title.text.trim(),
+      'description':description.text.trim(),
+    });
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Terbitkan Sertifikat')),
+    body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
+      const Text('Data penerbitan',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900)),
+      const SizedBox(height:6),
+      const Text('Pilih penerima dan isi informasi penghargaan sebelum menerbitkan.'),
+      const SizedBox(height:22),
+      if(loading)const Card(child:Padding(padding:EdgeInsets.all(24),child:Column(children:[CircularProgressIndicator(),SizedBox(height:12),Text('Mengambil daftar anggota...')]))),
+      if(!loading&&error!=null)Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(children:[const Icon(Icons.cloud_off_rounded,size:38),const SizedBox(height:8),Text(error!,textAlign:TextAlign.center),const SizedBox(height:10),OutlinedButton.icon(onPressed:_loadPeople,icon:const Icon(Icons.refresh),label:const Text('Coba lagi'))]))),
+      if(!loading&&error==null)DropdownButtonFormField<String>(
+        value:person,isExpanded:true,decoration:const InputDecoration(labelText:'Penerima sertifikat',border:OutlineInputBorder()),
+        items:people.map((p)=>DropdownMenuItem<String>(value:p['id'].toString(),child:Text((p['full_name']??'Anggota').toString()))).toList(),
+        onChanged:(v)=>setState(()=>person=v),
       ),
-    ],
+      const SizedBox(height:16),
+      TextField(controller:title,maxLength:100,onChanged:(_)=>setState((){}),decoration:const InputDecoration(labelText:'Judul pencapaian',hintText:'Contoh: Anggota Teraktif',border:OutlineInputBorder())),
+      const SizedBox(height:14),
+      TextField(controller:description,maxLength:500,minLines:3,maxLines:5,decoration:const InputDecoration(labelText:'Keterangan',hintText:'Tuliskan alasan atau deskripsi penghargaan',border:OutlineInputBorder())),
+      const SizedBox(height:24),
+      SizedBox(height:52,child:FilledButton.icon(
+        onPressed:loading||error!=null||person==null||title.text.trim().isEmpty?null:_submit,
+        icon:const Icon(Icons.workspace_premium),label:const Text('Terbitkan Sertifikat'),
+      )),
+    ])),
   );
 }
 
