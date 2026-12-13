@@ -48,6 +48,7 @@ class CertificateCenterScreen extends StatefulWidget{
 }
 class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
   final db=Supabase.instance.client; final search=TextEditingController(); late Future<List<Map<String,dynamic>>> future;
+  bool issuing=false;
   bool get admin=>widget.role=='pengurus'||widget.role=='pembina';
   @override void initState(){super.initState();future=_load();}
   @override void dispose(){search.dispose();super.dispose();}
@@ -55,31 +56,89 @@ class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
   void _refresh()=>setState(()=>future=_load());
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
   Future<void> _issue()async{
-    final people=List<Map<String,dynamic>>.from(await db.from('profiles').select('id,full_name').order('full_name'));
-    if(!mounted)return;
-    final title=TextEditingController(),desc=TextEditingController();String? person;
-    await showDialog<void>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setSheet)=>AlertDialog(
-      title:const Text('Terbitkan sertifikat'),
-      content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        DropdownButtonFormField<String>(value:person,isExpanded:true,decoration:const InputDecoration(labelText:'Penerima'),items:people.map((p)=>DropdownMenuItem(value:p['id'].toString(),child:Text((p['full_name']??'Anggota').toString()))).toList(),onChanged:(v)=>setSheet(()=>person=v)),
-        TextField(controller:title,onChanged:(_)=>setSheet((){}),maxLength:100,decoration:const InputDecoration(labelText:'Judul pencapaian')),
-        TextField(controller:desc,maxLength:500,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Keterangan'))
-      ]))),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Batal')),FilledButton(onPressed:person==null||title.text.trim().isEmpty?null:()=>Navigator.pop(ctx),child:const Text('Terbitkan'))]
-    )));
-    final matches=people.where((p)=>p['id'].toString()==person).toList();
-    if(matches.isEmpty||title.text.trim().isEmpty){title.dispose();desc.dispose();return;}
+    if(issuing)return;
+    setState(()=>issuing=true);
+    final title=TextEditingController(),desc=TextEditingController();
     try{
-      final now=DateTime.now().toUtc(),user=db.auth.currentUser!,recipient=(matches.first['full_name']??'Anggota Marawis').toString();
+      final people=List<Map<String,dynamic>>.from(
+        await db.from('profiles').select('id,full_name').order('full_name')
+      );
+      if(!mounted)return;
+      if(people.isEmpty){_msg('Belum ada data anggota yang dapat dipilih.');return;}
+      String? person;
+      final confirmed=await showDialog<bool>(
+        context:context,
+        barrierDismissible:false,
+        builder:(ctx)=>StatefulBuilder(builder:(ctx,setSheet)=>AlertDialog(
+          title:const Text('Terbitkan sertifikat'),
+          content:SizedBox(width:420,child:SingleChildScrollView(child:Column(
+            mainAxisSize:MainAxisSize.min,
+            children:[
+              DropdownButtonFormField<String>(
+                value:person,isExpanded:true,
+                decoration:const InputDecoration(labelText:'Penerima'),
+                items:people.map((p)=>DropdownMenuItem<String>(
+                  value:p['id'].toString(),
+                  child:Text((p['full_name']??'Anggota').toString()),
+                )).toList(),
+                onChanged:(v)=>setSheet(()=>person=v),
+              ),
+              TextField(controller:title,maxLength:100,
+                decoration:const InputDecoration(labelText:'Judul pencapaian')),
+              TextField(controller:desc,maxLength:500,minLines:2,maxLines:4,
+                decoration:const InputDecoration(labelText:'Keterangan')),
+            ],
+          ))),
+          actions:[
+            TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Batal')),
+            FilledButton(
+              onPressed:person==null||title.text.trim().isEmpty?null:()=>Navigator.pop(ctx,true),
+              child:const Text('Terbitkan'),
+            ),
+          ],
+        )),
+      );
+      if(confirmed!=true||!mounted)return;
+      final matches=people.where((p)=>p['id'].toString()==person).toList();
+      if(matches.isEmpty||title.text.trim().isEmpty)return;
+      final now=DateTime.now().toUtc();
+      final user=db.auth.currentUser;
+      if(user==null)throw Exception('Sesi login tidak ditemukan. Silakan login ulang.');
+      final recipient=(matches.first['full_name']??'Anggota Marawis').toString();
       final number='MRW-'+now.year.toString()+now.month.toString().padLeft(2,'0')+now.day.toString().padLeft(2,'0')+'-'+now.microsecondsSinceEpoch.toString().substring(8);
-      final row=await db.from('marawis_certificates').insert({'certificate_number':number,'recipient_id':person,'recipient_name':recipient,'certificate_title':title.text.trim(),'description':desc.text.trim(),'issuer_name':'Alfryza Vito Yuliansa','issuer_title':'Developer & Ketua Marawis IT Company Periode 2025/2026','issued_by':user.id,'issued_at':now.toIso8601String(),'is_published':true}).select().single();
+      final row=await db.from('marawis_certificates').insert({
+        'certificate_number':number,
+        'recipient_id':person,
+        'recipient_name':recipient,
+        'certificate_title':title.text.trim(),
+        'description':desc.text.trim(),
+        'issuer_name':'Alfryza Vito Yuliansa',
+        'issuer_title':'Developer & Ketua Marawis IT Company Periode 2025/2026',
+        'issued_by':user.id,
+        'issued_at':now.toIso8601String(),
+        'is_published':true,
+      }).select().single();
       try{
-        final a=await db.from('announcements').insert({'title':'🎉 Pencapaian: '+recipient,'body':'Selamat kepada '+recipient+' atas pencapaian "'+title.text.trim()+'". '+(desc.text.trim().isEmpty?'Sertifikat penghargaan resmi telah diterbitkan oleh Pusat Marawis.':desc.text.trim())+' Nomor sertifikat: '+number+'.','audience':'all','is_published':true,'created_by':user.id}).select('id').single();
+        final a=await db.from('announcements').insert({
+          'title':'🎉 Pencapaian: '+recipient,
+          'body':'Selamat kepada '+recipient+' atas pencapaian "'+title.text.trim()+'". '+(desc.text.trim().isEmpty?'Sertifikat penghargaan resmi telah diterbitkan oleh Pusat Marawis.':desc.text.trim())+' Nomor sertifikat: '+number+'.',
+          'audience':'all',
+          'is_published':true,
+          'created_by':user.id,
+        }).select('id').single();
         await db.from('marawis_certificates').update({'announcement_id':a['id']}).eq('id',row['id']);
-      }catch(e){_msg('Sertifikat tersimpan, tetapi pengumuman otomatis gagal: '+e.toString());}
-      _refresh();_msg('Sertifikat berhasil diterbitkan untuk '+recipient+'.');
-    }catch(e){_msg('Gagal menerbitkan: '+e.toString());}
-    finally{title.dispose();desc.dispose();}
+      }catch(e){
+        _msg('Sertifikat tersimpan, tetapi pengumuman otomatis gagal: '+e.toString());
+      }
+      _refresh();
+      _msg('Sertifikat berhasil diterbitkan untuk '+recipient+'.');
+    }catch(e){
+      _msg('Tidak dapat membuka formulir / menerbitkan sertifikat: '+e.toString());
+    }finally{
+      title.dispose();
+      desc.dispose();
+      if(mounted)setState(()=>issuing=false);
+    }
   }
   Future<void> _verify(String n)async{
     if(n.trim().isEmpty)return;
@@ -88,7 +147,7 @@ class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
   @override Widget build(BuildContext context){
     final q=search.text.toLowerCase().trim();
     return Scaffold(appBar:AppBar(title:const Text('Certificate Center'),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),
-      floatingActionButton:admin?FloatingActionButton.extended(onPressed:_issue,icon:const Icon(Icons.add),label:const Text('Terbitkan')):null,
+      floatingActionButton:admin?FloatingActionButton.extended(onPressed:issuing?null:_issue,icon:issuing?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.add),label:Text(issuing?'Memuat...':'Terbitkan')):null,
       body:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(ctx,s){
         if(s.connectionState!=ConnectionState.done)return const Center(child:CircularProgressIndicator());
         if(s.hasError)return Center(child:Text('Gagal memuat sertifikat: '+s.error.toString()));
