@@ -29,6 +29,7 @@ import 'developer_control_screen.dart';
 import 'founder_authority_screen.dart';
 import 'certificate_center_screen.dart';
 import 'member_extras_screen.dart';
+import 'divisions_screen.dart';
 
 const supabaseUrl = 'https://yatbnzczricrwrqhzsqr.supabase.co';
 const supabasePublishableKey = 'sb_publishable_Uz6EYSbI3Nhj28uP3lEFsw_nCbEYMHS';
@@ -1538,6 +1539,7 @@ class HomeScreen extends StatelessWidget {
                     final cards = <Widget>[
                       _MenuCard(icon: Icons.leaderboard_rounded, title: 'Peringkat', subtitle: 'Keaktifan & kedisiplinan', color: const Color(0xFFF2EAFE), iconColor: const Color(0xFF8458BD), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(role: role)))),
                       _MenuCard(icon: Icons.assignment_turned_in_rounded, title: 'Program kerja', subtitle: 'Rencana & pelaksanaan', color: const Color(0xFFE7F4EE), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WorkProgramsScreen(role: role)))),
+                      _MenuCard(icon: Icons.account_tree_rounded, title: 'Divisi & Struktur Organisasi', subtitle: 'Kenali empat divisi Marawis 26/27', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DivisionsScreen()))),
                       _MenuCard(icon: Icons.forum_rounded, title: 'Komunitas', subtitle: 'Kotak saran, Quiz & Game', color: const Color(0xFFEAF4EF), iconColor: const Color(0xFF167D68), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CommunityHubScreen(role: role)))),
                       _MenuCard(icon: Icons.how_to_vote_rounded, title: 'Voting Digital', subtitle: 'Berikan suara & lihat hasil', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VotingScreen(role: role)))),
                       _MenuCard(icon: Icons.auto_awesome_rounded, title: 'Marawis Smart', subtitle: 'AI, Challenge, Reminder & Badge', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MarawisSmartScreen(role: role)))),
