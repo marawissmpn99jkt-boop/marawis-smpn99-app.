@@ -27,6 +27,7 @@ import 'haunted_night.dart';
 import 'haunted_event_hub.dart';
 import 'developer_control_screen.dart';
 import 'founder_authority_screen.dart';
+import 'certificate_center_screen.dart';
 import 'member_extras_screen.dart';
 
 const supabaseUrl = 'https://yatbnzczricrwrqhzsqr.supabase.co';
@@ -1542,6 +1543,7 @@ class HomeScreen extends StatelessWidget {
                       _MenuCard(icon: Icons.auto_awesome_rounded, title: 'Marawis Smart', subtitle: 'AI, Challenge, Reminder & Badge', color: const Color(0xFFEAF0FF), iconColor: const Color(0xFF4268C5), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MarawisSmartScreen(role: role)))),
                       _MenuCard(icon: Icons.photo_library_rounded, title: 'Karya & Testimoni', subtitle: 'Buat laporan & kirim kesan acara', color: const Color(0xFFFFF0E4), iconColor: const Color(0xFFE97824), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MemberExtrasScreen(role: role, userId: user.id, displayName: displayName)))),
                       _MenuCard(icon: Icons.badge_rounded, title: 'Kartu Identitas', subtitle: 'Kartu anggota dengan QR', color: const Color(0xFFFFF2E3), iconColor: const Color(0xFFC47A25), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MemberCardsScreen(role: role)))),
+                      _MenuCard(icon: Icons.workspace_premium_rounded, title: 'Certificate Center', subtitle: 'Sertifikat & pencapaian anggota', color: const Color(0xFFFFF4D8), iconColor: const Color(0xFFB78A32), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CertificateCenterScreen(role: role, userId: user.id)))),
                     ];
                     final columns = constraints.maxWidth >= 760 ? 2 : 1;
                     final cardWidth = (constraints.maxWidth - (columns - 1) * 12) / columns;
@@ -2299,7 +2301,7 @@ class _StaffWarningGateState extends State<StaffWarningGate>{
   @override Widget build(BuildContext context){
     if(loading)return const Scaffold(body:Center(child:CircularProgressIndicator()));
     if(error!=null)return Scaffold(body:Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.error_outline_rounded,size:42),const SizedBox(height:12),Text(error!,textAlign:TextAlign.center),const SizedBox(height:14),FilledButton(onPressed:(){setState(()=>loading=true);_load();},child:const Text('Coba lagi'))]))));
-    if(letter==null)return HomeScreen(user:widget.user,role:widget.role,profile:widget.profile);
+    if(letter==null)return CertificateWelcomeGate(userId:widget.user.id,homeBuilder:()=>HomeScreen(user:widget.user,role:widget.role,profile:widget.profile));
     final date=DateTime.tryParse(letter!['issued_at']?.toString()??'')?.toLocal();
     final dateText=date==null?'': '${date.day.toString().padLeft(2,'0')}/${date.month.toString().padLeft(2,'0')}/${date.year}';
     return Scaffold(backgroundColor:const Color(0xFFF6F9F7),body:SafeArea(child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:650),child:ListView(padding:const EdgeInsets.all(22),shrinkWrap:true,children:[
