@@ -61,7 +61,7 @@ class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
       title:const Text('Terbitkan sertifikat'),
       content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
         DropdownButtonFormField<String>(value:person,isExpanded:true,decoration:const InputDecoration(labelText:'Penerima'),items:people.map((p)=>DropdownMenuItem(value:p['id'].toString(),child:Text((p['full_name']??'Anggota').toString()))).toList(),onChanged:(v)=>setSheet(()=>person=v)),
-        TextField(controller:title,maxLength:100,decoration:const InputDecoration(labelText:'Judul pencapaian')),
+        TextField(controller:title,onChanged:(_)=>setSheet((){}),maxLength:100,decoration:const InputDecoration(labelText:'Judul pencapaian')),
         TextField(controller:desc,maxLength:500,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Keterangan'))
       ]))),
       actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Batal')),FilledButton(onPressed:person==null||title.text.trim().isEmpty?null:()=>Navigator.pop(ctx),child:const Text('Terbitkan'))]
