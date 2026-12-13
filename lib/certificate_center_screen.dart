@@ -130,13 +130,25 @@ class _IssueCertificatePage extends StatefulWidget{
 }
 class _IssueCertificatePageState extends State<_IssueCertificatePage>{
   final db=Supabase.instance.client;
-  final title=TextEditingController(),description=TextEditingController();
+  final title=TextEditingController(),description=TextEditingController(),memberSearch=TextEditingController();
   List<Map<String,dynamic>> people=[];
   String? person,error;
-  bool loading=true;
-  @override void initState(){super.initState();title.addListener(_refreshForm);_loadPeople();}
+  bool loading=true,showPicker=false;
+  List<Map<String,dynamic>> get filteredPeople {
+    final q=memberSearch.text.trim().toLowerCase();
+    final rows=people.where((p)=>(p['display_name']??'').toString().toLowerCase().contains(q)).toList();
+    rows.sort((a,b){
+      final an=(a['display_name']??'').toString().toLowerCase();
+      final bn=(b['display_name']??'').toString().toLowerCase();
+      final ap=q.isNotEmpty&&an.startsWith(q),bp=q.isNotEmpty&&bn.startsWith(q);
+      if(ap!=bp)return ap?-1:1;
+      return an.compareTo(bn);
+    });
+    return rows;
+  }
+  @override void initState(){super.initState();title.addListener(_refreshForm);memberSearch.addListener(_refreshForm);_loadPeople();}
   void _refreshForm(){if(mounted)setState((){});}
-  @override void dispose(){title.removeListener(_refreshForm);title.dispose();description.dispose();super.dispose();}
+  @override void dispose(){title.removeListener(_refreshForm);memberSearch.removeListener(_refreshForm);title.dispose();description.dispose();memberSearch.dispose();super.dispose();}
   Future<void> _loadPeople()async{
     if(mounted)setState(()=>loading=true);
     error=null;
@@ -155,30 +167,17 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
     }catch(e){if(mounted)error='Gagal mengambil daftar anggota: $e';}
     if(mounted)setState(()=>loading=false);
   }
-  Future<void> _choosePerson() async {
-    if (loading) {
-      _showPickerMessage('Daftar anggota masih dimuat. Tunggu sebentar.');
-      return;
-    }
-    if (people.isEmpty) {
-      _showPickerMessage(error ?? 'Daftar anggota kosong atau belum dapat diakses.');
-      return;
-    }
+  void _togglePicker() {
+    if(loading||people.isEmpty)return;
     FocusScope.of(context).unfocus();
-    final chosen = await Navigator.of(context).push<Map<String,dynamic>>(
-      MaterialPageRoute(
-        builder: (_) => _MemberPickerPage(people: people),
-      ),
-    );
-    if (!mounted || chosen == null) return;
-    setState(() => person = chosen['id'].toString());
+    setState(()=>showPicker=!showPicker);
   }
-
-  void _showPickerMessage(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+  void _selectPerson(Map<String,dynamic> member) {
+    setState(() {
+      person=member['id'].toString();
+      showPicker=false;
+      memberSearch.clear();
+    });
   }
   void _submit(){
     if(person==null||title.text.trim().isEmpty)return;
@@ -225,9 +224,9 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
             )
           else if(error==null) ...[
             OutlinedButton.icon(
-              onPressed: _choosePerson,
-              icon: const Icon(Icons.person_search_rounded),
-              label: Text(person == null ? 'Cari dan pilih anggota' : 'Ganti anggota'),
+              onPressed: _togglePicker,
+              icon: Icon(showPicker?Icons.close_rounded:Icons.person_search_rounded),
+              label: Text(person == null ? (showPicker?'Tutup daftar anggota':'Cari dan pilih anggota') : 'Ganti anggota'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 alignment: Alignment.centerLeft,
@@ -236,6 +235,49 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
             ),
+            if(showPicker) ...[
+              const SizedBox(height:10),
+              Container(
+                padding:const EdgeInsets.all(12),
+                decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFD8E3DD))),
+                child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                  TextField(
+                    controller:memberSearch,
+                    autofocus:true,
+                    decoration:InputDecoration(
+                      hintText:'Ketik nama anggota, contoh: R',
+                      prefixIcon:const Icon(Icons.search_rounded),
+                      suffixIcon:memberSearch.text.isEmpty?null:IconButton(onPressed:memberSearch.clear,icon:const Icon(Icons.close_rounded)),
+                      border:OutlineInputBorder(borderRadius:BorderRadius.circular(12)),
+                      isDense:true,
+                    ),
+                  ),
+                  const SizedBox(height:8),
+                  Text('${filteredPeople.length} nama ditemukan',style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700,color:Color(0xFF52665B))),
+                  const SizedBox(height:6),
+                  SizedBox(
+                    height:260,
+                    child:filteredPeople.isEmpty
+                      ? const Center(child:Text('Nama tidak ditemukan. Coba kata kunci lain.',textAlign:TextAlign.center))
+                      :ListView.separated(
+                        itemCount:filteredPeople.length,
+                        separatorBuilder:(_,__)=>const Divider(height:1),
+                        itemBuilder:(context,index){
+                          final member=filteredPeople[index];
+                          return ListTile(
+                            dense:true,
+                            contentPadding:const EdgeInsets.symmetric(horizontal:4),
+                            leading:const CircleAvatar(radius:17,backgroundColor:Color(0xFFE8F5EF),child:Icon(Icons.person_outline,color:Color(0xFF145B49),size:18)),
+                            title:Text((member['display_name']??'Anggota').toString(),style:const TextStyle(fontWeight:FontWeight.w700)),
+                            trailing:const Icon(Icons.add_circle_outline_rounded,color:Color(0xFF167D68)),
+                            onTap:()=>_selectPerson(member),
+                          );
+                        },
+                      ),
+                  ),
+                ]),
+              ),
+            ],
             if(person!=null) ...[
               const SizedBox(height:8),
               Builder(builder:(context){
@@ -246,7 +288,7 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
                   child:Row(children:[
                     const Icon(Icons.check_circle,color:Color(0xFF167D68),size:20),
                     const SizedBox(width:8),
-                    Expanded(child:Text((chosen['full_name']??'Anggota').toString(),style:const TextStyle(color:Color(0xFF145B49),fontWeight:FontWeight.w800))),
+                    Expanded(child:Text((chosen['display_name']??'Anggota').toString(),style:const TextStyle(color:Color(0xFF145B49),fontWeight:FontWeight.w800))),
                     TextButton(onPressed:()=>setState(()=>person=null),child:const Text('Hapus')),
                   ]),
                 );
