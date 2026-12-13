@@ -255,25 +255,25 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
                   const SizedBox(height:8),
                   Text('${filteredPeople.length} nama ditemukan',style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700,color:Color(0xFF52665B))),
                   const SizedBox(height:6),
-                  SizedBox(
-                    height:260,
-                    child:filteredPeople.isEmpty
-                      ? const Center(child:Text('Nama tidak ditemukan. Coba kata kunci lain.',textAlign:TextAlign.center))
-                      :ListView.separated(
-                        itemCount:filteredPeople.length,
-                        separatorBuilder:(_,__)=>const Divider(height:1),
-                        itemBuilder:(context,index){
-                          final member=filteredPeople[index];
-                          return ListTile(
-                            dense:true,
-                            contentPadding:const EdgeInsets.symmetric(horizontal:4),
-                            leading:const CircleAvatar(radius:17,backgroundColor:Color(0xFFE8F5EF),child:Icon(Icons.person_outline,color:Color(0xFF145B49),size:18)),
-                            title:Text((member['display_name']??'Anggota').toString(),style:const TextStyle(fontWeight:FontWeight.w700)),
-                            trailing:const Icon(Icons.add_circle_outline_rounded,color:Color(0xFF167D68)),
-                            onTap:()=>_selectPerson(member),
-                          );
-                        },
-                      ),
+                  if(filteredPeople.isEmpty)
+                    const Padding(
+                      padding:EdgeInsets.symmetric(vertical:28),
+                      child:Text('Nama tidak ditemukan. Coba kata kunci lain.',textAlign:TextAlign.center),
+                    )
+                  else
+                    ...filteredPeople.map((member)=>Column(
+                      children:[
+                        ListTile(
+                          dense:true,
+                          contentPadding:const EdgeInsets.symmetric(horizontal:4),
+                          leading:const CircleAvatar(radius:17,backgroundColor:Color(0xFFE8F5EF),child:Icon(Icons.person_outline,color:Color(0xFF145B49),size:18)),
+                          title:Text((member['display_name']??'Anggota').toString(),style:const TextStyle(fontWeight:FontWeight.w700)),
+                          trailing:const Icon(Icons.add_circle_outline_rounded,color:Color(0xFF167D68)),
+                          onTap:()=>_selectPerson(member),
+                        ),
+                        const Divider(height:1),
+                      ],
+                    )),
                   ),
                 ]),
               ),
