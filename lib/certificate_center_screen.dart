@@ -149,89 +149,29 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
     if(mounted)setState(()=>loading=false);
   }
   Future<void> _choosePerson() async {
-    if (loading || people.isEmpty) return;
-    final chosen = await showDialog<Map<String,dynamic>>(
-      context: context,
-      builder: (dialogContext) {
-        String query = '';
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final q = query.trim().toLowerCase();
-            final matches = people.where((p) =>
-              (p['full_name'] ?? '').toString().toLowerCase().contains(q)
-            ).toList()
-              ..sort((a,b) {
-                final an = (a['full_name'] ?? '').toString().toLowerCase();
-                final bn = (b['full_name'] ?? '').toString().toLowerCase();
-                final as = q.isNotEmpty && an.startsWith(q);
-                final bs = q.isNotEmpty && bn.startsWith(q);
-                if (as != bs) return as ? -1 : 1;
-                return an.compareTo(bn);
-              });
-            return AlertDialog(
-              title: const Text('Pilih anggota'),
-              content: SizedBox(
-                width: 520,
-                height: MediaQuery.of(context).size.height * 0.58,
-                child: Column(
-                  children: [
-                    TextField(
-                      autofocus: true,
-                      onChanged: (value) => setDialogState(() => query = value),
-                      decoration: InputDecoration(
-                        hintText: 'Cari nama anggota, contoh: R',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: query.isEmpty ? null : IconButton(
-                          tooltip: 'Hapus pencarian',
-                          onPressed: () => setDialogState(() => query = ''),
-                          icon: const Icon(Icons.close),
-                        ),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('${matches.length} nama ditemukan',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF829087))),
-                    ),
-                    const SizedBox(height: 6),
-                    Expanded(
-                      child: matches.isEmpty
-                        ? const Center(child: Text('Nama tidak ditemukan. Coba kata kunci lain.'))
-                        : ListView.separated(
-                            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                            itemCount: matches.length,
-                            separatorBuilder: (_, __) => const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final member = matches[index];
-                              final memberId = member['id'].toString();
-                              final name = (member['full_name'] ?? 'Anggota').toString();
-                              return ListTile(
-                                leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-                                title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => Navigator.of(dialogContext).pop(member),
-                              );
-                            },
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Batal'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+    if (loading) {
+      _showPickerMessage('Daftar anggota masih dimuat. Tunggu sebentar.');
+      return;
+    }
+    if (people.isEmpty) {
+      _showPickerMessage(error ?? 'Daftar anggota kosong atau belum dapat diakses.');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    final chosen = await Navigator.of(context).push<Map<String,dynamic>>(
+      MaterialPageRoute(
+        builder: (_) => _MemberPickerPage(people: people),
+      ),
     );
     if (!mounted || chosen == null) return;
     setState(() => person = chosen['id'].toString());
+  }
+
+  void _showPickerMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
   void _submit(){
     if(person==null||title.text.trim().isEmpty)return;
@@ -328,6 +268,109 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
       ))),
     )),
   );
+}
+
+class _MemberPickerPage extends StatefulWidget {
+  const _MemberPickerPage({required this.people});
+  final List<Map<String,dynamic>> people;
+
+  @override
+  State<_MemberPickerPage> createState() => _MemberPickerPageState();
+}
+
+class _MemberPickerPageState extends State<_MemberPickerPage> {
+  final search = TextEditingController();
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = search.text.trim().toLowerCase();
+    final matches = widget.people.where((p) =>
+      (p['full_name'] ?? '').toString().trim().toLowerCase().contains(q)
+    ).toList()
+      ..sort((a,b) {
+        final an = (a['full_name'] ?? '').toString().toLowerCase();
+        final bn = (b['full_name'] ?? '').toString().toLowerCase();
+        final aStarts = q.isNotEmpty && an.startsWith(q);
+        final bStarts = q.isNotEmpty && bn.startsWith(q);
+        if (aStarts != bStarts) return aStarts ? -1 : 1;
+        return an.compareTo(bn);
+      });
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Pilih anggota'),
+        leading: IconButton(
+          tooltip: 'Kembali',
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: TextField(
+                controller: search,
+                autofocus: true,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Cari nama anggota, contoh: R',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: search.text.isEmpty ? null : IconButton(
+                    tooltip: 'Hapus pencarian',
+                    onPressed: () {
+                      search.clear();
+                      setState(() {});
+                    },
+                    icon: const Icon(Icons.close),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${matches.length} nama ditemukan',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF829087)),
+                ),
+              ),
+            ),
+            Expanded(
+              child: matches.isEmpty
+                ? const Center(child: Text('Nama tidak ditemukan. Coba kata kunci lain.'))
+                : ListView.separated(
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    itemCount: matches.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final member = matches[index];
+                      final name = (member['full_name'] ?? 'Anggota').toString();
+                      return ListTile(
+                        leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+                        title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).pop(member),
+                      );
+                    },
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _CertificatePreview extends StatelessWidget{
