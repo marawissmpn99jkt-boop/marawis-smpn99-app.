@@ -37,4 +37,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/marwi.webp
+    - assets/images/dppkehm.webp
+    - assets/images/marawis_it_company.webp
     - assets/obby_arena_3d.html
