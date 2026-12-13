@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class CertificateWelcomeGate extends StatefulWidget {
+  const CertificateWelcomeGate({super.key,required this.userId,required this.homeBuilder});
+  final String userId;
+  final Widget Function() homeBuilder;
+  @override State<CertificateWelcomeGate> createState()=>_CertificateWelcomeGateState();
+}
+class _CertificateWelcomeGateState extends State<CertificateWelcomeGate>{
+  Map<String,dynamic>? cert; bool loading=true,busy=false; String? error;
+  @override void initState(){super.initState();_load();}
+  Future<void> _load() async{
+    try{final r=await Supabase.instance.client.from('marawis_certificates').select().eq('recipient_id',widget.userId).eq('is_published',true).isFilter('welcome_seen_at',null).isFilter('revoked_at',null).order('issued_at').limit(1).maybeSingle();if(mounted)setState(()=>cert=r);}
+    catch(e){if(mounted)setState(()=>error=e.toString());}
+    finally{if(mounted)setState(()=>loading=false);}
+  }
+  Future<void> _continue() async{
+    if(cert==null||busy)return;setState(()=>busy=true);
+    try{await Supabase.instance.client.from('marawis_certificates').update({'welcome_seen_at':DateTime.now().toUtc().toIso8601String()}).eq('id',cert!['id']).eq('recipient_id',widget.userId);if(!mounted)return;setState(()=>loading=true);await _load();}
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal melanjutkan: '+e.toString())));}
+    finally{if(mounted)setState(()=>busy=false);}
+  }
+  @override Widget build(BuildContext context){
+    if(loading)return const Scaffold(body:Center(child:CircularProgressIndicator()));
+    if(error!=null)return Scaffold(body:Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[Text('Sertifikat belum dapat dimuat: '+error!),FilledButton(onPressed:(){setState(()=>loading=true);_load();},child:const Text('Coba lagi'))]))));
+    if(cert==null)return widget.homeBuilder();
+    return Scaffold(backgroundColor:const Color(0xFFF3F8F5),body:SafeArea(child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:680),child:ListView(padding:const EdgeInsets.all(20),shrinkWrap:true,children:[
+      const SizedBox(height:20),const Icon(Icons.celebration_rounded,color:Color(0xFFC99B3D),size:48),
+      const SizedBox(height:12),const Text('SELAMAT!',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF167D68),fontSize:30,fontWeight:FontWeight.w900)),
+      const Text('Ada pencapaian baru yang ingin kami rayakan.',textAlign:TextAlign.center),
+      const SizedBox(height:24),_CertificatePreview(certificate:cert!),
+      const SizedBox(height:20),SizedBox(height:52,child:FilledButton.icon(onPressed:busy?null:()=>_printCertificate(cert!),icon:const Icon(Icons.download_rounded),label:const Text('Unduh Sertifikat PDF'))),
+      const SizedBox(height:10),SizedBox(height:52,child:OutlinedButton.icon(onPressed:busy?null:_continue,icon:const Icon(Icons.arrow_forward_rounded),label:const Text('Lanjut ke Dashboard'))),
+      const SizedBox(height:12),const Text('Pencapaian ini juga dibagikan di Pusat Pengumuman agar seluruh keluarga Marawis dapat ikut memberikan apresiasi.',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF829087),fontSize:11,height:1.5))
+    ])))));
+  }
+}
+
+class CertificateCenterScreen extends StatefulWidget{
+  const CertificateCenterScreen({super.key,required this.role,required this.userId});
+  final String role,userId;
+  @override State<CertificateCenterScreen> createState()=>_CertificateCenterScreenState();
+}
+class _CertificateCenterScreenState extends State<CertificateCenterScreen>{
+  final db=Supabase.instance.client; final search=TextEditingController(); late Future<List<Map<String,dynamic>>> future;
+  bool get admin=>widget.role=='pengurus'||widget.role=='pembina';
+  @override void initState(){super.initState();future=_load();}
+  @override void dispose(){search.dispose();super.dispose();}
+  Future<List<Map<String,dynamic>>> _load()async{final r=await db.from('marawis_certificates').select().eq('is_published',true).isFilter('revoked_at',null).order('issued_at',ascending:false).limit(200);return List<Map<String,dynamic>>.from(r);}
+  void _refresh()=>setState(()=>future=_load());
+  void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
+  Future<void> _issue()async{
+    final people=List<Map<String,dynamic>>.from(await db.from('profiles').select('id,full_name').order('full_name'));
+    if(!mounted)return;
+    final title=TextEditingController(),desc=TextEditingController();String? person;
+    await showDialog<void>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setSheet)=>AlertDialog(
+      title:const Text('Terbitkan sertifikat'),
+      content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+        DropdownButtonFormField<String>(value:person,isExpanded:true,decoration:const InputDecoration(labelText:'Penerima'),items:people.map((p)=>DropdownMenuItem(value:p['id'].toString(),child:Text((p['full_name']??'Anggota').toString()))).toList(),onChanged:(v)=>setSheet(()=>person=v)),
+        TextField(controller:title,maxLength:100,decoration:const InputDecoration(labelText:'Judul pencapaian')),
+        TextField(controller:desc,maxLength:500,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Keterangan'))
+      ]))),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Batal')),FilledButton(onPressed:person==null||title.text.trim().isEmpty?null:()=>Navigator.pop(ctx),child:const Text('Terbitkan'))]
+    )));
+    final matches=people.where((p)=>p['id'].toString()==person).toList();
+    if(matches.isEmpty||title.text.trim().isEmpty){title.dispose();desc.dispose();return;}
+    try{
+      final now=DateTime.now().toUtc(),user=db.auth.currentUser!,recipient=(matches.first['full_name']??'Anggota Marawis').toString();
+      final number='MRW-'+now.year.toString()+now.month.toString().padLeft(2,'0')+now.day.toString().padLeft(2,'0')+'-'+now.microsecondsSinceEpoch.toString().substring(8);
+      final row=await db.from('marawis_certificates').insert({'certificate_number':number,'recipient_id':person,'recipient_name':recipient,'certificate_title':title.text.trim(),'description':desc.text.trim(),'issuer_name':'Alfryza Vito Yuliansa','issuer_title':'Developer & Ketua Marawis IT Company Periode 2025/2026','issued_by':user.id,'issued_at':now.toIso8601String(),'is_published':true}).select().single();
+      try{
+        final a=await db.from('announcements').insert({'title':'🎉 Pencapaian: '+recipient,'body':'Selamat kepada '+recipient+' atas pencapaian "'+title.text.trim()+'". '+(desc.text.trim().isEmpty?'Sertifikat penghargaan resmi telah diterbitkan oleh Pusat Marawis.':desc.text.trim())+' Nomor sertifikat: '+number+'.','audience':'all','is_published':true,'created_by':user.id}).select('id').single();
+        await db.from('marawis_certificates').update({'announcement_id':a['id']}).eq('id',row['id']);
+      }catch(e){_msg('Sertifikat tersimpan, tetapi pengumuman otomatis gagal: '+e.toString());}
+      _refresh();_msg('Sertifikat berhasil diterbitkan untuk '+recipient+'.');
+    }catch(e){_msg('Gagal menerbitkan: '+e.toString());}
+    finally{title.dispose();desc.dispose();}
+  }
+  Future<void> _verify(String n)async{
+    if(n.trim().isEmpty)return;
+    try{final r=await db.from('marawis_certificates').select().eq('certificate_number',n.trim()).maybeSingle();if(!mounted)return;showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:Text(r==null?'Sertifikat tidak ditemukan':r['revoked_at']==null?'Sertifikat terdaftar':'Sertifikat dicabut'),content:Text(r==null?'Nomor tidak ditemukan.':r['recipient_name'].toString()+'\n'+r['certificate_title'].toString()+'\n'+n+'\nStatus: '+(r['revoked_at']==null?'Berlaku':'Tidak berlaku')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Tutup'))]));}catch(e){_msg('Verifikasi gagal: '+e.toString());}
+  }
+  @override Widget build(BuildContext context){
+    final q=search.text.toLowerCase().trim();
+    return Scaffold(appBar:AppBar(title:const Text('Certificate Center'),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),
+      floatingActionButton:admin?FloatingActionButton.extended(onPressed:_issue,icon:const Icon(Icons.add),label:const Text('Terbitkan')):null,
+      body:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(ctx,s){
+        if(s.connectionState!=ConnectionState.done)return const Center(child:CircularProgressIndicator());
+        if(s.hasError)return Center(child:Text('Gagal memuat sertifikat: '+s.error.toString()));
+        final items=(s.data??[]).where((c)=>(c['recipient_name'].toString()+' '+c['certificate_title'].toString()+' '+c['certificate_number'].toString()).toLowerCase().contains(q)).toList();
+        return RefreshIndicator(onRefresh:()async=>_refresh(),child:ListView(padding:const EdgeInsets.all(18),children:[
+          Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF145B49),Color(0xFF21866D)]),borderRadius:BorderRadius.circular(22)),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(Icons.workspace_premium,color:Color(0xFFFFD982),size:34),SizedBox(height:10),Text('Apresiasi untuk setiap kontribusi.',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.w900)),Text('Arsip sertifikat dan pencapaian keluarga Marawis.',style:TextStyle(color:Colors.white70,fontSize:12))])),
+          const SizedBox(height:15),TextField(controller:search,onChanged:(_)=>setState((){}),decoration:InputDecoration(hintText:'Cari nama / pencapaian / nomor',prefixIcon:const Icon(Icons.search),suffixIcon:IconButton(onPressed:()=>_verify(search.text),icon:const Icon(Icons.verified_outlined)))),
+          const SizedBox(height:16),Text('Sertifikat diterbitkan · '+items.length.toString(),style:const TextStyle(fontWeight:FontWeight.w900,fontSize:17)),
+          if(items.isEmpty)const Padding(padding:EdgeInsets.all(28),child:Text('Belum ada sertifikat yang cocok.',textAlign:TextAlign.center)),
+          ...items.map((c)=>Card(color:Colors.white,child:ListTile(leading:const CircleAvatar(backgroundColor:Color(0xFFFFF4D8),child:Icon(Icons.workspace_premium,color:Color(0xFFB78A32))),title:Text(c['certificate_title'].toString(),style:const TextStyle(fontWeight:FontWeight.w800)),subtitle:Text(c['recipient_name'].toString()+'\n'+c['certificate_number'].toString()),isThreeLine:true,trailing:IconButton(onPressed:()=>_printCertificate(c),icon:const Icon(Icons.download_rounded)),onTap:()=>showDialog<void>(context:context,builder:(_)=>Dialog(child:Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[_CertificatePreview(certificate:c),QrImageView(data:'MARAWIS-CERT:'+c['certificate_number'].toString(),size:110),const Text('Masukkan nomor pada Certificate Center untuk memeriksa status.',textAlign:TextAlign.center,style:TextStyle(fontSize:10))])))))))
+        ]));
+      }));
+  }
+}
+
+class _CertificatePreview extends StatelessWidget{
+  const _CertificatePreview({required this.certificate});final Map<String,dynamic> certificate;
+  @override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF155B49),Color(0xFF0D3F34)]),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFD9B45C),width:2)),child:Column(children:[
+    const Text('MARAWIS SMPN 99 JAKARTA',style:TextStyle(color:Color(0xFFFFE6A6),fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.4)),const SizedBox(height:12),const Icon(Icons.workspace_premium,color:Color(0xFFFFD982),size:36),const Text('SERTIFIKAT PENGHARGAAN',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)),const SizedBox(height:10),const Text('Diberikan kepada',style:TextStyle(color:Color(0xFFD8E9E1),fontSize:10)),Text(certificate['recipient_name'].toString(),textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFFFE6A6),fontSize:20,fontWeight:FontWeight.w900)),const SizedBox(height:7),Text(certificate['certificate_title'].toString(),textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontSize:13,fontWeight:FontWeight.w800)),if((certificate['description']??'').toString().isNotEmpty)Text(certificate['description'].toString(),textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFD8E9E1),fontSize:10)),const SizedBox(height:12),Text('Nomor: '+certificate['certificate_number'].toString(),style:const TextStyle(color:Color(0xFFE5D4A5),fontSize:9)),Text(certificate['issuer_name'].toString(),style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w800)),Text(certificate['issuer_title'].toString(),textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFD8E9E1),fontSize:8))
+  ]));
+}
+Future<void> _printCertificate(Map<String,dynamic> c)async{
+  final d=DateTime.tryParse(c['issued_at'].toString())?.toLocal();
+  final date=d==null?'':d.day.toString()+'/'+d.month.toString()+'/'+d.year.toString();
+  final pdf=pw.Document();pdf.addPage(pw.Page(pageFormat:const pw.PdfPageFormat(842,595),margin:const pw.EdgeInsets.all(28),build:(_)=>pw.Container(decoration:pw.BoxDecoration(border:pw.Border.all(color:const PdfColor(.78,.62,.28),width:4)),padding:const pw.EdgeInsets.all(28),child:pw.Column(mainAxisAlignment:pw.MainAxisAlignment.spaceBetween,children:[
+    pw.Text('MARAWIS SMPN 99 JAKARTA',style:pw.TextStyle(fontSize:15,fontWeight:pw.FontWeight.bold,color:const PdfColor(.08,.36,.28),letterSpacing:2)),pw.Text('SERTIFIKAT PENGHARGAAN',style:pw.TextStyle(fontSize:27,fontWeight:pw.FontWeight.bold)),pw.Text('Diberikan dengan bangga kepada',style:const pw.TextStyle(fontSize:13)),pw.Text(c['recipient_name'].toString(),style:pw.TextStyle(fontSize:30,fontWeight:pw.FontWeight.bold,color:const PdfColor(.08,.36,.28))),pw.Text(c['certificate_title'].toString(),style:pw.TextStyle(fontSize:18,fontWeight:pw.FontWeight.bold)),pw.Text(c['description'].toString(),style:const pw.TextStyle(fontSize:12)),
+    pw.Row(mainAxisAlignment:pw.MainAxisAlignment.spaceBetween,crossAxisAlignment:pw.CrossAxisAlignment.end,children:[pw.Column(crossAxisAlignment:pw.CrossAxisAlignment.start,children:[pw.Text('Nomor: '+c['certificate_number'].toString(),style:const pw.TextStyle(fontSize:9)),pw.Text('Tanggal: '+date,style:const pw.TextStyle(fontSize:9)),pw.SizedBox(height:7),pw.BarcodeWidget(barcode:pw.Barcode.qrCode(),data:'MARAWIS-CERT:'+c['certificate_number'].toString(),width:58,height:58)]),pw.Column(children:[pw.Text(c['issuer_name'].toString(),style:pw.TextStyle(fontSize:11,fontWeight:pw.FontWeight.bold)),pw.Text(c['issuer_title'].toString(),style:const pw.TextStyle(fontSize:8))])])
+  ]))));await Printing.layoutPdf(onLayout:(_)=>pdf.save(),name:'Sertifikat-'+c['certificate_number'].toString()+'.pdf');
+}
