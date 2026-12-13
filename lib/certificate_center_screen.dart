@@ -290,10 +290,11 @@ class _MemberPickerPageState extends State<_MemberPickerPage> {
   @override
   Widget build(BuildContext context) {
     final q = search.text.trim().toLowerCase();
-    final matches = widget.people.where((p) =>
-      (p['full_name'] ?? '').toString().trim().toLowerCase().contains(q)
-    ).toList()
-      ..sort((a,b) {
+    final matches = widget.people.where((p) {
+      final name = (p['full_name'] ?? '').toString().trim().toLowerCase();
+      return name.contains(q);
+    }).toList()
+      ..sort((a, b) {
         final an = (a['full_name'] ?? '').toString().toLowerCase();
         final bn = (b['full_name'] ?? '').toString().toLowerCase();
         final aStarts = q.isNotEmpty && an.startsWith(q);
@@ -309,71 +310,86 @@ class _MemberPickerPageState extends State<_MemberPickerPage> {
         surfaceTintColor: Colors.transparent,
         title: const Text('Pilih anggota'),
         leading: IconButton(
-          tooltip: 'Kembali',
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
       ),
-      body: Material(
-        color: const Color(0xFFF6F9F7),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          children: [
-            TextField(
-              controller: search,
-              autofocus: true,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.white,
-                hintText: 'Cari nama anggota, contoh: R',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: search.text.isEmpty ? null : IconButton(
-                  tooltip: 'Hapus pencarian',
-                  onPressed: () {
-                    search.clear();
-                    setState(() {});
-                  },
-                  icon: const Icon(Icons.close),
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-              child: Text(
-                '${matches.length} nama ditemukan',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF52665B)),
-              ),
-            ),
-            if (matches.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 36),
-                child: Center(
-                  child: Text('Nama tidak ditemukan. Coba kata kunci lain.'),
-                ),
-              )
-            else
-              ...matches.map((member) {
-                final name = (member['full_name'] ?? 'Anggota').toString();
-                return Card(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
                   color: Colors.white,
-                  margin: const EdgeInsets.only(top: 6),
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: Color(0xFFE8F5EF),
-                      child: Icon(Icons.person_outline, color: Color(0xFF145B49)),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFD8E3DD)),
+                ),
+                child: TextField(
+                  controller: search,
+                  autofocus: true,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: 'Cari nama anggota, contoh: R',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: search.text.isEmpty ? null : IconButton(
+                      onPressed: () {
+                        search.clear();
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.close),
                     ),
-                    title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).pop(member),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                );
-              }),
-          ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                '${matches.length} nama ditemukan',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF52665B),
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (matches.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Text(
+                    'Nama tidak ditemukan. Coba kata kunci lain.',
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              else
+                for (final member in matches)
+                  Card(
+                    color: Colors.white,
+                    margin: const EdgeInsets.only(bottom: 7),
+                    child: ListTile(
+                      leading: const CircleAvatar(
+                        backgroundColor: Color(0xFFE8F5EF),
+                        child: Icon(Icons.person_outline, color: Color(0xFF145B49)),
+                      ),
+                      title: Text(
+                        (member['full_name'] ?? 'Anggota').toString(),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).pop(member),
+                    ),
+                  ),
+            ],
+          ),
         ),
       ),
     );
