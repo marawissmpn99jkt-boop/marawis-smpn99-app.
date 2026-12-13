@@ -27,7 +27,7 @@ class DivisionsScreen extends StatelessWidget {
       'Media: mengelola dokumentasi, publikasi, media sosial, media informasi, dan media digital Marawis.',
       'Melaksanakan keputusan Ketua, mengoordinasikan operasional, menyampaikan laporan dan rekomendasi, serta berkoordinasi dengan DPM, KPM, pembina, dan pelatih.',
       'Tidak menetapkan atau mengubah kebijakan yang menjadi kewenangan Ketua, DPM, atau KPM.',
-    ]),
+    ], 'assets/images/dppkehm.webp'),
     _Division('Marawis IT Company','MARAWIS IT','Mengembangkan, mengelola, dan menjaga ekosistem teknologi digital Marawis.',Color(0xFF1761B7),Icons.memory_rounded,'Keyro Zahran Ugo','Achmad Faeyza Purwo Tjoendoko','Rendyka Arie P.',['Dias','Fatir','Bayu'],[
       'Pengembangan sistem: membangun dan mengembangkan website, aplikasi, serta fitur digital Marawis.',
       'Pemeliharaan teknologi: memantau layanan digital, memperbaiki bug, dan memastikan fitur berjalan baik.',
@@ -37,7 +37,7 @@ class DivisionsScreen extends StatelessWidget {
       'Dukungan teknis: membantu pengurus dan anggota menangani kendala website maupun aplikasi.',
       'Dokumentasi: menyusun panduan penggunaan, catatan pembaruan, dan dokumentasi pengembangan.',
       'Koordinasi: menerima kebutuhan digital dari divisi lain, menyampaikan progres kepada Ketua, dan memberi rekomendasi teknis.',
-    ]),
+    ], 'assets/images/marawis_it_company.webp'),
   ];
 
   @override
@@ -108,10 +108,11 @@ class _DivisionRules extends StatelessWidget {
 }
 
 class _Division {
-  const _Division(this.name,this.shortName,this.focus,this.color,this.icon,this.leader,this.deputy,this.secretary,this.members,this.duties);
+  const _Division(this.name,this.shortName,this.focus,this.color,this.icon,this.leader,this.deputy,this.secretary,this.members,this.duties,[this.logo]);
   final String name,shortName,focus,leader,deputy,secretary;
   final Color color; final IconData icon;
   final List<String> members,duties;
+  final String? logo;
 }
 
 class _DivisionCard extends StatelessWidget {
@@ -127,7 +128,7 @@ class _DivisionCard extends StatelessWidget {
     final theme=Theme.of(context);
     return Container(margin:const EdgeInsets.only(bottom:14),decoration:BoxDecoration(color:theme.cardColor,borderRadius:BorderRadius.circular(22),border:Border.all(color:theme.dividerColor),boxShadow:const [BoxShadow(color:Color(0x08000000),blurRadius:14,offset:Offset(0,5))]),child:Theme(data:theme.copyWith(dividerColor:Colors.transparent),child:ExpansionTile(
       tilePadding:const EdgeInsets.all(14),childrenPadding:const EdgeInsets.fromLTRB(17,0,17,18),
-      leading:Container(width:48,height:48,decoration:BoxDecoration(color:d.color.withOpacity(.10),borderRadius:BorderRadius.circular(15)),child:Icon(d.icon,color:d.color,size:26)),
+      leading:Container(width:48,height:48,decoration:BoxDecoration(color:d.color.withOpacity(.10),borderRadius:BorderRadius.circular(15)),child:d.logo == null ? Icon(d.icon,color:d.color,size:26) : ClipRRect(borderRadius:BorderRadius.circular(11),child:Image.asset(d.logo!,fit:BoxFit.contain,width:48,height:48,errorBuilder:(_,__,___)=>Icon(d.icon,color:d.color,size:26)))),
       title:Text(d.shortName,style:TextStyle(color:d.color,fontSize:11,letterSpacing:1.1,fontWeight:FontWeight.w900)),
       subtitle:Padding(padding:const EdgeInsets.only(top:4),child:Text(d.name,style:const TextStyle(fontSize:14,fontWeight:FontWeight.w900,height:1.3))),
       children:[
