@@ -274,7 +274,6 @@ class _IssueCertificatePageState extends State<_IssueCertificatePage>{
                         const Divider(height:1),
                       ],
                     )),
-                  ),
                 ]),
               ),
             ],
