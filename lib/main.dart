@@ -220,11 +220,52 @@ class _ProfileGate extends StatefulWidget {
 
 class _ProfileGateState extends State<_ProfileGate> {
   late Future<Map<String, dynamic>?> _profileFuture;
+  Timer? _banCheckTimer;
+  String? _liveBanReason;
 
   @override
   void initState() {
     super.initState();
     _profileFuture = _loadProfile();
+    // Keep checking while the user is already inside the app. This closes the
+    // gap where a banned account could remain on an already-open dashboard.
+    _banCheckTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _checkLiveBanStatus(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _banCheckTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkLiveBanStatus() async {
+    if (!mounted) return;
+    try {
+      final activeBan = await Supabase.instance.client
+          .from('account_bans')
+          .select('reason')
+          .eq('user_id', widget.user.id)
+          .eq('is_active', true)
+          .maybeSingle();
+      if (!mounted) return;
+      if (activeBan != null) {
+        final reason = activeBan['reason']?.toString() ?? '';
+        if (_liveBanReason != reason) {
+          setState(() => _liveBanReason = reason);
+        }
+      } else if (_liveBanReason != null) {
+        setState(() {
+          _liveBanReason = null;
+          _profileFuture = _loadProfile();
+        });
+      }
+    } catch (error) {
+      // A temporary network error must not sign out or unlock the account.
+      debugPrint('Live account-ban check failed: $error');
+    }
   }
 
   Future<Map<String, dynamic>?> _loadProfile() async {
@@ -258,6 +299,9 @@ class _ProfileGateState extends State<_ProfileGate> {
 
   @override
   Widget build(BuildContext context) {
+    if (_liveBanReason != null) {
+      return BannedAccountScreen(reason: _liveBanReason!);
+    }
     return FutureBuilder<Map<String, dynamic>?>(
       future: _profileFuture,
       builder: (context, snapshot) {
