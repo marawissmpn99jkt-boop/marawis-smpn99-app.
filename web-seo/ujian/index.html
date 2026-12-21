@@ -15,8 +15,12 @@
 </head>
 <body>
 <div id="app"><div class="empty">Memuat Portal Ujian Marawis…</div></div><div id="toast" class="toast hidden"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+if (!window.supabase || !window.supabase.createClient) {
+  document.getElementById('app').innerHTML = '<div class="empty">Komponen portal gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.</div>';
+  throw new Error('Supabase browser SDK failed to load');
+}
 const { createClient } = window.supabase;
 const SUPABASE_URL='https://yatbnzczricrwrqhzsqr.supabase.co';
 const SUPABASE_KEY='sb_publishable_Uz6EYSbI3Nhj28uP3lEFsw_nCbEYMHS';
