@@ -46,6 +46,7 @@ async function results(){const {data:attempts,error}=await sb.from('marawis_quiz
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&session){warnings++;saveProgress()}});
 window.addEventListener('beforeunload',e=>{if(session){e.preventDefault();e.returnValue='Ujian masih berlangsung.'}});
 sb.auth.onAuthStateChange(async(event,s)=>{if(event==='SIGNED_OUT'){user=null;profile=null;login()}else if(event==='SIGNED_IN'&&!user){user=s.user;await loadProfile()}});
-boot().catch(e=>{set('<div class="empty">Gagal memuat portal: '+esc(e.message)+'</div>')});\nif('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+boot().catch(e=>{set('<div class="empty">Gagal memuat portal: '+esc(e.message)+'</div>')});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
 </body></html>
