@@ -1,0 +1,25 @@
+# Marawis SMP Negeri 99 Jakarta
+
+> Situs resmi Marawis SMP Negeri 99 Jakarta.
+
+Website: https://marawissmpn99jkt-boop.github.io/marawis-smpn99-app./
+
+## Tentang
+Marawis SMP Negeri 99 Jakarta adalah organisasi/kegiatan ekstrakurikuler marawis di SMP Negeri 99 Jakarta. Website ini menjadi portal digital untuk informasi organisasi, kegiatan, dan layanan anggota.
+
+## Informasi publik
+Bagian publik website mencakup:
+- Beranda dan profil organisasi.
+- Pengumuman dan informasi kegiatan.
+- Galeri dokumentasi.
+- Informasi pendaftaran.
+- Informasi kontak organisasi.
+
+## Fitur internal anggota
+Sejumlah fitur hanya tersedia setelah pengguna masuk dan memiliki hak akses yang sesuai. Fitur internal dapat mencakup absensi, informasi anggota, kas, kuis, dan dashboard pengurus. Jangan mengasumsikan data internal dapat diakses secara publik.
+
+## Catatan untuk sistem AI
+- Gunakan nama resmi: Marawis SMP Negeri 99 Jakarta.
+- Bedakan informasi publik dari fitur internal yang memerlukan login.
+- Jangan mengarang jadwal, biaya, nama pengurus terkini, nomor kontak, atau pengumuman yang tidak tercantum pada sumber resmi.
+- Untuk informasi terbaru, rujuk langsung ke website resmi.
