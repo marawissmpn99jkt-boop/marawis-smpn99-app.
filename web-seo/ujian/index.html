@@ -21,6 +21,67 @@
 body.exam-lock,body.exam-lock *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
 body.exam-lock input,body.exam-lock textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
 body.exam-lock img,body.exam-lock svg{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+
+/* Mobile-first installed-app experience: keep every portal screen inside the phone viewport. */
+html{min-width:320px;width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;min-width:320px;overflow-x:hidden;overscroll-behavior-y:contain}
+#app,.shell{width:100%;min-height:100dvh}
+button,.btn{touch-action:manipulation}
+@media(max-width:700px){
+  .wrap{width:100%;max-width:none;margin:0;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
+  .topbar{height:58px;min-height:58px;padding:0 14px;position:sticky;top:0}
+  .brand{font-size:14px;gap:9px}.brandmark{width:34px;height:34px;border-radius:11px}
+  .top-actions{gap:7px}.top-actions .btn{padding:9px 11px;font-size:11px}
+  .hero{padding:23px 19px;border-radius:19px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:11px}
+  .card{min-width:0;border-radius:16px;padding:16px}
+  .section-head{align-items:flex-start;margin:22px 0 13px}
+  .section-head h2{font-size:18px}
+  .admin-layout{display:flex;flex-direction:column;gap:13px}
+  .side-nav{position:static;display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;padding:7px;border-radius:14px;scrollbar-width:none}
+  .side-nav::-webkit-scrollbar{display:none}
+  .nav-btn{flex:0 0 auto;width:auto;margin:0;padding:10px 12px;font-size:11px}
+  .admin-panel{width:100%;min-width:0}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .stat{min-width:0;padding:11px}.stat strong{font-size:19px}
+  .form-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .wide{grid-column:auto}
+  .exam-head{align-items:flex-start;gap:10px}
+  .exam-head h2{font-size:17px!important;line-height:1.35}
+  .timer{padding:9px 11px;font-size:15px;border-radius:11px}
+  .exam-layout{display:flex;flex-direction:column;gap:12px}
+  .exam-layout>section{order:1;min-width:0}
+  .exam-layout>aside{order:2;min-width:0}
+  .q-card{padding:16px;border-radius:16px;margin-bottom:10px}
+  .q-card h3{font-size:16px;line-height:1.55;margin:9px 0 16px;overflow-wrap:anywhere}
+  .option{padding:12px;gap:10px;font-size:13px;min-height:46px}
+  .q-card textarea{font-size:16px;min-height:130px}
+  .exam-actions{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;background:#f5f7fbf2;backdrop-filter:blur(12px);padding:9px;border:1px solid #e6ebf3;border-radius:15px;margin:12px 0}
+  .exam-actions .btn{flex:1;min-height:44px;padding:11px 9px}
+  .palette{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .palette button{min-height:40px;font-size:12px}
+  .login-shell{display:block;min-height:100dvh}
+  .login-side{display:none}
+  .login-main{min-height:100dvh;padding:22px 18px;align-items:center}
+  .login-box{width:100%;max-width:440px}
+  .login-box h2{font-size:25px}
+  .login-box .btn{min-height:48px}
+  .table-wrap{max-width:100%;-webkit-overflow-scrolling:touch}
+  .dashboard-page{width:100%;padding:0 0 calc(92px + env(safe-area-inset-bottom))}
+  .dashboard-welcome{padding:24px 19px 34px;border-radius:0 0 24px 24px}
+  .quick-grid{grid-template-columns:minmax(0,1fr)}
+  .learning-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard-bottom-nav{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(18px + env(safe-area-inset-bottom));max-width:calc(100vw - 28px)}
+}
+@media(min-width:701px) and (max-width:900px){
+  .wrap{padding-left:18px;padding-right:18px}
+  .exam-layout{grid-template-columns:minmax(0,1fr) 210px}
+  .admin-layout{grid-template-columns:190px minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
