@@ -24,13 +24,11 @@ body.exam-lock img,body.exam-lock svg{-webkit-user-drag:none;user-drag:none;poin
 
 /* Mobile-first installed-app experience: keep every portal screen inside the phone viewport. */
 /* Ensure the document itself remains the vertical scroll container on Android/PWA. */
-html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto;touch-action:pan-y}
-body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:visible;overscroll-behavior-y:auto;touch-action:pan-y}
-#app{height:auto;min-height:100dvh;overflow:visible}
-.shell{height:auto;min-height:100dvh;overflow:visible}
-html{min-width:320px;width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{width:100%;min-width:320px;overflow-x:hidden;overscroll-behavior-y:contain}
-#app,.shell{width:100%;min-height:100dvh}
+/* Keep one vertical scroll owner: the document. "hidden" on body/html can create a second scroll container on Android WebView. */
+html{height:auto;min-height:100%;width:100%;min-width:320px;overflow-x:clip;overflow-y:auto;overscroll-behavior-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-y}
+body{height:auto;min-height:100%;width:100%;min-width:320px;margin:0;overflow-x:clip;overflow-y:visible;overscroll-behavior-y:auto;touch-action:pan-y}
+#app,.shell{height:auto;width:100%;min-height:100dvh;overflow:visible}
+.wrap,.dashboard-page,.login-shell{height:auto;min-height:0;overflow:visible}
 button,.btn{touch-action:manipulation}
 @media(max-width:700px){
   .wrap{width:100%;max-width:none;margin:0;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
