@@ -87,9 +87,10 @@ async function joinExamLive(quizId){
   sendLiveSignal(examLiveChannel,{from:user.id,to:viewerId,kind:'offer',description:pc.localDescription});
  });
  examLiveChannel.on('broadcast',{event:'signal'},async({payload})=>{
-  if(payload?.to!==user.id||payload.kind!=='answer')return;
-  const pc=examStudentPeers.get(payload.from);if(pc&&pc.signalingState!=='stable')await pc.setRemoteDescription(payload.description);
-  if(pc&&payload.candidate)await pc.addIceCandidate(payload.candidate).catch(()=>{});
+  if(payload?.to!==user.id)return;
+  const pc=examStudentPeers.get(payload.from);if(!pc)return;
+  if(payload.kind==='answer'&&pc.signalingState!=='stable')await pc.setRemoteDescription(payload.description);
+  else if(payload.kind==='candidate'&&payload.candidate)await pc.addIceCandidate(payload.candidate).catch(()=>{});
  });
  const status=await new Promise(resolve=>{examLiveChannel.subscribe(async state=>{if(state==='SUBSCRIBED'){await examLiveChannel.track({user_id:user.id,name:profile.full_name||profile.email,role:'anggota',camera:'active',joined_at:new Date().toISOString()});resolve(true)}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')resolve(false)})});
  if(!status)throw new Error('Koneksi pengawasan LIVE gagal. Periksa koneksi lalu coba lagi.');
@@ -120,7 +121,7 @@ async function monitorExamLive(quizId){
  const grid=document.getElementById('liveGrid');
  const channel=sb.channel('exam-live:'+quizId,{config:{private:true,presence:{key:user.id},broadcast:{self:false}}});
  adminLiveChannel=channel;
- const refresh=()=>{const state=channel.presenceState();const people=Object.values(state).flat().filter(p=>p.user_id&&p.user_id!==user.id);document.getElementById('liveCount')?.replaceChildren(document.createTextNode(people.length+' peserta terhubung'));if(!people.length&&grid&&!adminLivePeers.size)grid.innerHTML='<div class="empty">Belum ada peserta dengan kamera LIVE aktif.</div>';people.forEach(p=>{if(!document.getElementById('live-'+p.user_id)){const card=document.createElement('div');card.className='card';card.id='live-'+p.user_id;card.style.padding='12px';card.innerHTML='<video autoplay playsinline muted style="width:100%;aspect-ratio:4/3;object-fit:cover;background:#17263b;border-radius:12px"></video><b style="display:block;margin-top:8px"></b><span class="muted small">Menghubungkan kamera…</span>';card.querySelector('b').textContent=p.name||'Peserta';grid.appendChild(card)}channel.send({type:'broadcast',event:'viewer-request',payload:{from:user.id,to:p.user_id}})});};
+ const refresh=()=>{const state=channel.presenceState();const people=Object.values(state).flat().filter(p=>p.user_id&&p.user_id!==user.id&&p.role==='anggota');document.getElementById('liveCount')?.replaceChildren(document.createTextNode(people.length+' peserta terhubung'));if(!people.length&&grid&&!adminLivePeers.size)grid.innerHTML='<div class="empty">Belum ada peserta dengan kamera LIVE aktif.</div>';people.forEach(p=>{if(!document.getElementById('live-'+p.user_id)){const card=document.createElement('div');card.className='card';card.id='live-'+p.user_id;card.style.padding='12px';card.innerHTML='<video autoplay playsinline muted style="width:100%;aspect-ratio:4/3;object-fit:cover;background:#17263b;border-radius:12px"></video><b style="display:block;margin-top:8px"></b><span class="muted small">Menghubungkan kamera…</span>';card.querySelector('b').textContent=p.name||'Peserta';grid.appendChild(card)}channel.send({type:'broadcast',event:'viewer-request',payload:{from:user.id,to:p.user_id}})});};
  channel.on('presence',{event:'sync'},refresh);
  channel.on('broadcast',{event:'signal'},async({payload})=>{
   if(payload?.to!==user.id||!payload.from)return;
