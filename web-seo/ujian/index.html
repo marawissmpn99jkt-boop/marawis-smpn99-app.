@@ -23,6 +23,11 @@ body.exam-lock input,body.exam-lock textarea,[contenteditable="true"]{-webkit-us
 body.exam-lock img,body.exam-lock svg{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 
 /* Mobile-first installed-app experience: keep every portal screen inside the phone viewport. */
+/* Ensure the document itself remains the vertical scroll container on Android/PWA. */
+html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto;touch-action:pan-y}
+body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:visible;overscroll-behavior-y:auto;touch-action:pan-y}
+#app{height:auto;min-height:100dvh;overflow:visible}
+.shell{height:auto;min-height:100dvh;overflow:visible}
 html{min-width:320px;width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{width:100%;min-width:320px;overflow-x:hidden;overscroll-behavior-y:contain}
 #app,.shell{width:100%;min-height:100dvh}
