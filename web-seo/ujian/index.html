@@ -22,14 +22,11 @@ body.exam-lock,body.exam-lock *{-webkit-user-select:none!important;user-select:n
 body.exam-lock input,body.exam-lock textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
 body.exam-lock img,body.exam-lock svg{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 
-/* Mobile-first installed-app experience: keep every portal screen inside the phone viewport. */
-/* Ensure the document itself remains the vertical scroll container on Android/PWA. */
-/* Keep one vertical scroll owner: the document. "hidden" on body/html can create a second scroll container on Android WebView. */
-/* Android Chrome/PWA scroll compatibility: use the document viewport as the only vertical scroller. */
-html{height:100%;min-height:100%;width:100%;min-width:320px;overflow-x:hidden;overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-y}
-body{height:auto;min-height:100vh;min-height:100dvh;width:100%;min-width:320px;margin:0;overflow:visible;position:relative;overscroll-behavior-y:auto;touch-action:pan-y}
-#app{display:flow-root;height:auto;width:100%;min-height:100vh;min-height:100dvh;overflow:visible}
-.shell{display:flow-root;height:auto;width:100%;min-height:100vh;min-height:100dvh;overflow:visible}
+/* Mobile scrolling: keep document height content-driven; avoid forced viewport scroll containers on Android/PWA. */
+html{width:100%;min-width:320px;height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:auto}
+body{width:100%;min-width:320px;height:auto;min-height:100vh;min-height:100dvh;margin:0;overflow:visible;position:static;overscroll-behavior-y:auto}
+#app{display:flow-root;width:100%;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+.shell{display:flow-root;width:100%;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 .wrap,.dashboard-page,.login-shell{height:auto;min-height:0;overflow:visible}
 button,.btn{touch-action:manipulation}
 @media(max-width:700px){
