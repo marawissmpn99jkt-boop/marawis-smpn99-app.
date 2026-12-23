@@ -438,11 +438,54 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> with SingleTick
     Expanded(child:FutureBuilder<List<Map<String,dynamic>>>(future:db.from('member_suggestions').select().order('created_at',ascending:false).then((v)=>List<Map<String,dynamic>>.from(v)),builder:(c,s){if(s.hasError)return Center(child:TextButton(onPressed:()=>setState((){}),child:const Text('Gagal memuat. Coba lagi')));if(!s.hasData)return const Center(child:CircularProgressIndicator());if(s.data!.isEmpty)return const Center(child:Text('Belum ada saran.'));return ListView.builder(itemCount:s.data!.length,itemBuilder:(c,i){final x=s.data![i];return Card(color:Colors.white,child:ListTile(title:Text(x['is_anonymous']==true?'Anonim':'Saran anggota'),subtitle:Text(x['message'].toString()+'\nStatus: '+x['status'].toString()+(x['admin_reply']==null?'':'\nTanggapan: '+x['admin_reply'].toString())),isThreeLine:true,trailing:admin?IconButton(icon:const Icon(Icons.edit),onPressed:()=>updateSuggestion(x)):null));});}))
   ]);
 
-  Widget quizzes()=>Column(children:[
-    if(admin)Padding(padding:const EdgeInsets.fromLTRB(14,14,14,6),child:SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:createQuiz,icon:const Icon(Icons.add),label:const Text('Buat Quiz')))),
-    Padding(padding:const EdgeInsets.fromLTRB(14,6,14,10),child:SizedBox(width:double.infinity,child:OutlinedButton.icon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>LiveQuizScreen(role:widget.role))),icon:const Icon(Icons.bolt_rounded),label:Text(admin?'Host / Gabung Live Quiz':'Gabung Live Quiz')))),
-    Expanded(child:FutureBuilder<List<Map<String,dynamic>>>(future:db.from('marawis_quizzes').select('id,title,description,duration_minutes,published,created_at').order('created_at',ascending:false).then((v)=>List<Map<String,dynamic>>.from(v)),builder:(c,s){if(s.hasError)return Center(child:TextButton(onPressed:()=>setState((){}),child:const Text('Gagal memuat Quiz')));if(!s.hasData)return const Center(child:CircularProgressIndicator());if(s.data!.isEmpty)return const Center(child:Text('Belum ada Quiz.'));return ListView.builder(itemCount:s.data!.length,itemBuilder:(c,i){final q=s.data![i];return Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.quiz,color:Color(0xFF167D68)),title:Text(q['title'].toString(),style:const TextStyle(fontWeight:FontWeight.w800)),subtitle:Text(q['duration_minutes'].toString()+' menit • '+(q['published']==true?'Dipublikasikan':'Draft')+'\n'+(q['description']??'Quiz Marawis').toString()),isThreeLine:true,onTap:q['published']==true?()=>takeQuiz(q):null,trailing:admin?PopupMenuButton<String>(onSelected:(v)async{if(v=='publish')await db.from('marawis_quizzes').update({'published':true}).eq('id',q['id']);if(v=='review')await reviewEssays(q);if(v=='results')await showQuizResults(q);if(v=='export_questions')await exportQuizQuestions(q);if(v=='export_results')await exportQuizResults(q);if(v=='delete')await db.from('marawis_quizzes').delete().eq('id',q['id']);setState((){});},itemBuilder:(_)=>[const PopupMenuItem(value:'publish',child:Text('Publikasikan')),const PopupMenuItem(value:'results',child:Text('Lihat hasil peserta')),const PopupMenuItem(value:'review',child:Text('Koreksi esai')),const PopupMenuItem(value:'export_questions',child:Text('Ekspor soal CSV')),const PopupMenuItem(value:'export_results',child:Text('Ekspor hasil CSV')),const PopupMenuItem(value:'delete',child:Text('Hapus'))]):null));});}))
-  ]);
+  Widget quizzes()=>Center(
+    child:SingleChildScrollView(
+      padding:const EdgeInsets.all(22),
+      child:ConstrainedBox(
+        constraints:const BoxConstraints(maxWidth:560),
+        child:Card(
+          color:Colors.white,
+          child:Padding(
+            padding:const EdgeInsets.all(24),
+            child:Column(
+              mainAxisSize:MainAxisSize.min,
+              children:[
+                const Icon(Icons.verified_user_rounded,size:54,color:Color(0xFF1769AA)),
+                const SizedBox(height:16),
+                const Text('MARAWIS EXAM',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,letterSpacing:1.2)),
+                const SizedBox(height:8),
+                const Text(
+                  'Seluruh ujian resmi Marawis hanya dikerjakan melalui portal Marawis Exam. Quiz lama di Pusat Marawis sudah tidak tersedia untuk pengerjaan.',
+                  textAlign:TextAlign.center,
+                  style:TextStyle(height:1.5,color:Colors.black54),
+                ),
+                const SizedBox(height:18),
+                if(admin) const Text(
+                  'Pengurus/Pembina: buat, publikasikan, dan kelola ujian melalui portal yang sama.',
+                  textAlign:TextAlign.center,
+                  style:TextStyle(fontWeight:FontWeight.w600,color:Color(0xFF1769AA)),
+                ) else const Text(
+                  'Anggota: masuk ke portal untuk melihat ujian yang tersedia.',
+                  textAlign:TextAlign.center,
+                  style:TextStyle(fontWeight:FontWeight.w600,color:Color(0xFF1769AA)),
+                ),
+                const SizedBox(height:20),
+                SizedBox(
+                  width:double.infinity,
+                  height:52,
+                  child:FilledButton.icon(
+                    onPressed:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>LiveQuizScreen(role:widget.role))),
+                    icon:const Icon(Icons.open_in_new_rounded),
+                    label:const Text('BUKA MARAWIS EXAM'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget games()=>MultiplayerGamesScreen(role:widget.role,soloGame:_Games(db:db),onGameActive:(active){if(mounted)setState(()=>gameActive=active);});
 }
